@@ -66,10 +66,33 @@ product_search_analysis/
 db/schema.sql          products table definition
 data/                  exported datasets (see data/README.md)
 test/                  pytest tests (cleaning, scrapers, search, ranking)
+app.py                 search web app: every method + RAG in the browser (streamlit run app.py)
 run_search.py          try Boolean search (edit the settings, then run it)
 run_ranking.py         try ranked retrieval: tfidf, bm25, dense, hybrid
 run_rag.py             try the RAG chatbot (needs Ollama)
 ```
+
+## Search app: `app.py`
+
+A web page for the demo: type a query, pick a method in the sidebar, and see ranked products with
+their image, price, score and a link to the source page.
+
+```bash
+python -m product_search_analysis.search.index      # once: the search index (needs DATABASE_URL)
+python -m product_search_analysis.ranking.dense     # once: embeddings for Dense / Hybrid / RAG
+streamlit run app.py                                # opens http://localhost:8501
+```
+
+| Method | What you see |
+|---|---|
+| Hybrid, BM25, TF-IDF + cosine, Dense | Top results best first, with score and search time |
+| Boolean (AND / OR / NOT) | Every match (not ranked) and the match count; invalid queries show the error |
+| Compare all | The four ranked methods side by side, plus how many top results each pair shares |
+| Ask ShopBot (RAG) | The LLM's answer as it is written, with `[1]`, `[2]` linking to the source pages, then the products it used. Needs Ollama running |
+
+Speed: the embedding model loads in the background when the app starts (importing PyTorch can
+take ~45 s on Windows), so BM25 / TF-IDF / Boolean work straight away. Picking Ask ShopBot loads the
+LLM into the GPU in the background, so the first answer doesn't wait for it.
 
 ## Search and ranking
 

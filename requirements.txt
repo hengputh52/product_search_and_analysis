@@ -9,3 +9,4 @@ playwright        # headless browser for alibaba.com (then: python -m playwright
 snowballstemmer   # English stemming for the search index (speakers -> speaker)
 numpy             # vectors for dense retrieval
 sentence-transformers  # dense embeddings (installs PyTorch; first run downloads the model)
+streamlit        # search web app (streamlit run app.py)
