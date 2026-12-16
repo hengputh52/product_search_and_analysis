@@ -28,10 +28,19 @@ cp .env.example .env               # then fill in DATABASE_URL
 # Collect: download → clean → save to the database
 python -m product_search_analysis.collect --source amazon
 python -m product_search_analysis.collect --source notebookcheck --per-category 50
+python -m product_search_analysis.collect --source amazon_web --per-category 20   # live amazon.com scraping
+python -m product_search_analysis.collect --source alibaba --per-category 20      # alibaba.com (needs Playwright)
+python -m product_search_analysis.collect --source ptc_computer --per-category 500 # ptc-computer.com.kh
+python -m product_search_analysis.collect --source angkor_meas --per-category 500  # angkormeas.com
+python -m product_search_analysis.collect --source sunsimexco --per-category 500   # sunsimexco.com.kh
 python -m product_search_analysis.collect --dry-run          # download + clean only, no DB writes
 
-# Export the database to data/products_<date_time>.csv and .jsonl (a new pair every run)
+# Export the database to data/products_<date_time>.csv and .jsonl (new files every run)
 python -m product_search_analysis.export
+python -m product_search_analysis.export --source amazon_web # only one source
+
+# Recalculate USD prices in the database after changing a rate in config.py (USD_PER_EUR, KHR_PER_USD)
+python -m product_search_analysis.convert_prices --dry-run   # drop --dry-run to apply
 
 # Run the tests
 pytest
@@ -48,13 +57,136 @@ product_search_analysis/
 ├── cleaning.py        text normalization, validation, de-duplication
 ├── db.py              PostgreSQL connection and inserts
 ├── export.py          database → timestamped CSV/JSONL in data/
+├── search/            tokenizer, inverted index, Boolean queries
+├── ranking/           TF-IDF, BM25, dense, hybrid ranking + benchmark
+├── rag/               question → retrieve → prompt → local LLM (Ollama) → answer
 └── scraping/
-    ├── amazon/        Amazon Reviews 2023 reader
+    ├── amazon/        Amazon Reviews 2023 reader (amazon.py) + amazon.com scraper (amazon_scraping.py)
     └── notebookcheck/ crawler (polite, cached) + HTML parser
 db/schema.sql          products table definition
 data/                  exported datasets (see data/README.md)
-test/                  pytest tests for cleaning and the notebookcheck parser
+test/                  pytest tests (cleaning, scrapers, search, ranking)
+app.py                 search web app: every method + RAG in the browser (streamlit run app.py)
+run_search.py          try Boolean search (edit the settings, then run it)
+run_ranking.py         try ranked retrieval: tfidf, bm25, dense, hybrid
+run_rag.py             try the RAG chatbot (needs Ollama)
 ```
+
+## Search app: `app.py`
+
+A web page for the demo: type a query, pick a method in the sidebar, and see ranked products with
+their image, price, score and a link to the source page.
+
+```bash
+python -m product_search_analysis.search.index      # once: the search index (needs DATABASE_URL)
+python -m product_search_analysis.ranking.dense     # once: embeddings for Dense / Hybrid / RAG
+streamlit run app.py                                # opens http://localhost:8501
+```
+
+| Method | What you see |
+|---|---|
+| Hybrid, BM25, TF-IDF + cosine, Dense | Top results best first, with score and search time |
+| Boolean (AND / OR / NOT) | Every match (not ranked) and the match count; invalid queries show the error |
+| Compare all | The four ranked methods side by side, plus how many top results each pair shares |
+| Ask ShopBot (RAG) | The LLM's answer as it is written, with `[1]`, `[2]` linking to the source pages, then the products it used. Needs Ollama running |
+
+Speed: the embedding model loads in the background when the app starts (importing PyTorch can
+take ~45 s on Windows), so BM25 / TF-IDF / Boolean work straight away. Picking Ask ShopBot loads the
+LLM into the GPU in the background, so the first answer doesn't wait for it.
+
+## Search and ranking
+
+Searching works on an index built from the database. Build it once, and again after collecting new products:
+
+```bash
+python -m product_search_analysis.search.index      # -> data/index/inverted_index.pkl (git-ignored)
+```
+
+### Boolean search: `run_search.py`
+
+Exact matching with `AND`, `OR`, `NOT`, `"exact phrase"` and `( )`, e.g. `(speaker OR headphones) AND bluetooth NOT sony`.
+Results are not ranked; they come in product-id order. Open [run_search.py](run_search.py), edit the settings at the top
+and run it (VS Code ▶ or `python run_search.py`):
+
+```python
+QUERIES = ["bluetooth speaker", '"power bank" NOT case']
+MAX_RESULTS = 10
+REBUILD_INDEX = False   # True = rebuild the index from the database first
+```
+
+### Ranked retrieval: `run_ranking.py`
+
+Results come best first, with a score. Queries are plain text. Open [run_ranking.py](run_ranking.py), edit the settings
+and run it (VS Code ▶ or `python run_ranking.py`):
+
+```python
+QUERIES = ["bluetooth speaker", "wireless earbuds for running"]
+METHOD = "bm25"         # "tfidf" | "bm25" | "dense" | "hybrid" | "compare"
+MAX_RESULTS = 10
+REBUILD_INDEX = False
+```
+
+| `METHOD` | What it does |
+|---|---|
+| `tfidf`, `bm25` | Ranked by matching words. |
+| `dense`, `hybrid` | Ranked by meaning (sentence embeddings), so questions like "something to listen to music while running" work. `hybrid` fuses BM25 and dense. Needs the one-time setup below. |
+| `compare` | Runs every available method side by side for each query. |
+
+Example (`METHOD = "bm25"`):
+
+```
+Query: bluetooth speaker
+  bm25:
+    1.   7.5970  [speaker] ANCOON Speakers Bluetooth Wireless: 80W(Peak) Loud Speaker w  (no price)
+    2.   7.3601  [computer-accessories] Speaker Razer Leviathan Mini Bluetooth Speaker - NASA Packag  ($44.00)
+```
+
+### Dense and hybrid setup (once)
+
+```bash
+pip install sentence-transformers                   # large: installs PyTorch
+python -m product_search_analysis.ranking.dense     # -> data/index/embeddings.npz; first run downloads the model
+```
+
+Rebuild the embeddings whenever you rebuild the index, so both cover the same products.
+
+### Command line and benchmark
+
+```bash
+# one query, one method
+python -m product_search_analysis.ranking.retrieve "bluetooth speaker" --method bm25 --top-k 5
+
+# score every method on the 28 test queries in product_search_analysis/ranking/benchmark_queries.json
+python -m product_search_analysis.ranking.benchmark                      # all methods (needs dense)
+python -m product_search_analysis.ranking.benchmark --methods tfidf bm25
+```
+
+The benchmark prints P@5, P@10, MRR and nDCG@10 per method (0 to 1, higher is better) and saves the report to
+`data/benchmark/benchmark_<date_time>.md` and `.json`. Relevance is judged automatically from each product's
+category (plus required title words for some queries), so use the numbers to compare methods, not as exact quality.
+To add a test query, add an entry to `benchmark_queries.json`.
+
+## RAG chatbot: `run_rag.py`
+
+Answers shopping questions in plain language from our products: it retrieves the top products
+(`hybrid` by default), gives their details to a local LLM, and the LLM answers citing them as `[1]`, `[2]`.
+The LLM runs on your GPU through [Ollama](https://ollama.com), so it's free and needs no API key.
+
+```bash
+ollama pull qwen2.5:7b-instruct      # once, ~4.7 GB (fits an 8 GB GPU); the Ollama app must be running
+python run_rag.py                    # edit QUESTIONS / METHOD / TOP_K / MODEL at the top first
+```
+
+```
+You: which phone has the best camera?
+ShopBot: [5] Motorola Moto G Plus (5th Generation) ... has a 12 MP camera, which is the highest
+resolution among the listed options. ... [5] $61.74
+  time: search 0.01s | first word 0.06s | full answer 2.50s
+```
+
+Product details come from the exported `data/products_*.jsonl`, so re-export after collecting new products.
+From code: `ShopBot().answer(question)` or `ShopBot().stream(question)`; see [rag/__init__.py](product_search_analysis/rag/__init__.py).
+Settings (model, number of products, answer length) are in the RAG section of [config.py](product_search_analysis/config.py).
 
 See [data/README.md](data/README.md) for the export's column definitions and [BUILD_GUIDE.md](BUILD_GUIDE.md) for a step-by-step build walkthrough.
 
