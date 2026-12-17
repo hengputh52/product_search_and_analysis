@@ -15,6 +15,11 @@ approximate: compare methods with each other, don't read the numbers as exact qu
 
 Metrics (k = --top-k, default 10), defined in METRICS below; add one with one line:
     P@5, P@k    share of the top 5 / top k results that are relevant
+    R@k         share of ALL relevant products that made it into the top k. Our categories
+                hold many products (often 100+), so R@10 is small by design: at most 10 / total
+    F1@k        harmonic mean of P@k and R@k
+    MAP@k       mean of Average Precision: precision at each relevant rank, divided by
+                min(k, total relevant); rewards putting the relevant results first
     MRR         1 / rank of the first relevant result (0 if none), averaged
     nDCG@k      rewards relevant results near the top; 1.0 = perfect order
     ms/query    average search time, after one warm-up query per method
@@ -58,6 +63,26 @@ def reciprocal_rank(relevant: list[bool]) -> float:
     return 0.0
 
 
+def recall_at(relevant: list[bool], k: int, total_relevant: int) -> float:
+    return sum(relevant[:k]) / total_relevant if total_relevant else 0.0
+
+
+def f1_at(relevant: list[bool], k: int, total_relevant: int) -> float:
+    p, r = precision_at(relevant, k), recall_at(relevant, k, total_relevant)
+    return 2 * p * r / (p + r) if p + r else 0.0
+
+
+def average_precision_at(relevant: list[bool], k: int, total_relevant: int) -> float:
+    """AP@k: mean of the precision at each rank holding a relevant result, over min(k, total)."""
+    hits, precisions = 0, []
+    for rank, rel in enumerate(relevant[:k], start=1):
+        if rel:
+            hits += 1
+            precisions.append(hits / rank)
+    denominator = min(k, total_relevant)
+    return sum(precisions) / denominator if denominator else 0.0
+
+
 def ndcg_at(relevant: list[bool], k: int, total_relevant: int) -> float:
     """Binary nDCG: DCG of our order / DCG of the best possible order."""
     dcg = sum(1 / math.log2(rank + 1) for rank, rel in enumerate(relevant[:k], start=1) if rel)
@@ -70,6 +95,9 @@ def ndcg_at(relevant: list[bool], k: int, total_relevant: int) -> float:
 METRICS = {
     "P@5": lambda relevant, k, total: precision_at(relevant, 5),
     "P@{k}": lambda relevant, k, total: precision_at(relevant, k),
+    "R@{k}": lambda relevant, k, total: recall_at(relevant, k, total),
+    "F1@{k}": lambda relevant, k, total: f1_at(relevant, k, total),
+    "MAP@{k}": lambda relevant, k, total: average_precision_at(relevant, k, total),
     "MRR": lambda relevant, k, total: reciprocal_rank(relevant),
     "nDCG@{k}": lambda relevant, k, total: ndcg_at(relevant, k, total),
 }

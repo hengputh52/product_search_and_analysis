@@ -8,7 +8,8 @@ import pytest
 
 from product_search_analysis.config import CATEGORIES
 from product_search_analysis.ranking.benchmark import (
-    is_relevant, load_queries, ndcg_at, precision_at, reciprocal_rank, run_benchmark,
+    average_precision_at, f1_at, is_relevant, load_queries, ndcg_at, precision_at, recall_at,
+    reciprocal_rank, run_benchmark,
 )
 from product_search_analysis.ranking.dense import DenseRanker, product_text
 from product_search_analysis.ranking.hybrid import HybridRanker, reciprocal_rank_fusion
@@ -214,6 +215,23 @@ def test_ndcg_is_1_for_perfect_order_and_lower_otherwise():
     assert ndcg_at([False, False], 2, total_relevant=0) == 0.0
 
 
+def test_recall_and_f1():
+    relevant = [True, False, True, False]
+    assert recall_at(relevant, 4, total_relevant=4) == 0.5
+    assert recall_at(relevant, 4, total_relevant=0) == 0.0
+    assert f1_at(relevant, 4, total_relevant=4) == pytest.approx(0.5)    # P = R = 0.5
+    assert f1_at([False, False], 2, total_relevant=3) == 0.0
+
+
+def test_average_precision():
+    assert average_precision_at([True, True, False], 3, total_relevant=2) == pytest.approx(1.0)
+    # relevant at ranks 1 and 3: (1/1 + 2/3) / 2
+    assert average_precision_at([True, False, True], 3, total_relevant=2) == pytest.approx(5 / 6)
+    # only min(k, total) relevant results can fit in the top k
+    assert average_precision_at([True, True], 2, total_relevant=50) == pytest.approx(1.0)
+    assert average_precision_at([False], 1, total_relevant=0) == 0.0
+
+
 def test_shipped_benchmark_queries_are_valid():
     queries = load_queries()                       # raises if a query lacks query/categories
     assert len(queries) >= 20
@@ -227,7 +245,7 @@ def test_run_benchmark_reports_every_method_metric_and_group():
                {"query": "music", "categories": ["speaker", "headphones"], "group": "natural_language"}]
     result = run_benchmark(make_retriever(), queries, ["bm25", "dense"], k=2)
     assert set(result["summary"]) == {"bm25", "dense"}
-    assert set(result["summary"]["bm25"]) == {"P@5", "P@2", "MRR", "nDCG@2", "ms/query"}
+    assert set(result["summary"]["bm25"]) == {"P@5", "P@2", "R@2", "F1@2", "MAP@2", "MRR", "nDCG@2", "ms/query"}
     assert set(result["by_group"]) == {"keyword", "natural_language"}
     rr = {(r["method"], r["query"]): r["MRR"] for r in result["per_query"]}
     # bm25 matches the word "speaker" but knows no "music"; the fake dense model is the opposite

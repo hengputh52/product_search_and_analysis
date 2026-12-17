@@ -161,9 +161,11 @@ python -m product_search_analysis.ranking.benchmark                      # all m
 python -m product_search_analysis.ranking.benchmark --methods tfidf bm25
 ```
 
-The benchmark prints P@5, P@10, MRR and nDCG@10 per method (0 to 1, higher is better) and saves the report to
+The benchmark prints P@5, P@10, Recall@10, F1@10, MAP@10, MRR and nDCG@10 per method (0 to 1, higher is better)
+and saves the report to
 `data/benchmark/benchmark_<date_time>.md` and `.json`. Relevance is judged automatically from each product's
 category (plus required title words for some queries), so use the numbers to compare methods, not as exact quality.
+Recall@10 is low for every method by design: most categories hold 100+ products, and only 10 fit in the top 10.
 To add a test query, add an entry to `benchmark_queries.json`.
 
 ## RAG chatbot: `run_rag.py`
