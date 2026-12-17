@@ -70,6 +70,7 @@ app.py                 search web app: every method + RAG in the browser (stream
 run_search.py          try Boolean search (edit the settings, then run it)
 run_ranking.py         try ranked retrieval: tfidf, bm25, dense, hybrid
 run_rag.py             try the RAG chatbot (needs Ollama)
+EVALUATION.md          benchmark results explained: method comparison, weak queries
 ```
 
 ## Search app: `app.py`
@@ -167,6 +168,7 @@ and saves the report to
 category (plus required title words for some queries), so use the numbers to compare methods, not as exact quality.
 Recall@10 is low for every method by design: most categories hold 100+ products, and only 10 fit in the top 10.
 To add a test query, add an entry to `benchmark_queries.json`.
+[EVALUATION.md](EVALUATION.md) discusses the results: TF-IDF vs BM25, the weak queries and why they fail.
 
 ## RAG chatbot: `run_rag.py`
 
