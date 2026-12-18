@@ -17,9 +17,13 @@ from product_search_analysis.cleaning import normalize_text
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
 
 # Words too common to help a search. Small on purpose - product text is short.
+# Pronouns are dropped because queries use them ("charge my phone") and products
+# almost never do, except brand names like WD "My Passport", which then outrank
+# real matches. "us" is kept: in product text it usually means "US plug".
 STOP_WORDS = frozenset("""
 a an and are as at be but by for from has have in into is it its of on or
 that the their then there these this to was were will with you your
+i me my we our he him his she her they them
 """.split())
 
 _stemmer = snowballstemmer.stemmer("english")
