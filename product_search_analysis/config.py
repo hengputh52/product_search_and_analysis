@@ -51,6 +51,32 @@ SEARCH_RESULT_FIELDS = ["title", "brand", "category", "price", "rating", "source
 BENCHMARK_DIR = DATA_DIR / "benchmark"
 BENCHMARK_QUERIES_FILE = ROOT / "product_search_analysis" / "ranking" / "benchmark_queries.json"
 
+# --- RAG: answer questions with an LLM (rag/) ---
+# Two providers are supported:
+#   - "openai": OpenAI API (or any OpenAI-compatible endpoint) using OPENAI_API_KEY / OPEN_AI_KEY in .env
+#   - "ollama": local LLM in Ollama (https://ollama.com) -> `ollama pull qwen2.5:7b-instruct`
+#   - "auto" (default): uses OpenAI when an API key is set in .env, otherwise Ollama.
+# 127.0.0.1, not "localhost": on Windows, localhost tries IPv6 first and every new connection
+# loses ~2 seconds before falling back to IPv4 (measured: 2.2 s vs 0.17 s).
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "auto").strip().lower()
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
+LLM_MODEL = os.getenv("LLM_MODEL", "qwen2.5:7b-instruct")  # ~4.7 GB, fits an 8 GB GPU
+OPENAI_API_KEY = (
+    os.getenv("OPENAI_API_KEY") or os.getenv("OPEN_AI_KEY") or os.getenv("open_ai_key") or ""
+).strip()
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
+RAG_METHOD = "hybrid"          # which ranking method finds the products (see ranking/retrieve.py)
+RAG_TOP_K = 5                  # products given to the LLM; fewer = shorter prompt = faster answer
+RAG_MAX_DESCRIPTION_CHARS = 300  # each product's description is cut to this length in the prompt
+RAG_MAX_SPECS = 8              # at most this many spec lines per product in the prompt
+LLM_MAX_ANSWER_TOKENS = 300    # hard cap on answer length (about 200 words); caps the waiting time
+LLM_REASONING_MAX_TOKENS = 2048  # reasoning models spend tokens on hidden thoughts before the answer
+LLM_CONTEXT_TOKENS = 4096      # prompt + answer must fit; 5 products use about 1,500
+LLM_TEMPERATURE = 0.2          # low = sticks to the given products, less "creative"
+LLM_KEEP_ALIVE = "30m"         # keep the model in GPU memory between questions (reloading takes seconds)
+LLM_TIMEOUT_SECONDS = 120
+
 
 AMAZON_BASE_URL = (
     "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023"

@@ -21,6 +21,12 @@ cp .env.example .env               # then fill in DATABASE_URL
 | `DATABASE_URL` | Neon / PostgreSQL connection string |
 | `PRODUCTS_PER_CATEGORY` | Max products to collect per category (default `150`) |
 | `LOG_LEVEL` | Logging level (default `INFO`) |
+| `LLM_PROVIDER` | RAG LLM backend: `auto` (default: OpenAI if key is set, else Ollama), `openai`, or `ollama` |
+| `OPENAI_API_KEY` | OpenAI API key for RAG (`OPEN_AI_KEY` is also accepted); no Ollama needed when set |
+| `OPENAI_MODEL` | OpenAI model name (default `gpt-4o-mini`) |
+| `OPENAI_BASE_URL` | Optional OpenAI-compatible base URL (default `https://api.openai.com/v1`) |
+| `OLLAMA_URL` | Local Ollama server URL (default `http://127.0.0.1:11434`) |
+| `LLM_MODEL` | Ollama model name (default `qwen2.5:7b-instruct`) |
 
 ## Usage
 
@@ -59,15 +65,40 @@ product_search_analysis/
 ├── export.py          database → timestamped CSV/JSONL in data/
 ├── search/            tokenizer, inverted index, Boolean queries
 ├── ranking/           TF-IDF, BM25, dense, hybrid ranking + benchmark
+├── rag/               question → retrieve → prompt → LLM (OpenAI / Ollama) → answer
 └── scraping/
     ├── amazon/        Amazon Reviews 2023 reader (amazon.py) + amazon.com scraper (amazon_scraping.py)
     └── notebookcheck/ crawler (polite, cached) + HTML parser
 db/schema.sql          products table definition
 data/                  exported datasets (see data/README.md)
 test/                  pytest tests (cleaning, scrapers, search, ranking)
+app.py                 search web app: every method + RAG in the browser (streamlit run app.py)
 run_search.py          try Boolean search (edit the settings, then run it)
 run_ranking.py         try ranked retrieval: tfidf, bm25, dense, hybrid
+run_rag.py             try the RAG chatbot (OpenAI via .env or local Ollama)
 ```
+
+## Search app: `app.py`
+
+A web page for the demo: type a query, pick a method in the sidebar, and see ranked products with
+their image, price, score and a link to the source page.
+
+```bash
+python -m product_search_analysis.search.index      # once: the search index (needs DATABASE_URL)
+python -m product_search_analysis.ranking.dense     # once: embeddings for Dense / Hybrid / RAG
+streamlit run app.py                                # opens http://localhost:8501
+```
+
+| Method | What you see |
+|---|---|
+| Hybrid, BM25, TF-IDF + cosine, Dense | Top results best first, with score and search time |
+| Boolean (AND / OR / NOT) | Every match (not ranked) and the match count; invalid queries show the error |
+| Compare all | The four ranked methods side by side, plus how many top results each pair shares |
+| Ask ShopBot (RAG) | The LLM's answer as it is written, with `[1]`, `[2]` linking to the source pages, then the products it used. Uses OpenAI (`.env` key) or local Ollama — selectable in the sidebar |
+
+Speed: the embedding model loads in the background when the app starts (importing PyTorch can
+take ~45 s on Windows), so BM25 / TF-IDF / Boolean work straight away. When Ollama is selected in
+Ask ShopBot, the local model loads into the GPU in the background so the first answer doesn't wait for it.
 
 ## Search and ranking
 
@@ -140,6 +171,41 @@ The benchmark prints P@5, P@10, MRR and nDCG@10 per method (0 to 1, higher is be
 `data/benchmark/benchmark_<date_time>.md` and `.json`. Relevance is judged automatically from each product's
 category (plus required title words for some queries), so use the numbers to compare methods, not as exact quality.
 To add a test query, add an entry to `benchmark_queries.json`.
+
+## RAG chatbot: `run_rag.py`
+
+Answers shopping questions in plain language from our products: it retrieves the top products
+(`hybrid` by default), gives their details to an LLM, and the LLM answers citing them as `[1]`, `[2]`.
+
+Two LLM backends are supported:
+
+1. **OpenAI API via `.env` (no Ollama needed)** — add `OPENAI_API_KEY` (or `OPEN_AI_KEY`) to `.env`:
+   ```env
+   OPENAI_API_KEY=sk-...
+   # optional:
+   OPENAI_MODEL=gpt-4o-mini
+   ```
+2. **Local Ollama** — free and offline on your GPU through [Ollama](https://ollama.com):
+   ```bash
+   ollama pull qwen2.5:7b-instruct      # once, ~4.7 GB (fits an 8 GB GPU); the Ollama app must be running
+   ```
+
+By default (`LLM_PROVIDER=auto`), ShopBot uses **OpenAI** whenever `OPENAI_API_KEY` / `OPEN_AI_KEY` is set in `.env`, and **Ollama** otherwise. You can also force either backend with `LLM_PROVIDER=openai` / `LLM_PROVIDER=ollama` in `.env`, `PROVIDER` at the top of `run_rag.py`, `ShopBot(provider="openai" | "ollama")`, or the **LLM provider** picker in `app.py`.
+
+```bash
+python run_rag.py                    # edit QUESTIONS / METHOD / TOP_K / PROVIDER / MODEL at the top first
+```
+
+```
+You: which phone has the best camera?
+ShopBot: [5] Motorola Moto G Plus (5th Generation) ... has a 12 MP camera, which is the highest
+resolution among the listed options. ... [5] $61.74
+  time: search 0.01s | first word 0.06s | full answer 2.50s
+```
+
+Product details come from the exported `data/products_*.jsonl`, so re-export after collecting new products.
+From code: `ShopBot().answer(question)` or `ShopBot().stream(question)`; see [rag/__init__.py](product_search_analysis/rag/__init__.py).
+Settings (model, number of products, answer length) are in the RAG section of [config.py](product_search_analysis/config.py).
 
 See [data/README.md](data/README.md) for the export's column definitions and [BUILD_GUIDE.md](BUILD_GUIDE.md) for a step-by-step build walkthrough.
 
