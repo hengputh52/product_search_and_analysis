@@ -15,7 +15,7 @@ from typing import Callable, Iterator
 
 from product_search_analysis.config import RAG_METHOD, RAG_TOP_K
 from product_search_analysis.rag.details import load_details
-from product_search_analysis.rag.llm import OllamaLLM
+from product_search_analysis.rag.llm import create_llm
 from product_search_analysis.rag.prompt import build_messages
 
 NO_RESULTS = ("Sorry, I couldn't find any products for that. "
@@ -38,13 +38,14 @@ class ShopBot:
     """
 
     def __init__(self, retriever=None, llm=None, details: dict | None = None,
-                 method: str = RAG_METHOD, top_k: int = RAG_TOP_K):
+                 method: str = RAG_METHOD, top_k: int = RAG_TOP_K,
+                 provider: str | None = None):
         if retriever is None:
             # Imported here so the RAG code (and its tests) load without the search index.
             from product_search_analysis.ranking.retrieve import get_retriever
             retriever = get_retriever()
         self.retriever = retriever
-        self.llm = llm or OllamaLLM()
+        self.llm = llm or create_llm(provider=provider)
         self.details = load_details() if details is None else details
         self.method = method
         self.top_k = top_k
@@ -80,6 +81,7 @@ class ShopBot:
             if on_chunk:
                 on_chunk(piece)
         timings["total"] = time.perf_counter() - start
+        timings.setdefault("first_token", timings["total"])
         return Answer(question, "".join(pieces).strip(), products, timings)
 
     def stream(self, question: str) -> Iterator[str]:

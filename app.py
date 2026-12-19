@@ -10,7 +10,8 @@ Methods (sidebar):
     Ask ShopBot                      RAG: an LLM answers from the retrieved products, citing them (rag/)
 
 Needs the search index (python -m product_search_analysis.search.index); Dense and Hybrid also
-need the embeddings (python -m product_search_analysis.ranking.dense); Ask ShopBot needs Ollama.
+need the embeddings (python -m product_search_analysis.ranking.dense); Ask ShopBot uses either
+OpenAI (OPENAI_API_KEY / OPEN_AI_KEY in .env) or local Ollama.
 Slow things (index, embeddings model, product details, LLM client) load once and are shared.
 """
 import importlib.util
@@ -20,7 +21,7 @@ import time
 
 import streamlit as st
 
-from product_search_analysis.config import EMBEDDINGS_FILE, INDEX_FILE, LLM_MODEL
+from product_search_analysis.config import EMBEDDINGS_FILE, INDEX_FILE, LLM_MODEL, OPENAI_MODEL
 
 st.set_page_config(page_title="ShopBot Product Search", page_icon="🔎", layout="wide")
 
@@ -35,8 +36,12 @@ METHODS = {
     "Boolean (AND / OR / NOT)": ("boolean", "Exact matching on the inverted index. Results are a set, "
                                             "not ranked."),
     "Compare all": ("compare", "Every ranked method side by side for the same query."),
-    "Ask ShopBot (RAG)": ("rag", f"Retrieves products, then a local LLM ({LLM_MODEL}) answers from them, "
-                                 "citing [1], [2]..."),
+    "Ask ShopBot (RAG)": ("rag", "Retrieves products, then an LLM (OpenAI via .env or local Ollama) "
+                                 "answers from them, citing [1], [2]..."),
+}
+LLM_PROVIDERS = {
+    "openai": f"OpenAI API ({OPENAI_MODEL})",
+    "ollama": f"Ollama local ({LLM_MODEL})",
 }
 RANKED = ["tfidf", "bm25", "dense", "hybrid"]
 NEEDS_DENSE = {"dense", "hybrid"}
@@ -70,23 +75,23 @@ def get_details() -> dict:
 
 
 @st.cache_resource(show_spinner=False)
-def get_llm():
-    from product_search_analysis.rag.llm import OllamaLLM
-    return OllamaLLM()
+def get_llm(provider: str):
+    from product_search_analysis.rag.llm import create_llm
+    return create_llm(provider=provider)
 
 
-def _warm_up_llm() -> None:
+def _warm_up_ollama() -> None:
     try:
-        get_llm().warm_up()
+        get_llm("ollama").warm_up()
     except Exception:          # Ollama not running: the first question shows the error instead
         pass
 
 
 @st.cache_resource(show_spinner=False)
-def llm_loader() -> threading.Thread:
-    """Load the LLM into GPU memory in the background when Ask ShopBot is first picked,
+def ollama_loader() -> threading.Thread:
+    """Load the Ollama model into GPU memory in the background when Ollama is picked,
     so the first answer doesn't wait for it (~4 s cold vs ~1.5 s warm on an RTX 4060)."""
-    thread = threading.Thread(target=_warm_up_llm, daemon=True)
+    thread = threading.Thread(target=_warm_up_ollama, daemon=True)
     thread.start()
     return thread
 
@@ -232,19 +237,20 @@ def link_citations(text: str, products: list[dict]) -> str:
     return _CITATION.sub(link, text)
 
 
-def show_rag(question: str, top_k: int, method: str) -> None:
+def show_rag(question: str, top_k: int, method: str, llm_provider: str) -> None:
     from product_search_analysis.rag.bot import NO_RESULTS, ShopBot
     from product_search_analysis.rag.llm import LLMError
     from product_search_analysis.rag.prompt import build_messages
 
+    llm = get_llm(llm_provider)
     # Changing an unrelated widget reruns the page: reuse the answer instead of asking the LLM again.
-    key = (question, method, top_k)
+    key = (question, method, top_k, llm.provider, llm.model)
     cached = st.session_state.get("rag_answer")
     if cached and cached["key"] == key:
         answer, products, timings = cached["text"], cached["products"], cached["timings"]
         st.markdown(link_citations(answer, products))
     else:
-        bot = ShopBot(retriever=get_retriever(), llm=get_llm(), details=get_details(),
+        bot = ShopBot(retriever=get_retriever(), llm=llm, details=get_details(),
                       method=method, top_k=top_k)
         start = time.perf_counter()
         if method in NEEDS_DENSE and dense_loader().is_alive():
@@ -258,7 +264,7 @@ def show_rag(question: str, top_k: int, method: str) -> None:
         else:
             box, answer = st.empty(), ""
             try:
-                with st.spinner(f"Asking {LLM_MODEL}..."):
+                with st.spinner(f"Asking {llm.model} ({llm.provider})..."):
                     for piece in bot.llm.stream(build_messages(question, products)):
                         if not answer:
                             timings["first_token"] = time.perf_counter() - start
@@ -277,7 +283,7 @@ def show_rag(question: str, top_k: int, method: str) -> None:
     if "first_token" in timings:
         parts.append(f"first word {timings['first_token']:.2f}s")
     parts.append(f"full answer {timings['total']:.2f}s")
-    st.caption(f"{LABEL[method]} retrieval · {LLM_MODEL} · " + " | ".join(parts))
+    st.caption(f"{LABEL[method]} retrieval · {llm.provider} ({llm.model}) · " + " | ".join(parts))
 
     if products:
         st.markdown("#### Sources")
@@ -291,7 +297,7 @@ def set_query(text: str) -> None:
     st.session_state["query"] = text
 
 
-def sidebar() -> tuple[str, int, str]:
+def sidebar() -> tuple[str, int, str, str]:
     with st.sidebar:
         st.header("Search method")
         label = st.radio("Method", list(METHODS), label_visibility="collapsed")
@@ -299,8 +305,22 @@ def sidebar() -> tuple[str, int, str]:
         st.caption(help_text)
 
         rag_method = "hybrid"
+        llm_provider = "ollama"
         if method == "rag":
-            llm_loader()
+            from product_search_analysis.rag.llm import has_openai_api_key, resolve_provider
+            provider_choices = ["openai", "ollama"]
+            default_provider = resolve_provider()
+            llm_provider = st.selectbox(
+                "LLM provider",
+                provider_choices,
+                index=provider_choices.index(default_provider),
+                format_func=LLM_PROVIDERS.get,
+            )
+            if llm_provider == "ollama":
+                ollama_loader()
+            elif not has_openai_api_key():
+                st.warning("`OPENAI_API_KEY` (or `OPEN_AI_KEY`) is not set in `.env`. "
+                           "Add it and restart the app, or pick Ollama.")
             choices = [m for m in RANKED if m not in NEEDS_DENSE or dense_ready()]
             rag_method = st.selectbox("Find products with", choices, index=len(choices) - 1,
                                       format_func=LABEL.get)
@@ -322,7 +342,7 @@ def sidebar() -> tuple[str, int, str]:
             st.warning("Dense and Hybrid need the embeddings:\n\n"
                        "`pip install sentence-transformers`\n\n"
                        "`python -m product_search_analysis.ranking.dense`")
-    return method, top_k, rag_method
+    return method, top_k, rag_method, llm_provider
 
 
 def main() -> None:
@@ -334,7 +354,7 @@ def main() -> None:
 
     if dense_ready():
         dense_loader()                     # start loading the embedding model now, in the background
-    method, top_k, rag_method = sidebar()
+    method, top_k, rag_method, llm_provider = sidebar()
 
     st.title("🔎 ShopBot Product Search")
     placeholder = "Ask a shopping question..." if method == "rag" else "Search products..."
@@ -357,7 +377,7 @@ def main() -> None:
     elif method == "compare":
         show_compare(query, top_k)
     elif method == "rag":
-        show_rag(query, top_k, rag_method)
+        show_rag(query, top_k, rag_method, llm_provider)
     else:
         show_ranked(method, query, top_k)
 

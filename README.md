@@ -21,6 +21,12 @@ cp .env.example .env               # then fill in DATABASE_URL
 | `DATABASE_URL` | Neon / PostgreSQL connection string |
 | `PRODUCTS_PER_CATEGORY` | Max products to collect per category (default `150`) |
 | `LOG_LEVEL` | Logging level (default `INFO`) |
+| `LLM_PROVIDER` | RAG LLM backend: `auto` (default: OpenAI if key is set, else Ollama), `openai`, or `ollama` |
+| `OPENAI_API_KEY` | OpenAI API key for RAG (`OPEN_AI_KEY` is also accepted); no Ollama needed when set |
+| `OPENAI_MODEL` | OpenAI model name (default `gpt-4o-mini`) |
+| `OPENAI_BASE_URL` | Optional OpenAI-compatible base URL (default `https://api.openai.com/v1`) |
+| `OLLAMA_URL` | Local Ollama server URL (default `http://127.0.0.1:11434`) |
+| `LLM_MODEL` | Ollama model name (default `qwen2.5:7b-instruct`) |
 
 ## Usage
 
@@ -59,7 +65,7 @@ product_search_analysis/
 ├── export.py          database → timestamped CSV/JSONL in data/
 ├── search/            tokenizer, inverted index, Boolean queries
 ├── ranking/           TF-IDF, BM25, dense, hybrid ranking + benchmark
-├── rag/               question → retrieve → prompt → local LLM (Ollama) → answer
+├── rag/               question → retrieve → prompt → LLM (OpenAI / Ollama) → answer
 └── scraping/
     ├── amazon/        Amazon Reviews 2023 reader (amazon.py) + amazon.com scraper (amazon_scraping.py)
     └── notebookcheck/ crawler (polite, cached) + HTML parser
@@ -69,7 +75,7 @@ test/                  pytest tests (cleaning, scrapers, search, ranking)
 app.py                 search web app: every method + RAG in the browser (streamlit run app.py)
 run_search.py          try Boolean search (edit the settings, then run it)
 run_ranking.py         try ranked retrieval: tfidf, bm25, dense, hybrid
-run_rag.py             try the RAG chatbot (needs Ollama)
+run_rag.py             try the RAG chatbot (OpenAI via .env or local Ollama)
 ```
 
 ## Search app: `app.py`
@@ -88,11 +94,11 @@ streamlit run app.py                                # opens http://localhost:850
 | Hybrid, BM25, TF-IDF + cosine, Dense | Top results best first, with score and search time |
 | Boolean (AND / OR / NOT) | Every match (not ranked) and the match count; invalid queries show the error |
 | Compare all | The four ranked methods side by side, plus how many top results each pair shares |
-| Ask ShopBot (RAG) | The LLM's answer as it is written, with `[1]`, `[2]` linking to the source pages, then the products it used. Needs Ollama running |
+| Ask ShopBot (RAG) | The LLM's answer as it is written, with `[1]`, `[2]` linking to the source pages, then the products it used. Uses OpenAI (`.env` key) or local Ollama — selectable in the sidebar |
 
 Speed: the embedding model loads in the background when the app starts (importing PyTorch can
-take ~45 s on Windows), so BM25 / TF-IDF / Boolean work straight away. Picking Ask ShopBot loads the
-LLM into the GPU in the background, so the first answer doesn't wait for it.
+take ~45 s on Windows), so BM25 / TF-IDF / Boolean work straight away. When Ollama is selected in
+Ask ShopBot, the local model loads into the GPU in the background so the first answer doesn't wait for it.
 
 ## Search and ranking
 
@@ -169,12 +175,25 @@ To add a test query, add an entry to `benchmark_queries.json`.
 ## RAG chatbot: `run_rag.py`
 
 Answers shopping questions in plain language from our products: it retrieves the top products
-(`hybrid` by default), gives their details to a local LLM, and the LLM answers citing them as `[1]`, `[2]`.
-The LLM runs on your GPU through [Ollama](https://ollama.com), so it's free and needs no API key.
+(`hybrid` by default), gives their details to an LLM, and the LLM answers citing them as `[1]`, `[2]`.
+
+Two LLM backends are supported:
+
+1. **OpenAI API via `.env` (no Ollama needed)** — add `OPENAI_API_KEY` (or `OPEN_AI_KEY`) to `.env`:
+   ```env
+   OPENAI_API_KEY=sk-...
+   # optional:
+   OPENAI_MODEL=gpt-4o-mini
+   ```
+2. **Local Ollama** — free and offline on your GPU through [Ollama](https://ollama.com):
+   ```bash
+   ollama pull qwen2.5:7b-instruct      # once, ~4.7 GB (fits an 8 GB GPU); the Ollama app must be running
+   ```
+
+By default (`LLM_PROVIDER=auto`), ShopBot uses **OpenAI** whenever `OPENAI_API_KEY` / `OPEN_AI_KEY` is set in `.env`, and **Ollama** otherwise. You can also force either backend with `LLM_PROVIDER=openai` / `LLM_PROVIDER=ollama` in `.env`, `PROVIDER` at the top of `run_rag.py`, `ShopBot(provider="openai" | "ollama")`, or the **LLM provider** picker in `app.py`.
 
 ```bash
-ollama pull qwen2.5:7b-instruct      # once, ~4.7 GB (fits an 8 GB GPU); the Ollama app must be running
-python run_rag.py                    # edit QUESTIONS / METHOD / TOP_K / MODEL at the top first
+python run_rag.py                    # edit QUESTIONS / METHOD / TOP_K / PROVIDER / MODEL at the top first
 ```
 
 ```
