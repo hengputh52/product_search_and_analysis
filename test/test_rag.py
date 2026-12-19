@@ -1,6 +1,6 @@
-"""Tests for the RAG pipeline: product details, prompt building, the Ollama client and ShopBot.
+"""Tests for the RAG pipeline: product details, prompt building, Ollama/OpenAI clients and ShopBot.
 
-The search and the LLM are replaced by fakes, so no index, GPU or Ollama is needed.
+The search and the LLM are replaced by fakes, so no index, GPU, Ollama or API key is needed.
 """
 import json
 
@@ -9,7 +9,13 @@ import pytest
 
 from product_search_analysis.rag.bot import NO_RESULTS, ShopBot
 from product_search_analysis.rag.details import export_files, load_details
-from product_search_analysis.rag.llm import LLMError, OllamaLLM
+from product_search_analysis.rag.llm import (
+    LLMError,
+    OllamaLLM,
+    OpenAILLM,
+    create_llm,
+    resolve_provider,
+)
 from product_search_analysis.rag.prompt import build_messages, format_product
 
 
@@ -127,6 +133,146 @@ def test_ollama_not_running_gives_clear_error():
         list(llm.stream([]))
 
 
+def openai_client(events, status=200):
+    """An httpx client whose 'OpenAI server' answers with SSE lines or an error body."""
+    def handler(request):
+        handler.url = str(request.url)
+        handler.headers = dict(request.headers)
+        handler.payload = json.loads(request.content)
+        if status != 200:
+            body = json.dumps(events) if isinstance(events, dict) else str(events)
+            return httpx.Response(status, text=body)
+        lines = []
+        for event in events:
+            if isinstance(event, str):
+                lines.append(event)
+            else:
+                lines.append(f"data: {json.dumps(event)}")
+        return httpx.Response(status, text="\n\n".join(lines) + "\n")
+    return httpx.Client(transport=httpx.MockTransport(handler)), handler
+
+
+def test_openai_streams_sse_pieces_and_sends_auth_header():
+    client, server = openai_client([
+        ": keep-alive comment",
+        {"choices": [{"delta": {"role": "assistant", "content": ""}}]},
+        {"choices": [{"delta": {"content": "Hello"}}]},
+        {"choices": [{"delta": {"content": " shopper"}}]},
+        {"choices": [{"delta": {}, "finish_reason": "stop"}]},
+        "data: [DONE]",
+    ])
+    llm = OpenAILLM(model="gpt-4o-mini", api_key="sk-test", base_url="https://api.example.com/v1/", client=client)
+    assert list(llm.stream([{"role": "user", "content": "hi"}], max_tokens=12)) == ["Hello", " shopper"]
+    assert server.url == "https://api.example.com/v1/chat/completions"
+    assert server.headers["authorization"] == "Bearer sk-test"
+    assert server.payload["model"] == "gpt-4o-mini" and server.payload["stream"] is True
+    assert server.payload["max_tokens"] == 12 and "temperature" in server.payload
+
+
+def test_openai_reasoning_model_uses_max_completion_tokens():
+    client, server = openai_client([
+        {"choices": [{"delta": {"content": "ok"}}]},
+        "data: [DONE]",
+    ])
+    llm = OpenAILLM(model="gpt-5-mini", api_key="sk-test", client=client)
+    assert list(llm.stream([{"role": "user", "content": "hi"}], max_tokens=20)) == ["ok"]
+    assert server.payload["max_completion_tokens"] == 20
+    assert "max_tokens" not in server.payload and "temperature" not in server.payload
+
+
+def test_openai_gpt_oss_uses_reasoning_budget_and_low_effort():
+    client, server = openai_client([
+        {"choices": [{"delta": {"reasoning": "thinking..."}}]},
+        {"choices": [{"delta": {"content": "Buy [1]."}}]},
+        "data: [DONE]",
+    ])
+    llm = OpenAILLM(model="openai/gpt-oss-20b", api_key="sk-test", client=client)
+    assert list(llm.stream([{"role": "user", "content": "hi"}])) == ["Buy [1]."]
+    assert server.payload["max_completion_tokens"] >= 1024
+    assert server.payload["reasoning_effort"] == "low"
+    assert "max_tokens" not in server.payload and "temperature" in server.payload
+
+
+def test_openai_reasoning_budget_exhausted_raises_clear_error():
+    client, _ = openai_client([
+        {"choices": [{"delta": {"reasoning": "long thought..."}}]},
+        {"choices": [{"delta": {}, "finish_reason": "length"}]},
+        "data: [DONE]",
+    ])
+    llm = OpenAILLM(model="openai/gpt-oss-20b", api_key="sk-test", client=client)
+    with pytest.raises(LLMError, match="internal reasoning"):
+        list(llm.stream([{"role": "user", "content": "hi"}], max_tokens=50))
+
+
+def test_openai_missing_key_fails_clearly_without_http_call():
+    def should_not_be_called(request):
+        raise AssertionError("HTTP call should not happen without an API key")
+    llm = OpenAILLM(api_key="", client=httpx.Client(transport=httpx.MockTransport(should_not_be_called)))
+    with pytest.raises(LLMError, match="OPENAI_API_KEY"):
+        list(llm.stream([]))
+    with pytest.raises(LLMError, match="OPENAI_API_KEY"):
+        llm.warm_up()
+
+
+def test_openai_warm_up_checks_key_without_spending_tokens():
+    def should_not_be_called(request):
+        raise AssertionError("warm_up should not send an API request to OpenAI")
+    llm = OpenAILLM(api_key="sk-test", client=httpx.Client(transport=httpx.MockTransport(should_not_be_called)))
+    llm.warm_up()
+
+
+def test_openai_reads_open_ai_key_alias_from_env(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setenv("OPEN_AI_KEY", "sk-alias")
+    assert OpenAILLM().api_key == "sk-alias"
+
+
+def test_openai_http_error_extracts_message_and_hint():
+    client, _ = openai_client({"error": {"message": "Incorrect API key"}}, status=401)
+    with pytest.raises(LLMError, match="Incorrect API key"):
+        list(OpenAILLM(api_key="sk-bad", client=client).stream([]))
+
+
+def test_openai_connection_error_gives_clear_error():
+    def refuse(request):
+        raise httpx.ConnectError("offline")
+    llm = OpenAILLM(api_key="sk-test", client=httpx.Client(transport=httpx.MockTransport(refuse)))
+    with pytest.raises(LLMError, match="Cannot reach OpenAI API"):
+        list(llm.stream([]))
+
+
+def test_create_llm_selects_provider_from_env_and_overrides(monkeypatch):
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("OPEN_AI_KEY", raising=False)
+    monkeypatch.delenv("open_ai_key", raising=False)
+
+    assert resolve_provider() == "ollama"
+    assert isinstance(create_llm(), OllamaLLM)
+
+    monkeypatch.setenv("OPEN_AI_KEY", "sk-from-env")
+    assert resolve_provider() == "openai"
+    llm = create_llm()
+    assert isinstance(llm, OpenAILLM) and llm.api_key == "sk-from-env"
+
+    monkeypatch.setenv("LLM_PROVIDER", "ollama")
+    assert isinstance(create_llm(), OllamaLLM)
+    assert isinstance(create_llm(provider="openai"), OpenAILLM)
+
+    with pytest.raises(ValueError, match="Unknown LLM provider"):
+        create_llm(provider="unknown")
+
+
+def test_shopbot_uses_provider_argument(monkeypatch):
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+
+    bot_openai = ShopBot(retriever=FakeRetriever(HITS), details={}, provider="openai")
+    bot_ollama = ShopBot(retriever=FakeRetriever(HITS), details={}, provider="ollama")
+    assert isinstance(bot_openai.llm, OpenAILLM)
+    assert isinstance(bot_ollama.llm, OllamaLLM)
+
+
 # ---------- bot.py ----------
 
 def test_answer_retrieves_adds_details_and_streams():
@@ -148,6 +294,13 @@ def test_no_products_skips_the_llm():
     llm = FakeLLM()
     result = ShopBot(retriever=FakeRetriever([]), llm=llm, details={}).answer("zzz")
     assert result.text == NO_RESULTS and result.products == [] and llm.messages is None
+
+
+def test_empty_llm_stream_still_sets_first_token_timing():
+    result = ShopBot(retriever=FakeRetriever(HITS), llm=FakeLLM(()), details={}).answer("q")
+    assert result.text == ""
+    assert set(result.timings) == {"retrieval", "first_token", "total"}
+    assert result.timings["first_token"] == result.timings["total"]
 
 
 def test_stream_yields_llm_pieces():

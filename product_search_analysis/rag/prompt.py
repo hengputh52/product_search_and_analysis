@@ -16,7 +16,7 @@ Rules:
 - Cite products by their number, like [1] or [2].
 - Never invent products, prices or specs. If a detail is not listed, say it is not listed.
 - If none of the products fit the question, say so honestly and suggest how to rephrase it.
-- Be short: at most 150 words. Answer in the same language as the question."""
+- Be short: at most 150 words. Always answer in English unless the user explicitly writes in another language."""
 
 # Specs that repeat the price or say nothing useful to a shopper.
 _SKIPPED_SPECS = {"price (as shown)", "old price"}
