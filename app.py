@@ -5,12 +5,15 @@
 
 Methods (sidebar):
     Hybrid / BM25 / TF-IDF / Dense   ranked retrieval (ranking/retrieve.py)
+    BM25 + PageRank / BM25 + HITS    BM25 fused with link analysis (ranking/link_analysis.py)
     Boolean                          AND / OR / NOT / "phrase" / ( ) (search/boolean.py), not ranked
     Compare all                      every ranked method side by side, with their overlap
     Ask ShopBot                      RAG: an LLM answers from the retrieved products, citing them (rag/)
 
-Needs the search index (python -m product_search_analysis.search.index); Dense and Hybrid also
-need the embeddings (python -m product_search_analysis.ranking.dense); Ask ShopBot needs Ollama.
+Needs the search index (python -m product_search_analysis.search.index); BM25 + PageRank and
+BM25 + HITS also need the link graph (python -m product_search_analysis.ranking.link_analysis);
+Dense and Hybrid also need the embeddings (python -m product_search_analysis.ranking.dense);
+Ask ShopBot uses either OpenAI (OPENAI_API_KEY / OPEN_AI_KEY in .env) or local Ollama.
 Slow things (index, embeddings model, product details, LLM client) load once and are shared.
 """
 import importlib.util
@@ -20,7 +23,13 @@ import time
 
 import streamlit as st
 
-from product_search_analysis.config import EMBEDDINGS_FILE, INDEX_FILE, LLM_MODEL
+from product_search_analysis.config import (
+    EMBEDDINGS_FILE,
+    INDEX_FILE,
+    LINK_GRAPH_FILE,
+    LLM_MODEL,
+    OPENAI_MODEL,
+)
 
 st.set_page_config(page_title="ShopBot Product Search", page_icon="🔎", layout="wide")
 
@@ -29,17 +38,26 @@ METHODS = {
     "Hybrid (BM25 + dense)": ("hybrid", "BM25 and dense rankings fused with Reciprocal Rank Fusion. "
                                         "Best overall in our benchmark."),
     "BM25": ("bm25", "Okapi BM25: word matches, with term-frequency saturation and length normalisation."),
+    "BM25 + PageRank": ("bm25_pagerank", "Okapi BM25 blended with global PageRank authority "
+                        "from the product link graph."),
+    "BM25 + HITS": ("bm25_hits", "Okapi BM25 blended with query-dependent HITS authority "
+                    "on an expanded subgraph."),
     "TF-IDF + cosine": ("tfidf", "Products and query as TF-IDF vectors, ranked by cosine similarity."),
     "Dense (embeddings)": ("dense", "Sentence embeddings (all-MiniLM-L6-v2): matches meaning, "
                                     "not just shared words."),
     "Boolean (AND / OR / NOT)": ("boolean", "Exact matching on the inverted index. Results are a set, "
                                             "not ranked."),
     "Compare all": ("compare", "Every ranked method side by side for the same query."),
-    "Ask ShopBot (RAG)": ("rag", f"Retrieves products, then a local LLM ({LLM_MODEL}) answers from them, "
-                                 "citing [1], [2]..."),
+    "Ask ShopBot (RAG)": ("rag", "Retrieves products, then an LLM (OpenAI via .env or local Ollama) "
+                                 "answers from them, citing [1], [2]..."),
 }
-RANKED = ["tfidf", "bm25", "dense", "hybrid"]
+LLM_PROVIDERS = {
+    "openai": f"OpenAI API ({OPENAI_MODEL})",
+    "ollama": f"Ollama local ({LLM_MODEL})",
+}
+RANKED = ["tfidf", "bm25", "bm25_pagerank", "bm25_hits", "dense", "hybrid"]
 NEEDS_DENSE = {"dense", "hybrid"}
+NEEDS_LINK_GRAPH = {"bm25_pagerank", "bm25_hits"}
 LABEL = {key: label for label, (key, _) in METHODS.items()}
 
 EXAMPLES = {
@@ -70,29 +88,43 @@ def get_details() -> dict:
 
 
 @st.cache_resource(show_spinner=False)
-def get_llm():
-    from product_search_analysis.rag.llm import OllamaLLM
-    return OllamaLLM()
+def get_llm(provider: str):
+    from product_search_analysis.rag.llm import create_llm
+    return create_llm(provider=provider)
 
 
-def _warm_up_llm() -> None:
+def _warm_up_ollama() -> None:
     try:
-        get_llm().warm_up()
+        get_llm("ollama").warm_up()
     except Exception:          # Ollama not running: the first question shows the error instead
         pass
 
 
 @st.cache_resource(show_spinner=False)
-def llm_loader() -> threading.Thread:
-    """Load the LLM into GPU memory in the background when Ask ShopBot is first picked,
+def ollama_loader() -> threading.Thread:
+    """Load the Ollama model into GPU memory in the background when Ollama is picked,
     so the first answer doesn't wait for it (~4 s cold vs ~1.5 s warm on an RTX 4060)."""
-    thread = threading.Thread(target=_warm_up_llm, daemon=True)
+    thread = threading.Thread(target=_warm_up_ollama, daemon=True)
     thread.start()
     return thread
 
 
 def dense_ready() -> bool:
     return EMBEDDINGS_FILE.exists() and importlib.util.find_spec("sentence_transformers") is not None
+
+
+def link_graph_ready() -> bool:
+    return LINK_GRAPH_FILE.exists()
+
+
+def available_ranked() -> list[str]:
+    has_dense = dense_ready()
+    has_link_graph = link_graph_ready()
+    return [
+        m for m in RANKED
+        if (m not in NEEDS_DENSE or has_dense)
+        and (m not in NEEDS_LINK_GRAPH or has_link_graph)
+    ]
 
 
 @st.cache_resource(show_spinner=False)
@@ -194,7 +226,7 @@ def show_boolean(query: str, top_k: int) -> None:
 
 
 def show_compare(query: str, top_k: int) -> None:
-    methods = [m for m in RANKED if m not in NEEDS_DENSE or dense_ready()]
+    methods = available_ranked()
     runs = {m: ranked_search(m, query, top_k) for m in methods}
 
     columns = st.columns(len(methods))
@@ -213,8 +245,17 @@ def show_compare(query: str, top_k: int) -> None:
     ids = {m: {r["product_id"] for r in runs[m][0]} for m in methods}
     table = {LABEL[a]: {LABEL[b]: len(ids[a] & ids[b]) for b in methods} for a in methods}
     st.dataframe(table, use_container_width=True)
-    if len(methods) < len(RANKED):
-        st.caption("Dense and Hybrid are hidden: the embeddings are not built yet (see the sidebar).")
+    missing_notes = []
+    if not link_graph_ready():
+        missing_notes.append(
+            "BM25 + PageRank and BM25 + HITS are hidden: the link graph is not built yet (see the sidebar)."
+        )
+    if not dense_ready():
+        missing_notes.append(
+            "Dense and Hybrid are hidden: the embeddings are not built yet (see the sidebar)."
+        )
+    if missing_notes:
+        st.caption(" ".join(missing_notes))
 
 
 # ---------- RAG ----------
@@ -232,19 +273,20 @@ def link_citations(text: str, products: list[dict]) -> str:
     return _CITATION.sub(link, text)
 
 
-def show_rag(question: str, top_k: int, method: str) -> None:
+def show_rag(question: str, top_k: int, method: str, llm_provider: str) -> None:
     from product_search_analysis.rag.bot import NO_RESULTS, ShopBot
     from product_search_analysis.rag.llm import LLMError
     from product_search_analysis.rag.prompt import build_messages
 
+    llm = get_llm(llm_provider)
     # Changing an unrelated widget reruns the page: reuse the answer instead of asking the LLM again.
-    key = (question, method, top_k)
+    key = (question, method, top_k, llm.provider, llm.model)
     cached = st.session_state.get("rag_answer")
     if cached and cached["key"] == key:
         answer, products, timings = cached["text"], cached["products"], cached["timings"]
         st.markdown(link_citations(answer, products))
     else:
-        bot = ShopBot(retriever=get_retriever(), llm=get_llm(), details=get_details(),
+        bot = ShopBot(retriever=get_retriever(), llm=llm, details=get_details(),
                       method=method, top_k=top_k)
         start = time.perf_counter()
         if method in NEEDS_DENSE and dense_loader().is_alive():
@@ -258,7 +300,7 @@ def show_rag(question: str, top_k: int, method: str) -> None:
         else:
             box, answer = st.empty(), ""
             try:
-                with st.spinner(f"Asking {LLM_MODEL}..."):
+                with st.spinner(f"Asking {llm.model} ({llm.provider})..."):
                     for piece in bot.llm.stream(build_messages(question, products)):
                         if not answer:
                             timings["first_token"] = time.perf_counter() - start
@@ -277,7 +319,7 @@ def show_rag(question: str, top_k: int, method: str) -> None:
     if "first_token" in timings:
         parts.append(f"first word {timings['first_token']:.2f}s")
     parts.append(f"full answer {timings['total']:.2f}s")
-    st.caption(f"{LABEL[method]} retrieval · {LLM_MODEL} · " + " | ".join(parts))
+    st.caption(f"{LABEL[method]} retrieval · {llm.provider} ({llm.model}) · " + " | ".join(parts))
 
     if products:
         st.markdown("#### Sources")
@@ -291,7 +333,7 @@ def set_query(text: str) -> None:
     st.session_state["query"] = text
 
 
-def sidebar() -> tuple[str, int, str]:
+def sidebar() -> tuple[str, int, str, str]:
     with st.sidebar:
         st.header("Search method")
         label = st.radio("Method", list(METHODS), label_visibility="collapsed")
@@ -299,10 +341,25 @@ def sidebar() -> tuple[str, int, str]:
         st.caption(help_text)
 
         rag_method = "hybrid"
+        llm_provider = "ollama"
         if method == "rag":
-            llm_loader()
-            choices = [m for m in RANKED if m not in NEEDS_DENSE or dense_ready()]
-            rag_method = st.selectbox("Find products with", choices, index=len(choices) - 1,
+            from product_search_analysis.rag.llm import has_openai_api_key, resolve_provider
+            provider_choices = ["openai", "ollama"]
+            default_provider = resolve_provider()
+            llm_provider = st.selectbox(
+                "LLM provider",
+                provider_choices,
+                index=provider_choices.index(default_provider),
+                format_func=LLM_PROVIDERS.get,
+            )
+            if llm_provider == "ollama":
+                ollama_loader()
+            elif not has_openai_api_key():
+                st.warning("`OPENAI_API_KEY` (or `OPEN_AI_KEY`) is not set in `.env`. "
+                           "Add it and restart the app, or pick Ollama.")
+            choices = available_ranked()
+            default_index = choices.index("hybrid") if "hybrid" in choices else len(choices) - 1
+            rag_method = st.selectbox("Find products with", choices, index=default_index,
                                       format_func=LABEL.get)
             top_k = st.slider("Products given to the LLM", 1, 10, 5,
                               help="Fewer = shorter prompt = faster answer.")
@@ -318,11 +375,14 @@ def sidebar() -> tuple[str, int, str]:
         st.caption(f"Index: {len(index.docs):,} products · {len(index.postings):,} terms")
         if dense_ready() and dense_loader().is_alive():
             st.caption("⏳ Embedding model still loading; Dense and Hybrid will wait for it.")
+        if not link_graph_ready():
+            st.warning("BM25 + PageRank and BM25 + HITS need the link graph:\n\n"
+                       "`python -m product_search_analysis.ranking.link_analysis`")
         if not dense_ready():
             st.warning("Dense and Hybrid need the embeddings:\n\n"
                        "`pip install sentence-transformers`\n\n"
                        "`python -m product_search_analysis.ranking.dense`")
-    return method, top_k, rag_method
+    return method, top_k, rag_method, llm_provider
 
 
 def main() -> None:
@@ -334,7 +394,7 @@ def main() -> None:
 
     if dense_ready():
         dense_loader()                     # start loading the embedding model now, in the background
-    method, top_k, rag_method = sidebar()
+    method, top_k, rag_method, llm_provider = sidebar()
 
     st.title("🔎 ShopBot Product Search")
     placeholder = "Ask a shopping question..." if method == "rag" else "Search products..."
@@ -348,6 +408,9 @@ def main() -> None:
     if method in NEEDS_DENSE and not dense_ready():
         st.warning(f"{LABEL[method]} needs the embeddings; see the sidebar. Pick BM25 meanwhile.")
         st.stop()
+    if method in NEEDS_LINK_GRAPH and not link_graph_ready():
+        st.warning(f"{LABEL[method]} needs the link graph; see the sidebar. Pick BM25 meanwhile.")
+        st.stop()
     if not query.strip():
         st.caption("Type a query and press Enter, or click an example.")
         return
@@ -357,7 +420,7 @@ def main() -> None:
     elif method == "compare":
         show_compare(query, top_k)
     elif method == "rag":
-        show_rag(query, top_k, rag_method)
+        show_rag(query, top_k, rag_method, llm_provider)
     else:
         show_ranked(method, query, top_k)
 

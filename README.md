@@ -21,6 +21,12 @@ cp .env.example .env               # then fill in DATABASE_URL
 | `DATABASE_URL` | Neon / PostgreSQL connection string |
 | `PRODUCTS_PER_CATEGORY` | Max products to collect per category (default `150`) |
 | `LOG_LEVEL` | Logging level (default `INFO`) |
+| `LLM_PROVIDER` | RAG LLM backend: `auto` (default: OpenAI if key is set, else Ollama), `openai`, or `ollama` |
+| `OPENAI_API_KEY` | OpenAI API key for RAG (`OPEN_AI_KEY` is also accepted); no Ollama needed when set |
+| `OPENAI_MODEL` | OpenAI model name (default `gpt-4o-mini`) |
+| `OPENAI_BASE_URL` | Optional OpenAI-compatible base URL (default `https://api.openai.com/v1`) |
+| `OLLAMA_URL` | Local Ollama server URL (default `http://127.0.0.1:11434`) |
+| `LLM_MODEL` | Ollama model name (default `qwen2.5:7b-instruct`) |
 
 ## Usage
 
@@ -58,20 +64,36 @@ product_search_analysis/
 ├── db.py              PostgreSQL connection and inserts
 ├── export.py          database → timestamped CSV/JSONL in data/
 ├── search/            tokenizer, inverted index, Boolean queries
-├── ranking/           TF-IDF, BM25, dense, hybrid ranking + benchmark
-├── rag/               question → retrieve → prompt → local LLM (Ollama) → answer
+├── ranking/           TF-IDF, BM25, PageRank/HITS link analysis, dense, hybrid + benchmark
+├── rag/               question → retrieve → prompt → LLM (OpenAI / Ollama) → answer
 └── scraping/
     ├── amazon/        Amazon Reviews 2023 reader (amazon.py) + amazon.com scraper (amazon_scraping.py)
     └── notebookcheck/ crawler (polite, cached) + HTML parser
 db/schema.sql          products table definition
 data/                  exported datasets (see data/README.md)
+notebooks/             step-by-step visualization notebooks (import from product_search_analysis/)
+├── 01_data_collection.ipynb            sources, cleaning trace, catalog audit, price/quality charts
+├── 02_preprocessing_and_indexing.ipynb tokenization, inverted index, Zipf/Heaps laws, Boolean AST
+├── 03_ranking.ipynb                    TF-IDF/BM25/Dense/Hybrid, PCA space, RRF, benchmark charts
+└── 04_rag.ipynb                        enrichment, prompt budget, latency & citation grounding
 test/                  pytest tests (cleaning, scrapers, search, ranking)
 app.py                 search web app: every method + RAG in the browser (streamlit run app.py)
 run_search.py          try Boolean search (edit the settings, then run it)
-run_ranking.py         try ranked retrieval: tfidf, bm25, dense, hybrid
-run_rag.py             try the RAG chatbot (needs Ollama)
+run_ranking.py         try ranked retrieval: tfidf, bm25, bm25_pagerank, bm25_hits, dense, hybrid
+run_rag.py             try the RAG chatbot (OpenAI via .env or local Ollama)
 EVALUATION.md          benchmark results explained: method comparison, weak queries
 ```
+
+## Notebooks (`notebooks/`)
+
+Each pipeline stage has a dedicated visualization notebook divided into small, focused cells that import directly from `product_search_analysis/` (keeping all reusable Python API code inside the package):
+
+| Notebook | Stage | Key Visualizations |
+|---|---|---|
+| [01_data_collection.ipynb](notebooks/01_data_collection.ipynb) | Data collection & cleaning | Source share, source × category coverage, metadata completeness heatmap, USD price & rating distributions |
+| [02_preprocessing_and_indexing.ipynb](notebooks/02_preprocessing_and_indexing.ipynb) | Preprocessing, indexing & Boolean search | Stemming compression, doc-length distribution, top DF/TF terms, Zipf's Law, Heaps' Law, Boolean selectivity funnel |
+| [03_ranking.ipynb](notebooks/03_ranking.ipynb) | Ranked retrieval & benchmark | BM25 saturation/IDF curves, 2D PCA embedding map, category similarity matrix, RRF fusion breakdown, benchmark quality vs. latency & per-query heatmap |
+| [04_rag.ipynb](notebooks/04_rag.ipynb) | Retrieval-Augmented Generation | Enrichment coverage, prompt token budget scaling, retrieval context overlap, end-to-end latency breakdown, citation grounding matrix |
 
 ## Search app: `app.py`
 
@@ -79,21 +101,23 @@ A web page for the demo: type a query, pick a method in the sidebar, and see ran
 their image, price, score and a link to the source page.
 
 ```bash
-python -m product_search_analysis.search.index      # once: the search index (needs DATABASE_URL)
-python -m product_search_analysis.ranking.dense     # once: embeddings for Dense / Hybrid / RAG
-streamlit run app.py                                # opens http://localhost:8501
+python -m product_search_analysis.search.index              # once: the search index (needs DATABASE_URL)
+python -m product_search_analysis.ranking.dense             # once: embeddings for Dense / Hybrid / RAG
+python -m product_search_analysis.ranking.link_analysis     # once: link graph for BM25 + PageRank / BM25 + HITS
+streamlit run app.py                                        # opens http://localhost:8501
 ```
 
 | Method | What you see |
 |---|---|
 | Hybrid, BM25, TF-IDF + cosine, Dense | Top results best first, with score and search time |
+| BM25 + PageRank, BM25 + HITS | Okapi BM25 blended with global PageRank or query-dependent HITS authority from the product link graph |
 | Boolean (AND / OR / NOT) | Every match (not ranked) and the match count; invalid queries show the error |
-| Compare all | The four ranked methods side by side, plus how many top results each pair shares |
-| Ask ShopBot (RAG) | The LLM's answer as it is written, with `[1]`, `[2]` linking to the source pages, then the products it used. Needs Ollama running |
+| Compare all | Every available ranked method side by side, plus how many top results each pair shares |
+| Ask ShopBot (RAG) | The LLM's answer as it is written, with `[1]`, `[2]` linking to the source pages, then the products it used. Uses OpenAI (`.env` key) or local Ollama — selectable in the sidebar |
 
 Speed: the embedding model loads in the background when the app starts (importing PyTorch can
-take ~45 s on Windows), so BM25 / TF-IDF / Boolean work straight away. Picking Ask ShopBot loads the
-LLM into the GPU in the background, so the first answer doesn't wait for it.
+take ~45 s on Windows), so BM25 / TF-IDF / Boolean work straight away. When Ollama is selected in
+Ask ShopBot, the local model loads into the GPU in the background so the first answer doesn't wait for it.
 
 ## Search and ranking
 
@@ -122,7 +146,7 @@ and run it (VS Code ▶ or `python run_ranking.py`):
 
 ```python
 QUERIES = ["bluetooth speaker", "wireless earbuds for running"]
-METHOD = "bm25"         # "tfidf" | "bm25" | "dense" | "hybrid" | "compare"
+METHOD = "bm25"         # "tfidf" | "bm25" | "bm25_pagerank" | "bm25_hits" | "dense" | "hybrid" | "compare"
 MAX_RESULTS = 10
 REBUILD_INDEX = False
 ```
@@ -130,6 +154,7 @@ REBUILD_INDEX = False
 | `METHOD` | What it does |
 |---|---|
 | `tfidf`, `bm25` | Ranked by matching words. |
+| `bm25_pagerank`, `bm25_hits` | Okapi BM25 combined with link-analysis authority (global PageRank or query-dependent HITS). Needs the one-time link-graph setup below. |
 | `dense`, `hybrid` | Ranked by meaning (sentence embeddings), so questions like "something to listen to music while running" work. `hybrid` fuses BM25 and dense. Needs the one-time setup below. |
 | `compare` | Runs every available method side by side for each query. |
 
@@ -150,6 +175,22 @@ python -m product_search_analysis.ranking.dense     # -> data/index/embeddings.n
 ```
 
 Rebuild the embeddings whenever you rebuild the index, so both cover the same products.
+
+### Link analysis setup (once)
+
+```bash
+python -m product_search_analysis.ranking.link_analysis   # -> data/index/link_graph.json
+```
+
+Builds and saves two directed product graphs into `data/index/link_graph.json`:
+
+- **`notebookcheck`** — real review-to-review hyperlink graph parsed from cached HTML pages in `data/raw/notebookcheck/`.
+- **`catalog`** — k-NN cosine-similarity graph built from `data/index/embeddings.npz` covering all products in the catalog.
+
+These graphs power two ranked retrieval methods (no `sentence-transformers` needed at query time):
+
+- **`bm25_pagerank`** — blends normalized Okapi BM25 scores with precomputed global PageRank scores.
+- **`bm25_hits`** — expands the top BM25 root set with in/out-neighbors and blends normalized BM25 scores with query-dependent HITS authority scores.
 
 ### Command line and benchmark
 
@@ -173,12 +214,25 @@ To add a test query, add an entry to `benchmark_queries.json`.
 ## RAG chatbot: `run_rag.py`
 
 Answers shopping questions in plain language from our products: it retrieves the top products
-(`hybrid` by default), gives their details to a local LLM, and the LLM answers citing them as `[1]`, `[2]`.
-The LLM runs on your GPU through [Ollama](https://ollama.com), so it's free and needs no API key.
+(`hybrid` by default), gives their details to an LLM, and the LLM answers citing them as `[1]`, `[2]`.
+
+Two LLM backends are supported:
+
+1. **OpenAI API via `.env` (no Ollama needed)** — add `OPENAI_API_KEY` (or `OPEN_AI_KEY`) to `.env`:
+   ```env
+   OPENAI_API_KEY=sk-...
+   # optional:
+   OPENAI_MODEL=gpt-4o-mini
+   ```
+2. **Local Ollama** — free and offline on your GPU through [Ollama](https://ollama.com):
+   ```bash
+   ollama pull qwen2.5:7b-instruct      # once, ~4.7 GB (fits an 8 GB GPU); the Ollama app must be running
+   ```
+
+By default (`LLM_PROVIDER=auto`), ShopBot uses **OpenAI** whenever `OPENAI_API_KEY` / `OPEN_AI_KEY` is set in `.env`, and **Ollama** otherwise. You can also force either backend with `LLM_PROVIDER=openai` / `LLM_PROVIDER=ollama` in `.env`, `PROVIDER` at the top of `run_rag.py`, `ShopBot(provider="openai" | "ollama")`, or the **LLM provider** picker in `app.py`.
 
 ```bash
-ollama pull qwen2.5:7b-instruct      # once, ~4.7 GB (fits an 8 GB GPU); the Ollama app must be running
-python run_rag.py                    # edit QUESTIONS / METHOD / TOP_K / MODEL at the top first
+python run_rag.py                    # edit QUESTIONS / METHOD / TOP_K / PROVIDER / MODEL at the top first
 ```
 
 ```
