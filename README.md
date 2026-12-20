@@ -124,7 +124,39 @@ Searching works on an index built from the database. Build it once, and again af
 
 ```bash
 python -m product_search_analysis.search.index      # -> data/index/inverted_index.pkl (git-ignored)
+python -m product_search_analysis.search.index --from-jsonl  # offline alternative using local exports
 ```
+
+### Stage 2 preprocessing and positional search
+
+Lexical search indexes **title, brand, description, each feature and informative specs**.
+Category is excluded from indexed text; it remains available for benchmark judgments.
+`Old price`, `Price (as shown)` and empty specs are skipped. Dense embeddings retain
+their existing title/description/features input.
+
+- Technical forms such as `USB-A` / `usb a` / `usba` share one token. Decimals and
+  units such as `15.6`, `3.5mm` and `802.11` remain intact. Other hyphenated tokens
+  compact into a single token, e.g. `WH-1000XM5` becomes `wh1000xm5`.
+- `tokenize(text, mode="stem")` supports `stem`, `lemma` and `none`. Lemma uses
+  optional NLTK WordNet with an irregular/plural fallback and no automatic downloads.
+  The default index and ranking pipeline use `stem`.
+- Khmer uses optional [khmer-nltk](https://pypi.org/project/khmer-nltk/) (`pip install khmer-nltk`).
+  Without it, the fallback preserves Khmer runs split at whitespace, zero-width
+  spaces or punctuation; it does not segment unspaced sentences into dictionary words.
+  Rebuild the index after changing tokenizer dependencies so queries and documents agree.
+- `tokenize_with_positions("case for the phone")` yields `[("case", 0), ("phone", 3)]`.
+  Thus `"case phone"` cannot match it. Removed stop words themselves are not verified:
+  a phrase checks the retained terms and their offsets, not literal original text.
+- Field position gaps and explicit boundaries prevent phrases from crossing fields,
+  even with large proximity values. `"power bank"~2` allows up to **two extra positions
+  in total**, in order, within one field; `~0` is an exact positional phrase.
+- Boolean operations use sorted two-pointer merges and intersect the shortest
+  lists first for AND chains. Unclosed quotes and malformed expressions raise `ValueError`.
+
+`build_index_from_jsonl()` uses the newest local snapshot for each product ID and
+requires no database connection. Rebuild existing indexes to apply these changes.
+See [Stage 2 benchmark comparison](data/benchmark/stage2_comparison.md) and
+[the executed notebook](notebooks/02_preprocessing_and_indexing.ipynb) for results.
 
 ### Boolean search: `run_search.py`
 
