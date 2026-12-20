@@ -64,7 +64,7 @@ product_search_analysis/
 ├── db.py              PostgreSQL connection and inserts
 ├── export.py          database → timestamped CSV/JSONL in data/
 ├── search/            tokenizer, inverted index, Boolean queries
-├── ranking/           TF-IDF, BM25, dense, hybrid ranking + benchmark
+├── ranking/           TF-IDF, BM25, PageRank/HITS link analysis, dense, hybrid + benchmark
 ├── rag/               question → retrieve → prompt → LLM (OpenAI / Ollama) → answer
 └── scraping/
     ├── amazon/        Amazon Reviews 2023 reader (amazon.py) + amazon.com scraper (amazon_scraping.py)
@@ -79,7 +79,7 @@ notebooks/             step-by-step visualization notebooks (import from product
 test/                  pytest tests (cleaning, scrapers, search, ranking)
 app.py                 search web app: every method + RAG in the browser (streamlit run app.py)
 run_search.py          try Boolean search (edit the settings, then run it)
-run_ranking.py         try ranked retrieval: tfidf, bm25, dense, hybrid
+run_ranking.py         try ranked retrieval: tfidf, bm25, bm25_pagerank, bm25_hits, dense, hybrid
 run_rag.py             try the RAG chatbot (OpenAI via .env or local Ollama)
 ```
 
@@ -100,16 +100,18 @@ A web page for the demo: type a query, pick a method in the sidebar, and see ran
 their image, price, score and a link to the source page.
 
 ```bash
-python -m product_search_analysis.search.index      # once: the search index (needs DATABASE_URL)
-python -m product_search_analysis.ranking.dense     # once: embeddings for Dense / Hybrid / RAG
-streamlit run app.py                                # opens http://localhost:8501
+python -m product_search_analysis.search.index              # once: the search index (needs DATABASE_URL)
+python -m product_search_analysis.ranking.dense             # once: embeddings for Dense / Hybrid / RAG
+python -m product_search_analysis.ranking.link_analysis     # once: link graph for BM25 + PageRank / BM25 + HITS
+streamlit run app.py                                        # opens http://localhost:8501
 ```
 
 | Method | What you see |
 |---|---|
 | Hybrid, BM25, TF-IDF + cosine, Dense | Top results best first, with score and search time |
+| BM25 + PageRank, BM25 + HITS | Okapi BM25 blended with global PageRank or query-dependent HITS authority from the product link graph |
 | Boolean (AND / OR / NOT) | Every match (not ranked) and the match count; invalid queries show the error |
-| Compare all | The four ranked methods side by side, plus how many top results each pair shares |
+| Compare all | Every available ranked method side by side, plus how many top results each pair shares |
 | Ask ShopBot (RAG) | The LLM's answer as it is written, with `[1]`, `[2]` linking to the source pages, then the products it used. Uses OpenAI (`.env` key) or local Ollama — selectable in the sidebar |
 
 Speed: the embedding model loads in the background when the app starts (importing PyTorch can
@@ -143,7 +145,7 @@ and run it (VS Code ▶ or `python run_ranking.py`):
 
 ```python
 QUERIES = ["bluetooth speaker", "wireless earbuds for running"]
-METHOD = "bm25"         # "tfidf" | "bm25" | "dense" | "hybrid" | "compare"
+METHOD = "bm25"         # "tfidf" | "bm25" | "bm25_pagerank" | "bm25_hits" | "dense" | "hybrid" | "compare"
 MAX_RESULTS = 10
 REBUILD_INDEX = False
 ```
@@ -151,6 +153,7 @@ REBUILD_INDEX = False
 | `METHOD` | What it does |
 |---|---|
 | `tfidf`, `bm25` | Ranked by matching words. |
+| `bm25_pagerank`, `bm25_hits` | Okapi BM25 combined with link-analysis authority (global PageRank or query-dependent HITS). Needs the one-time link-graph setup below. |
 | `dense`, `hybrid` | Ranked by meaning (sentence embeddings), so questions like "something to listen to music while running" work. `hybrid` fuses BM25 and dense. Needs the one-time setup below. |
 | `compare` | Runs every available method side by side for each query. |
 
@@ -171,6 +174,22 @@ python -m product_search_analysis.ranking.dense     # -> data/index/embeddings.n
 ```
 
 Rebuild the embeddings whenever you rebuild the index, so both cover the same products.
+
+### Link analysis setup (once)
+
+```bash
+python -m product_search_analysis.ranking.link_analysis   # -> data/index/link_graph.json
+```
+
+Builds and saves two directed product graphs into `data/index/link_graph.json`:
+
+- **`notebookcheck`** — real review-to-review hyperlink graph parsed from cached HTML pages in `data/raw/notebookcheck/`.
+- **`catalog`** — k-NN cosine-similarity graph built from `data/index/embeddings.npz` covering all products in the catalog.
+
+These graphs power two ranked retrieval methods (no `sentence-transformers` needed at query time):
+
+- **`bm25_pagerank`** — blends normalized Okapi BM25 scores with precomputed global PageRank scores.
+- **`bm25_hits`** — expands the top BM25 root set with in/out-neighbors and blends normalized BM25 scores with query-dependent HITS authority scores.
 
 ### Command line and benchmark
 

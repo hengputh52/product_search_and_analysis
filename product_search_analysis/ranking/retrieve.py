@@ -6,10 +6,12 @@
          "brand": ..., "category": ..., "price": ..., ...config.SEARCH_RESULT_FIELDS}, ...]
 
 Built-in methods:
-    "tfidf"   TF-IDF vectors + cosine similarity          (rankers.py)
-    "bm25"    Okapi BM25                                   (rankers.py)
-    "dense"   sentence-transformers embeddings             (dense.py)
-    "hybrid"  config.HYBRID_METHODS fused with RRF         (hybrid.py)   <- default
+    "tfidf"          TF-IDF vectors + cosine similarity             (rankers.py)
+    "bm25"           Okapi BM25                                     (rankers.py)
+    "bm25_pagerank"  BM25 fused with catalog PageRank               (link_analysis.py)
+    "bm25_hits"      BM25 fused with query-time HITS authority      (link_analysis.py)
+    "dense"          sentence-transformers embeddings               (dense.py)
+    "hybrid"         config.HYBRID_METHODS fused with RRF           (hybrid.py)   <- default
 
 Adding a method: write a class with `search(query, top_k) -> [(product_id, score)]`
 (see rankers.Ranker) and register a builder for it; nothing else needs changing:
@@ -19,8 +21,10 @@ Adding a method: write a class with `search(query, top_k) -> [(product_id, score
 retrieve(), the command line below and the benchmark then all accept "title_bm25".
 A builder gets the Retriever, so it can reuse other methods: retriever.ranker("bm25").
 
-Needs the saved index (python -m product_search_analysis.search.index) and, for
-"dense"/"hybrid", the saved embeddings (python -m product_search_analysis.ranking.dense).
+Needs the saved index (python -m product_search_analysis.search.index), the saved
+embeddings for "dense"/"hybrid" (python -m product_search_analysis.ranking.dense), and
+the saved link graph for "bm25_pagerank"/"bm25_hits"
+(python -m product_search_analysis.ranking.link_analysis).
 
 Try it from the command line:
     python -m product_search_analysis.ranking.retrieve "bluetooth speaker" --method bm25 --top-k 5
@@ -32,6 +36,11 @@ from typing import Callable
 from product_search_analysis.config import DEFAULT_TOP_K, HYBRID_METHODS, HYBRID_WEIGHTS
 from product_search_analysis.ranking.dense import load_dense_ranker
 from product_search_analysis.ranking.hybrid import HybridRanker
+from product_search_analysis.ranking.link_analysis import (
+    BM25HitsRanker,
+    BM25PageRankRanker,
+    load_link_graph,
+)
 from product_search_analysis.search.index import load_index
 from product_search_analysis.ranking.rankers import BM25Ranker, Ranker, TfidfRanker
 
@@ -66,6 +75,7 @@ class Retriever:
     def __init__(self, index, rankers: dict[str, Ranker] | None = None):
         self.index = index
         self._rankers: dict[str, Ranker] = dict(rankers or {})
+        self._link_graph: dict | None = None
 
     def ranker(self, method: str) -> Ranker:
         if method not in self._rankers:
@@ -82,6 +92,25 @@ class Retriever:
                         "(search.index and ranking.dense) after collecting new data.", differ)
         return dense
 
+    def load_link_graph(self) -> dict:
+        if self._link_graph is None:
+            data = load_link_graph()
+            catalog_graph = data.get("catalog", {}).get("graph", {})
+            differ = len(set(self.index.docs) ^ set(catalog_graph))
+            if differ:
+                log.warning("Index and link graph differ by %d products; rebuild "
+                            "(search.index, ranking.dense, ranking.link_analysis) after collecting new data.", differ)
+            self._link_graph = data
+        return self._link_graph
+
+    def load_bm25_pagerank(self) -> Ranker:
+        catalog = self.load_link_graph()["catalog"]
+        return BM25PageRankRanker(self.ranker("bm25"), catalog["pagerank"])
+
+    def load_bm25_hits(self) -> Ranker:
+        catalog = self.load_link_graph()["catalog"]
+        return BM25HitsRanker(self.ranker("bm25"), catalog["graph"])
+
     def retrieve(self, query: str, method: str = DEFAULT_METHOD, top_k: int = DEFAULT_TOP_K) -> list[dict]:
         """Ranked products for `query`, best first. Blank query -> []."""
         ranker = self.ranker(method)          # check the method name even for a blank query
@@ -97,6 +126,8 @@ class Retriever:
 
 register_method("tfidf", lambda retriever: TfidfRanker(retriever.index))
 register_method("bm25", lambda retriever: BM25Ranker(retriever.index))
+register_method("bm25_pagerank", lambda retriever: retriever.load_bm25_pagerank())
+register_method("bm25_hits", lambda retriever: retriever.load_bm25_hits())
 register_method("dense", lambda retriever: retriever.load_dense())
 register_method("hybrid", lambda retriever: HybridRanker(
     [retriever.ranker(method) for method in HYBRID_METHODS], weights=HYBRID_WEIGHTS))
