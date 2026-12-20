@@ -120,6 +120,34 @@ def encode(model, texts: list[str], show_progress: bool = False) -> np.ndarray:
     return vectors.astype(np.float32)
 
 
+_KHMER = re.compile(r"[\u1780-\u17FF\u19E0-\u19FF]")
+
+
+def check_tokenizer_coverage(model, sample_texts: list[str], max_tokens: int | None = None) -> list[dict]:
+    """How well a model's tokenizer reads each text: one dict per text with
+    {"text", "script", "tokens", "unk_tokens", "unk_rate", "over_limit"}.
+
+    `model` is a SentenceTransformer or a Hugging Face tokenizer. A high unk_rate means the
+    model sees "[UNK] [UNK] ..." and cannot tell those texts apart, e.g. all-MiniLM-L6-v2 on
+    Khmer. `tokens` counts the special tokens too, and over_limit compares it with the model's
+    max_seq_length (or `max_tokens`): longer texts are cut off when embedded."""
+    tokenizer = getattr(model, "tokenizer", model)
+    limit = max_tokens or getattr(model, "max_seq_length", None) or getattr(tokenizer, "model_max_length", None)
+    unk_id = getattr(tokenizer, "unk_token_id", None)
+    # special tokens ([CLS], [SEP]) are never unknown, so the rate is over the text's own tokens
+    special = tokenizer.num_special_tokens_to_add() if hasattr(tokenizer, "num_special_tokens_to_add") else 0
+    report = []
+    for text in sample_texts:
+        token_ids = tokenizer(text, add_special_tokens=True)["input_ids"]
+        unknown = sum(1 for t in token_ids if t == unk_id) if unk_id is not None else 0
+        own = max(len(token_ids) - special, 0)
+        report.append({"text": text, "script": "khmer" if _KHMER.search(text) else "latin",
+                       "tokens": len(token_ids), "unk_tokens": unknown,
+                       "unk_rate": unknown / own if own else 0.0,
+                       "over_limit": limit is not None and len(token_ids) > limit})
+    return report
+
+
 class DenseRanker:
     """Ranks products by cosine similarity between the query and their best passage (MaxP).
 

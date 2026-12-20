@@ -231,3 +231,90 @@ def test_build_embeddings_from_jsonl(tmp_path):
 def test_build_embeddings_from_jsonl_without_files(tmp_path):
     with pytest.raises(FileNotFoundError, match="export"):
         build_embeddings_from_jsonl(FakeModel(), data_dir=tmp_path)
+
+
+# ---------- multilingual models: presets, tokenizer audit, Khmer queries ----------
+
+class FakeTokenizer:
+    """Word-level tokenizer that knows only English words: like MiniLM's on Khmer text."""
+    unk_token_id = 0
+    model_max_length = 6
+
+    def __call__(self, text, add_special_tokens=True):
+        ids = [1 if word.isascii() else self.unk_token_id for word in text.split()]
+        return {"input_ids": [101, *ids, 102] if add_special_tokens else ids}
+
+    def num_special_tokens_to_add(self):
+        return 2
+
+
+def test_tokenizer_coverage_reports_unknown_khmer_tokens():
+    report = dense.check_tokenizer_coverage(FakeTokenizer(), ["wireless earbuds", "ទូរស័ព្ទ ដៃ", "big ទូរស័ព្ទ"])
+    english, khmer, mixed = report
+    assert (english["script"], english["tokens"], english["unk_rate"]) == ("latin", 4, 0.0)
+    assert (khmer["script"], khmer["unk_tokens"], khmer["unk_rate"]) == ("khmer", 2, 1.0)
+    assert mixed["unk_rate"] == 0.5                       # special tokens are not counted
+
+
+def test_tokenizer_coverage_flags_texts_over_the_model_limit():
+    class FakeSentenceModel:
+        tokenizer = FakeTokenizer()
+        max_seq_length = 4
+
+    short, long = dense.check_tokenizer_coverage(FakeSentenceModel(), ["a b", "a b c d e"])
+    assert not short["over_limit"] and long["over_limit"]
+    assert dense.check_tokenizer_coverage(FakeTokenizer(), ["a b c d e"])[0]["over_limit"]  # model_max_length 6
+
+
+@pytest.fixture
+def reload_config(monkeypatch):
+    """Reload config with a changed environment, then put the real config back."""
+    import importlib
+    from product_search_analysis import config
+
+    def reload(**env):
+        for name in ("DENSE_MODEL_PROFILE", "DENSE_MODEL_NAME"):
+            monkeypatch.delenv(name, raising=False)
+        for name, value in env.items():
+            monkeypatch.setenv(name, value)
+        return importlib.reload(config)
+
+    yield reload
+    monkeypatch.undo()
+    importlib.reload(config)
+
+
+def test_default_model_is_minilm_so_saved_embeddings_keep_working(reload_config):
+    config = reload_config()
+    assert config.DENSE_MODEL_NAME == "sentence-transformers/all-MiniLM-L6-v2"
+    assert config.DENSE_QUERY_PREFIX == config.DENSE_DOCUMENT_PREFIX == ""
+
+
+def test_e5_profile_sets_its_prefixes(reload_config):
+    config = reload_config(DENSE_MODEL_PROFILE="e5-multilingual")
+    assert config.DENSE_MODEL_NAME == "intfloat/multilingual-e5-small"
+    assert (config.DENSE_QUERY_PREFIX, config.DENSE_DOCUMENT_PREFIX) == ("query: ", "passage: ")
+
+
+def test_model_name_overrides_the_profile(reload_config):
+    assert reload_config(DENSE_MODEL_NAME="BAAI/bge-m3").DENSE_QUERY_PREFIX == ""
+    config = reload_config(DENSE_MODEL_NAME="intfloat/multilingual-e5-small")
+    assert config.DENSE_QUERY_PREFIX == "query: "         # a preset's model keeps its prefixes
+    assert reload_config(DENSE_MODEL_NAME="my/own-model").DENSE_MODEL_NAME == "my/own-model"
+
+
+def test_unknown_profile_is_refused(reload_config):
+    with pytest.raises(ValueError, match="DENSE_MODEL_PROFILE"):
+        reload_config(DENSE_MODEL_PROFILE="nope")
+
+
+def test_benchmark_has_khmer_queries_on_real_categories():
+    from product_search_analysis.config import CATEGORIES
+    from product_search_analysis.ranking.benchmark import load_queries
+
+    khmer = [q for q in load_queries() if q.get("group") == "khmer"]
+    assert 8 <= len(khmer) <= 10
+    assert all(dense._KHMER.search(q["query"]) for q in khmer)
+    assert all(set(q["categories"]) <= set(CATEGORIES) for q in khmer)
+    assert len({q["query"] for q in khmer}) == len(khmer)
+

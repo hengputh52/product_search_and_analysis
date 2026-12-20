@@ -31,12 +31,29 @@ INDEX_FILE = INDEX_DIR / "inverted_index.pkl"
 
 # --- ranking & retrieval (ranking/) ---
 EMBEDDINGS_FILE = INDEX_DIR / "embeddings.npz"   # dense vectors (gitignored, rebuilt from the DB)
-# Small, fast English model (384-dim vectors); runs fine on a laptop CPU.
-# Changing the model? Rebuild the embeddings (python -m product_search_analysis.ranking.dense).
-DENSE_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
-# Some models expect a prefix, e.g. intfloat/e5-*: "query: " / "passage: ". MiniLM needs none.
-DENSE_QUERY_PREFIX = ""
-DENSE_DOCUMENT_PREFIX = ""
+# Embedding model presets. Pick one in .env with DENSE_MODEL_PROFILE=e5-multilingual (or set
+# DENSE_MODEL_NAME to any sentence-transformers model). Changing the model? Rebuild the
+# embeddings (python -m product_search_analysis.ranking.dense); old ones are refused.
+#   minilm           small, fast, English only: Khmer text becomes 100% [UNK] tokens
+#   e5-multilingual  ~100 languages incl. Khmer; expects "query: " / "passage: " prefixes
+#   bge-m3           strongest multilingual, 8192 tokens, but ~570M parameters (slow on CPU)
+DENSE_MODEL_PROFILES = {
+    "minilm": {"model": "sentence-transformers/all-MiniLM-L6-v2", "query_prefix": "", "document_prefix": ""},
+    "e5-multilingual": {"model": "intfloat/multilingual-e5-small",
+                        "query_prefix": "query: ", "document_prefix": "passage: "},
+    "bge-m3": {"model": "BAAI/bge-m3", "query_prefix": "", "document_prefix": ""},
+}
+DENSE_MODEL_PROFILE = os.getenv("DENSE_MODEL_PROFILE", "minilm").strip().lower()
+if DENSE_MODEL_PROFILE not in DENSE_MODEL_PROFILES:
+    raise ValueError(f"DENSE_MODEL_PROFILE={DENSE_MODEL_PROFILE!r} in .env is not one of "
+                     f"{', '.join(DENSE_MODEL_PROFILES)}")
+DENSE_MODEL_NAME = (os.getenv("DENSE_MODEL_NAME", "").strip()
+                    or DENSE_MODEL_PROFILES[DENSE_MODEL_PROFILE]["model"])
+# A DENSE_MODEL_NAME that is a preset's model gets that preset's prefixes; any other gets none.
+_dense_profile = next((p for p in DENSE_MODEL_PROFILES.values() if p["model"] == DENSE_MODEL_NAME),
+                      {"query_prefix": "", "document_prefix": ""})
+DENSE_QUERY_PREFIX = _dense_profile["query_prefix"]
+DENSE_DOCUMENT_PREFIX = _dense_profile["document_prefix"]
 DENSE_BATCH_SIZE = 64          # passages encoded at once while building embeddings
 # Long products are split into overlapping passages, each embedded separately, because the
 # model only reads its first 256 tokens. A product scores as its best passage (MaxP).

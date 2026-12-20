@@ -184,6 +184,16 @@ never the category, which the benchmark uses as its answer key). A product score
 passage (MaxP), and `dense` / `hybrid` results include that passage as `matched_passage`.
 Embeddings built before passages existed still load and work as before.
 
+**Other models (Khmer).** all-MiniLM-L6-v2 reads only English: Khmer text becomes `[UNK]`
+tokens. Pick a multilingual preset in `.env`, then rebuild the embeddings and the link graph:
+
+```bash
+DENSE_MODEL_PROFILE=e5-multilingual   # intfloat/multilingual-e5-small; or bge-m3 (large, slow on CPU)
+```
+
+`dense.check_tokenizer_coverage(model, texts)` shows a model's `[UNK]` rate on any texts, and
+the benchmark's `khmer` query group measures the effect.
+
 ### Link analysis setup (once)
 
 ```bash
