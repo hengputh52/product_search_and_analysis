@@ -14,8 +14,8 @@ Extension points:
 import importlib
 
 from product_search_analysis.search.boolean import search_boolean
-from product_search_analysis.search.index import Index, build_index, load_index, save_index
-from product_search_analysis.search.text import tokenize
+from product_search_analysis.search.index import Index, build_index, build_index_from_jsonl, load_index, save_index
+from product_search_analysis.search.text import tokenize, tokenize_with_positions
 
 # Ranked retrieval lives in product_search_analysis.ranking, which itself imports search.text.
 # Importing it here eagerly would be circular, so these names load on first use instead.
@@ -36,4 +36,4 @@ def __getattr__(name):
 
 __all__ = ["tokenize", "load_index", "search_boolean", "retrieve", "Retriever",
            "available_methods", "register_method", "Ranker",
-           "Index", "build_index", "save_index"]
+           "Index", "build_index", "build_index_from_jsonl", "save_index", "tokenize_with_positions"]
