@@ -172,9 +172,17 @@ Query: bluetooth speaker
 ```bash
 pip install sentence-transformers                   # large: installs PyTorch
 python -m product_search_analysis.ranking.dense     # -> data/index/embeddings.npz; first run downloads the model
+python -m product_search_analysis.ranking.dense --from-jsonl   # same, from data/products_*.jsonl (no database)
 ```
 
 Rebuild the embeddings whenever you rebuild the index, so both cover the same products.
+Then rebuild the link graph too: it is made from the embeddings.
+
+The model reads only the first 256 tokens of a text, and 40% of the products are longer, so
+each product is split into overlapping passages (title, brand, description, features and specs;
+never the category, which the benchmark uses as its answer key). A product scores as its best
+passage (MaxP), and `dense` / `hybrid` results include that passage as `matched_passage`.
+Embeddings built before passages existed still load and work as before.
 
 ### Link analysis setup (once)
 
