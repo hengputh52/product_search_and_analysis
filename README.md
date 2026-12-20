@@ -71,12 +71,28 @@ product_search_analysis/
     └── notebookcheck/ crawler (polite, cached) + HTML parser
 db/schema.sql          products table definition
 data/                  exported datasets (see data/README.md)
+notebooks/             step-by-step visualization notebooks (import from product_search_analysis/)
+├── 01_data_collection.ipynb            sources, cleaning trace, catalog audit, price/quality charts
+├── 02_preprocessing_and_indexing.ipynb tokenization, inverted index, Zipf/Heaps laws, Boolean AST
+├── 03_ranking.ipynb                    TF-IDF/BM25/Dense/Hybrid, PCA space, RRF, benchmark charts
+└── 04_rag.ipynb                        enrichment, prompt budget, latency & citation grounding
 test/                  pytest tests (cleaning, scrapers, search, ranking)
 app.py                 search web app: every method + RAG in the browser (streamlit run app.py)
 run_search.py          try Boolean search (edit the settings, then run it)
 run_ranking.py         try ranked retrieval: tfidf, bm25, dense, hybrid
 run_rag.py             try the RAG chatbot (OpenAI via .env or local Ollama)
 ```
+
+## Notebooks (`notebooks/`)
+
+Each pipeline stage has a dedicated visualization notebook divided into small, focused cells that import directly from `product_search_analysis/` (keeping all reusable Python API code inside the package):
+
+| Notebook | Stage | Key Visualizations |
+|---|---|---|
+| [01_data_collection.ipynb](notebooks/01_data_collection.ipynb) | Data collection & cleaning | Source share, source × category coverage, metadata completeness heatmap, USD price & rating distributions |
+| [02_preprocessing_and_indexing.ipynb](notebooks/02_preprocessing_and_indexing.ipynb) | Preprocessing, indexing & Boolean search | Stemming compression, doc-length distribution, top DF/TF terms, Zipf's Law, Heaps' Law, Boolean selectivity funnel |
+| [03_ranking.ipynb](notebooks/03_ranking.ipynb) | Ranked retrieval & benchmark | BM25 saturation/IDF curves, 2D PCA embedding map, category similarity matrix, RRF fusion breakdown, benchmark quality vs. latency & per-query heatmap |
+| [04_rag.ipynb](notebooks/04_rag.ipynb) | Retrieval-Augmented Generation | Enrichment coverage, prompt token budget scaling, retrieval context overlap, end-to-end latency breakdown, citation grounding matrix |
 
 ## Search app: `app.py`
 
