@@ -51,6 +51,16 @@ SEARCH_RESULT_FIELDS = ["title", "brand", "category", "price", "rating", "source
 BENCHMARK_DIR = DATA_DIR / "benchmark"
 BENCHMARK_QUERIES_FILE = ROOT / "product_search_analysis" / "ranking" / "benchmark_queries.json"
 
+# --- link analysis (PageRank & HITS) ---
+LINK_GRAPH_FILE = INDEX_DIR / "link_graph.json"  # saved link graphs + PageRank scores (gitignored)
+PAGERANK_DAMPING = 0.85        # damping factor d (probability of following an out-link)
+PAGERANK_MAX_ITER = 100        # maximum PageRank power-iteration steps
+PAGERANK_TOL = 1e-6            # L1 convergence tolerance for PageRank
+PAGERANK_LAMBDA = 0.85         # weight on BM25 in BM25 + PageRank score fusion
+HITS_LAMBDA = 0.85             # weight on BM25 in BM25 + HITS authority score fusion
+LINK_GRAPH_TOP_K = 10          # outgoing nearest-neighbor links per product in the catalog graph
+LINK_GRAPH_MIN_SIM = 0.55      # minimum cosine similarity to add a directed catalog link
+
 # --- RAG: answer questions with an LLM (rag/) ---
 # Two providers are supported:
 #   - "openai": OpenAI API (or any OpenAI-compatible endpoint) using OPENAI_API_KEY / OPEN_AI_KEY in .env
