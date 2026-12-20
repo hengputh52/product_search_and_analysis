@@ -28,7 +28,7 @@ TEXT_SQL = "SELECT product_id, title, description, features FROM products ORDER 
 
 
 def product_text(title, description, features) -> str:
-    """The text a product is embedded from: the same fields the inverted index uses.
+    """Embed title, description and features (the lexical index also includes brand/specs).
     The title comes first because the model only reads the first ~256 tokens."""
     parts = [title or "", description or "", *(features or [])]
     return ". ".join(p.strip() for p in parts if p and p.strip())
