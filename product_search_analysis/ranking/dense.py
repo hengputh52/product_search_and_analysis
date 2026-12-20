@@ -32,6 +32,7 @@ from product_search_analysis.config import (
     DENSE_PASSAGE_MAX_WORDS,
     DENSE_PASSAGE_OVERLAP,
     DENSE_QUERY_PREFIX,
+    DENSE_VECTOR_INDEX,
     EMBEDDINGS_FILE,
 )
 
@@ -156,9 +157,13 @@ class DenseRanker:
     vectors:      (n_rows, dim) array of unit-length embeddings
     encode_query: function text -> unit-length vector (the model; a fake one in tests)
     passages:     optional text of each row, for best_passage() and matched_passage
+    vector_index: optional ann.py index over `vectors` (e.g. HNSW). None = exact search over
+                  every row; with an ANN index only its best rows are merged into products.
     """
 
-    def __init__(self, ids: list[str], vectors: np.ndarray, encode_query, passages=None):
+    ANN_CANDIDATES_PER_RESULT = 8   # ANN rows fetched per wanted product (products have several passages)
+
+    def __init__(self, ids: list[str], vectors: np.ndarray, encode_query, passages=None, vector_index=None):
         self.ids = [str(i) for i in ids]
         self.vectors = vectors
         self.encode_query = encode_query
@@ -174,6 +179,7 @@ class DenseRanker:
         for row, doc_id in enumerate(self.ids):
             self._rows_of.setdefault(doc_id, []).append(row)
         self._last_query: tuple[str, np.ndarray] | None = None
+        self.vector_index = None if getattr(vector_index, "name", "exact") == "exact" else vector_index
 
     def query_vector(self, query: str) -> np.ndarray:
         """The query's vector, remembered for the last query: Retriever asks again for passages."""
@@ -181,8 +187,11 @@ class DenseRanker:
             self._last_query = (query, np.asarray(self.encode_query(query), dtype=np.float32))
         return self._last_query[1]
 
-    def _best_rows(self, query: str) -> tuple[np.ndarray, np.ndarray]:
-        """For every product (in self.product_ids order): its best score and the row it came from."""
+    def _best_rows(self, query: str, top_k: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """(products, their best score, the row it came from), products as positions in
+        self.product_ids. Exact search returns every product; ANN only those it found."""
+        if self.vector_index is not None:
+            return self._best_rows_ann(query, top_k)
         scores = self.vectors @ self.query_vector(query)          # cosine similarity with every row
         if len(self.product_ids) == len(self.ids):                # one row per product: nothing to merge
             best_row = np.empty(len(self.ids), dtype=np.int64)
@@ -192,7 +201,16 @@ class DenseRanker:
             order = np.lexsort((-scores, self._row_product))
             firsts = np.r_[0, np.flatnonzero(np.diff(self._row_product[order])) + 1]
             best_row = order[firsts]
-        return scores[best_row], best_row
+        return np.arange(len(self.product_ids)), scores[best_row], best_row
+
+    def _best_rows_ann(self, query: str, top_k: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        rows, scores = self.vector_index.search(self.query_vector(query), top_k * self.ANN_CANDIDATES_PER_RESULT)
+        best: dict[int, tuple[float, int]] = {}
+        for row, score in zip(rows.tolist(), scores.tolist()):        # best rows first
+            best.setdefault(int(self._row_product[row]), (score, row))
+        products = np.array(list(best), dtype=np.int64)
+        return (products, np.array([v[0] for v in best.values()], dtype=np.float32),
+                np.array([v[1] for v in best.values()], dtype=np.int64))
 
     def search(self, query: str, top_k: int) -> list[tuple[str, float]]:
         return [(hit["product_id"], hit["dense_score"]) for hit in self.search_with_passages(query, top_k)]
@@ -202,12 +220,12 @@ class DenseRanker:
         [{"product_id", "dense_score", "matched_passage"}] (matched_passage None without passages)."""
         if not self.ids or top_k <= 0:
             return []
-        best_scores, best_row = self._best_rows(query)
-        # stable sort on -score: equal scores keep product_id order
-        top = np.argsort(-best_scores, kind="stable")[:top_k]
-        return [{"product_id": self.product_ids[p], "dense_score": float(best_scores[p]),
-                 "matched_passage": self.passages[best_row[p]] if self.passages is not None else None}
-                for p in top]
+        products, best_scores, best_row = self._best_rows(query, top_k)
+        # stable sort on (-score, product_id): equal scores keep product_id order
+        top = np.lexsort((products, -best_scores))[:top_k]
+        return [{"product_id": self.product_ids[products[i]], "dense_score": float(best_scores[i]),
+                 "matched_passage": self.passages[best_row[i]] if self.passages is not None else None}
+                for i in top]
 
     def best_passages(self, query: str, product_ids) -> dict[str, tuple[str | None, float]]:
         """product_id -> (best passage, its score) for the given products only (unknown ids skipped)."""
@@ -325,16 +343,40 @@ def product_vectors(ids: list[str], vectors: np.ndarray) -> tuple[list[str], np.
     return products, (summed / np.where(norms == 0, 1.0, norms)).astype(np.float32)
 
 
-def load_dense_ranker(path=EMBEDDINGS_FILE, model=None) -> DenseRanker:
-    """Load saved embeddings + the model that encodes queries."""
+def load_dense_ranker(path=EMBEDDINGS_FILE, model=None, vector_index: str = DENSE_VECTOR_INDEX) -> DenseRanker:
+    """Load saved embeddings + the model that encodes queries. `vector_index`: "exact" (default),
+    or "ivf" / "hnsw" for approximate search with FAISS (see ann.py)."""
     data = load_embeddings(path)
     if data["model"] != DENSE_MODEL_NAME:
         raise ValueError(f"{path} was built with {data['model']}, but config.DENSE_MODEL_NAME is "
                          f"{DENSE_MODEL_NAME}. Rebuild: python -m product_search_analysis.ranking.dense")
     model = model or load_model()
+    index = None
+    if vector_index != "exact":
+        from product_search_analysis.ranking.ann import make_vector_index
+        index = make_vector_index(data["vectors"], vector_index)
     return DenseRanker(data["ids"], data["vectors"],
                        lambda query: encode(model, [DENSE_QUERY_PREFIX + query])[0],
-                       passages=data["passages"])
+                       passages=data["passages"], vector_index=index)
+
+
+def dense_index_stats(path=EMBEDDINGS_FILE, model=None) -> dict:
+    """What the dense index costs, for comparing models and settings fairly:
+    {"model", "products", "vectors", "dim", "dtype", "vectors_ram_mb", "disk_mb",
+     "build_seconds" (None for files saved without it), "model_parameters", "model_ram_mb"
+     (both None unless the loaded `model` is given)}. Sizes in MiB."""
+    data = load_embeddings(path)
+    vectors = data["vectors"]
+    stats = {"model": data["model"], "products": len(set(data["ids"])), "vectors": int(vectors.shape[0]),
+             "dim": int(vectors.shape[1]), "dtype": str(vectors.dtype),
+             "vectors_ram_mb": vectors.nbytes / 2 ** 20, "disk_mb": Path(path).stat().st_size / 2 ** 20,
+             "passages": data["passages"] is not None, "build_seconds": data["build_seconds"],
+             "model_parameters": None, "model_ram_mb": None}
+    if model is not None and hasattr(model, "parameters"):
+        parameters = list(model.parameters())
+        stats["model_parameters"] = int(sum(p.numel() for p in parameters))
+        stats["model_ram_mb"] = sum(p.numel() * p.element_size() for p in parameters) / 2 ** 20
+    return stats
 
 
 def main() -> None:

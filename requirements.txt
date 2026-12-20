@@ -15,3 +15,4 @@ scikit-learn     # PCA embedding visualization in notebooks/03_ranking.ipynb
 matplotlib       # charts and plots in notebooks/
 seaborn          # statistical heatmaps and plots in notebooks/
 ipykernel        # Jupyter kernel for running notebooks/
+# faiss-cpu      # optional: approximate dense search (DENSE_VECTOR_INDEX=hnsw / ivf)

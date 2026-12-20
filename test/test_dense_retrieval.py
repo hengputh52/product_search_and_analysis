@@ -318,3 +318,104 @@ def test_benchmark_has_khmer_queries_on_real_categories():
     assert all(set(q["categories"]) <= set(CATEGORIES) for q in khmer)
     assert len({q["query"] for q in khmer}) == len(khmer)
 
+
+# ---------- vector indexes (ann.py) and cost stats ----------
+
+from product_search_analysis.ranking import ann  # noqa: E402
+
+
+def random_unit_vectors(n: int, dim: int = 16, seed: int = 0) -> np.ndarray:
+    vectors = np.random.default_rng(seed).normal(size=(n, dim)).astype(np.float32)
+    return vectors / np.linalg.norm(vectors, axis=1, keepdims=True)
+
+
+def test_exact_index_returns_best_rows_first():
+    vectors = np.array([[1.0, 0.0], [0.0, 1.0], [0.6, 0.8]], dtype=np.float32)
+    rows, scores = ann.ExactVectorIndex(vectors).search(np.array([0.0, 1.0]), 2)
+    assert rows.tolist() == [1, 2]
+    assert scores.tolist() == pytest.approx([1.0, 0.8])
+    assert ann.ExactVectorIndex(vectors).search(np.array([0.0, 1.0]), 10)[0].tolist() == [1, 2, 0]
+    assert ann.ExactVectorIndex(vectors).search(np.array([0.0, 1.0]), 0)[0].tolist() == []
+
+
+def test_unknown_backend_and_bad_shapes_are_refused():
+    with pytest.raises(ValueError, match="exact"):
+        ann.make_vector_index(np.zeros((2, 2)), "annoy")
+    with pytest.raises(ValueError, match="2-D"):
+        ann.ExactVectorIndex(np.zeros(3))
+
+
+def test_faiss_backends_without_faiss_explain_how_to_install(monkeypatch):
+    import builtins
+    real_import = builtins.__import__
+
+    def no_faiss(name, *args, **kwargs):
+        if name == "faiss":
+            raise ImportError("No module named 'faiss'")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", no_faiss)
+    with pytest.raises(ImportError, match="pip install faiss-cpu"):
+        ann.make_vector_index(random_unit_vectors(50), "hnsw")
+    assert not ann.faiss_available()
+    assert [row["backend"] for row in ann.benchmark_ann(random_unit_vectors(50), random_unit_vectors(3, seed=1))] == ["exact"]
+
+
+def test_benchmark_ann_reports_recall_time_and_memory():
+    vectors, queries = random_unit_vectors(200), random_unit_vectors(5, seed=1)
+    (exact,) = ann.benchmark_ann(vectors, queries, top_k=10, backends=["exact"])
+    assert exact["recall@10"] == 1.0
+    assert exact["memory_mb"] == pytest.approx(vectors.nbytes / 2 ** 20)
+    assert exact["build_ms"] >= 0 and exact["query_ms"] >= 0
+
+
+@pytest.mark.parametrize("backend", ["ivf", "hnsw"])
+def test_faiss_backends_find_the_exact_neighbours(backend):
+    pytest.importorskip("faiss")
+    vectors, queries = random_unit_vectors(500), random_unit_vectors(10, seed=1)
+    index = ann.make_vector_index(vectors, backend)
+    rows, scores = index.search(queries[0], 5)
+    assert len(rows) == 5 and np.all(np.diff(scores) <= 1e-6)      # best first
+    assert scores == pytest.approx(vectors[rows] @ queries[0], abs=1e-5)
+    (row,) = ann.benchmark_ann(vectors, queries, top_k=5, backends=[backend])
+    assert row["recall@5"] >= 0.6 and row["memory_mb"] > 0
+    if backend == "ivf":                                           # all clusters searched = exact
+        full = ann.IVFVectorIndex(vectors, nlist=4, nprobe=4)
+        assert full.search(queries[0], 5)[0].tolist() == ann.ExactVectorIndex(vectors).search(queries[0], 5)[0].tolist()
+
+
+def test_dense_ranker_with_a_vector_index_matches_exact_search():
+    ranker = chunked_ranker()
+    exact_index = ann.ExactVectorIndex(ranker.vectors)
+    # an index that behaves like ANN (not named "exact"), but finds the true neighbours
+    approx = type("FakeANN", (), {"name": "fake", "search": staticmethod(exact_index.search)})()
+    with_index = DenseRanker(ranker.ids, ranker.vectors, fake_vector, passages=ranker.passages, vector_index=approx)
+    assert with_index.search("battery charger", 3) == ranker.search("battery charger", 3)
+    assert with_index.search_with_passages("screen", 1) == ranker.search_with_passages("screen", 1)
+
+
+def test_dense_index_stats(tmp_path):
+    path = tmp_path / "embeddings.npz"
+    ranker = chunked_ranker()
+    save_embeddings(ranker.ids, ranker.vectors, path, passages=ranker.passages, build_seconds=2.0)
+
+    class FakeParameter:
+        def __init__(self, n):
+            self.n = n
+
+        def numel(self):
+            return self.n
+
+        def element_size(self):
+            return 4
+
+    class FakeTorchModel:
+        def parameters(self):
+            return [FakeParameter(1000), FakeParameter(24)]
+
+    stats = dense.dense_index_stats(path, model=FakeTorchModel())
+    assert (stats["products"], stats["vectors"], stats["dim"]) == (3, 4, len(VOCAB))
+    assert stats["vectors_ram_mb"] == pytest.approx(ranker.vectors.nbytes / 2 ** 20)
+    assert stats["disk_mb"] > 0 and stats["build_seconds"] == 2.0 and stats["passages"]
+    assert stats["model_parameters"] == 1024 and stats["model_ram_mb"] == pytest.approx(4096 / 2 ** 20)
+    assert dense.dense_index_stats(path)["model_parameters"] is None

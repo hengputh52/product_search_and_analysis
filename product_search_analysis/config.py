@@ -62,6 +62,9 @@ DENSE_BATCH_SIZE = 64          # passages encoded at once while building embeddi
 # (11,955 passages for 4,207 products).
 DENSE_PASSAGE_MAX_WORDS = 112  # words per passage, title prefix included
 DENSE_PASSAGE_OVERLAP = 20     # words shared by neighbouring passages, so no sentence is cut in two
+# How dense search finds the nearest vectors (ranking/ann.py): "exact" compares the query with
+# every vector (~1 ms here, always correct); "ivf" / "hnsw" are approximate (pip install faiss-cpu).
+DENSE_VECTOR_INDEX = os.getenv("DENSE_VECTOR_INDEX", "exact").strip().lower()
 BM25_K1 = 1.5                  # how quickly repeated words stop adding score (term-frequency saturation)
 BM25_B = 0.75                  # how much long product texts are penalised (0 = not at all, 1 = fully)
 RRF_K = 60                     # Reciprocal Rank Fusion constant (60 is the value from the original paper)

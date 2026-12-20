@@ -194,6 +194,11 @@ DENSE_MODEL_PROFILE=e5-multilingual   # intfloat/multilingual-e5-small; or bge-m
 `dense.check_tokenizer_coverage(model, texts)` shows a model's `[UNK]` rate on any texts, and
 the benchmark's `khmer` query group measures the effect.
 
+**Approximate search (optional).** `DENSE_VECTOR_INDEX=hnsw` or `ivf` in `.env` searches the
+vectors with FAISS (`pip install faiss-cpu`) instead of comparing the query with every vector.
+`ann.benchmark_ann()` reports recall against exact search, build time, query time and memory;
+`dense.dense_index_stats()` reports the index's size and the model's parameter count.
+
 ### Link analysis setup (once)
 
 ```bash
