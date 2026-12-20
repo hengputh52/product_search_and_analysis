@@ -253,7 +253,7 @@ def test_tokenizer_coverage_reports_unknown_khmer_tokens():
     english, khmer, mixed = report
     assert (english["script"], english["tokens"], english["unk_rate"]) == ("latin", 4, 0.0)
     assert (khmer["script"], khmer["unk_tokens"], khmer["unk_rate"]) == ("khmer", 2, 1.0)
-    assert mixed["unk_rate"] == 0.5                       # special tokens are not counted
+    assert (mixed["script"], mixed["unk_rate"]) == ("mixed", 0.5)   # special tokens are not counted
 
 
 def test_tokenizer_coverage_flags_texts_over_the_model_limit():

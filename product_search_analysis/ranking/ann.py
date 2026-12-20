@@ -151,6 +151,8 @@ def benchmark_ann(vectors, queries, top_k: int = 10, backends=None) -> list[dict
         started = time.perf_counter()
         index = make_vector_index(vectors, backend)
         build_ms = (time.perf_counter() - started) * 1000
+        if len(queries):
+            index.search(queries[0], top_k)       # untimed: FAISS starts its threads on the first search
         started = time.perf_counter()
         found = [index.search(q, top_k)[0] for q in queries]
         query_ms = (time.perf_counter() - started) * 1000 / max(len(queries), 1)
