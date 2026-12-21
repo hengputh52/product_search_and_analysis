@@ -23,7 +23,7 @@ Files:
 
 Try it: python run_rag.py
 """
-from product_search_analysis.rag.bot import Answer, ShopBot
+from product_search_analysis.rag.bot import Answer, NO_RESULTS, ShopBot, contextualize_query
 from product_search_analysis.rag.guardrails import (
     ScopeCheck,
     VerificationReport,
@@ -36,6 +36,8 @@ from product_search_analysis.rag.llm import LLMError, OllamaLLM, OpenAILLM, crea
 __all__ = [
     "ShopBot",
     "Answer",
+    "NO_RESULTS",
+    "contextualize_query",
     "ScopeCheck",
     "VerificationReport",
     "check_query_intent",

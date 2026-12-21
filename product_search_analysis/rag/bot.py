@@ -9,12 +9,23 @@ Every answer records how long each step took (Answer.timings, in seconds):
     first_token   question -> first answer word on screen (what the user "feels")
     total         question -> complete answer
 """
+import re
 import time
 from dataclasses import dataclass, field
 from typing import Callable, Iterator
 
-from product_search_analysis.config import RAG_METHOD, RAG_TOP_K
+from product_search_analysis.config import (
+    HYBRID_CANDIDATES,
+    RAG_METHOD,
+    RAG_MIN_DENSE_SCORE,
+    RAG_TOP_K,
+)
 from product_search_analysis.rag.details import load_details
+from product_search_analysis.rag.filters import (
+    apply_constraints,
+    has_hard_constraints,
+    parse_constraints,
+)
 from product_search_analysis.rag.guardrails import (
     VerificationReport,
     check_query_intent,
@@ -26,6 +37,70 @@ from product_search_analysis.rag.prompt import build_messages
 
 NO_RESULTS = ("Sorry, I couldn't find any products for that. "
               "Try naming the kind of product, e.g. \"wireless earbuds\" or \"gaming laptop\".")
+
+_FOLLOW_UP_CUES = (
+    "which one", "which ones", "that one", "those", "these", "them",
+    "it", "its", "they", "their", "any other", "what else", "anything else",
+    "the first", "the second", "the third", "cheaper", "lighter", "better",
+    "smaller", "bigger", "longer", "faster", "more expensive",
+)
+
+_FOLLOW_UP_STARTS = (
+    "what about", "how about", "and", "also", "or", "what if",
+    "can it", "does it", "do they", "is it", "are they", "compare",
+    "under", "over", "below", "above", "between", "with", "without", "for",
+)
+
+_CATEGORY_NOUNS = (
+    "laptop", "laptops", "phone", "phones", "smartphone", "smartphones",
+    "tablet", "tablets", "headphones", "headphone", "earbuds", "earbud",
+    "earphones", "earphone", "speaker", "speakers", "tv", "tvs", "television",
+    "monitor", "monitors", "camera", "cameras", "watch", "watches",
+    "smartwatch", "powerbank", "power bank", "charger", "chargers",
+    "keyboard", "keyboards", "printer", "printers", "desktop", "desktops",
+    "mouse", "cable", "cables", "case", "cases", "mini pc",
+    "e-reader", "ereader", "kindle", "handheld",
+)
+
+_CUE_RE = re.compile(
+    r"\b(?:" + "|".join(re.escape(c) for c in sorted(_FOLLOW_UP_CUES, key=len, reverse=True)) + r")\b",
+    re.IGNORECASE,
+)
+_START_RE = re.compile(
+    r"^\s*(?:" + "|".join(re.escape(p) for p in sorted(_FOLLOW_UP_STARTS, key=len, reverse=True)) + r")\b",
+    re.IGNORECASE,
+)
+_CATEGORY_RE = re.compile(
+    r"\b(?:" + "|".join(re.escape(n) for n in sorted(_CATEGORY_NOUNS, key=len, reverse=True)) + r")\b",
+    re.IGNORECASE,
+)
+
+
+def _is_follow_up(text: str) -> bool:
+    """Return True when a user turn looks like a follow-up rather than a standalone topic."""
+    if not text:
+        return False
+    if _CUE_RE.search(text) or _START_RE.search(text):
+        return True
+    return len(text.split()) <= 4 and not _CATEGORY_RE.search(text)
+
+
+def contextualize_query(question: str, history: list[dict] | None) -> str:
+    """Prepend the most recent anchor user topic when `question` looks like a follow-up."""
+    q = (question or "").strip()
+    if not q or not history:
+        return q
+    prior_users = [
+        str(msg.get("content") or "").strip()
+        for msg in history
+        if isinstance(msg, dict) and msg.get("role") == "user" and str(msg.get("content") or "").strip()
+    ]
+    if not prior_users or not _is_follow_up(q):
+        return q
+    anchor = next((u for u in reversed(prior_users) if not _is_follow_up(u)), prior_users[-1])
+    if anchor.lower() in q.lower():
+        return q
+    return f"{anchor} {q}"
 
 
 @dataclass
@@ -48,7 +123,9 @@ class ShopBot:
 
     def __init__(self, retriever=None, llm=None, details: dict | None = None,
                  method: str = RAG_METHOD, top_k: int = RAG_TOP_K,
-                 provider: str | None = None, guardrails: bool = True):
+                 provider: str | None = None,
+                 min_score: float | None = RAG_MIN_DENSE_SCORE,
+                 guardrails: bool = True):
         if retriever is None:
             # Imported here so the RAG code (and its tests) load without the search index.
             from product_search_analysis.ranking.retrieve import get_retriever
@@ -58,23 +135,68 @@ class ShopBot:
         self.details = load_details() if details is None else details
         self.method = method
         self.top_k = top_k
+        self.min_score = min_score
         self.guardrails = guardrails
 
     # ---------- 1 + 2: retrieve and add details ----------
 
-    def find_products(self, question: str) -> list[dict]:
+    def _apply_confidence_gate(self, query: str, hits: list[dict]) -> list[dict]:
+        """Drop off-topic hits whose dense cosine similarity falls below `self.min_score`."""
+        if self.min_score is None or not hits:
+            return hits
+        if self.method == "dense":
+            gated = []
+            for hit in hits:
+                score = hit["dense_score"] if hit.get("dense_score") is not None else hit.get("score")
+                if score is not None and score >= self.min_score:
+                    gated.append(hit)
+            return gated
+        if self.method == "hybrid":
+            if any(hit.get("dense_score") is not None for hit in hits):
+                return [
+                    hit for hit in hits
+                    if hit.get("dense_score") is not None and hit["dense_score"] >= self.min_score
+                ]
+            ranker_fn = getattr(self.retriever, "ranker", None)
+            if not callable(ranker_fn):
+                return hits
+            try:
+                dense_ranker = ranker_fn("dense")
+                dense_hits = dense_ranker.search(query, max(HYBRID_CANDIDATES, len(hits) * 4))
+            except Exception:
+                return hits
+            dense_scores = {doc_id: float(score) for doc_id, score in dense_hits}
+            gated = []
+            for hit in hits:
+                pid = hit["product_id"]
+                score = dense_scores.get(pid, -1.0)
+                if score >= self.min_score:
+                    gated.append({**hit, "dense_score": score})
+            return gated
+        return hits
+
+    def find_products(self, question: str, history: list[dict] | None = None) -> list[dict]:
         """The top products for the question, each with its full details."""
-        hits = self.retriever.retrieve(question, self.method, self.top_k)
+        effective_query = contextualize_query(question, history)
+        constraints = parse_constraints(effective_query)
+        fetch_k = self.top_k * 4 if has_hard_constraints(constraints) else self.top_k
+        hits = self.retriever.retrieve(effective_query, self.method, fetch_k)
+        hits = self._apply_confidence_gate(effective_query, hits)
+        if not hits:
+            return []
         # Search fields (rank, score, price, ...) win over the exported copy; the export adds
         # description, specs and features.
-        return [{**self.details.get(hit["product_id"], {}), **hit} for hit in hits]
+        enriched = [{**self.details.get(hit["product_id"], {}), **hit} for hit in hits]
+        if has_hard_constraints(constraints):
+            enriched = apply_constraints(enriched, constraints)
+        return enriched[:self.top_k]
 
     # ---------- 3: generate ----------
 
-    def answer(self, question: str, on_chunk: Callable[[str], None] | None = None) -> Answer:
+    def answer(self, question: str, on_chunk: Callable[[str], None] | None = None,
+               history: list[dict] | None = None) -> Answer:
         """Answer one question. `on_chunk` gets each piece of text as it arrives (for streaming)."""
         start = time.perf_counter()
-
         if self.guardrails:
             intent = check_query_intent(question)
             if not intent.allowed:
@@ -87,12 +209,16 @@ class ShopBot:
                 return Answer(question, refusal, [], timings, verification=report,
                               refused=True, scope_reason=intent.reason)
 
-        products = self.find_products(question)
+        effective_query = contextualize_query(question, history)
+        products = self.find_products(question, history=history)
         timings = {"retrieval": time.perf_counter() - start}
 
-        if self.guardrails and products:
+        skip_dense_regating = self.method == "dense" and any(p.get("dense_score") is not None for p in products)
+        if self.guardrails and products and not skip_dense_regating:
             scope, products = filter_and_gate_products(
-                question, products, method=self.method, retriever=self.retriever
+                effective_query, products, method=self.method, retriever=self.retriever,
+                has_history=bool(history),
+                min_dense_score=self.min_score if self.min_score is not None else -1.0,
             )
             if not scope.allowed:
                 refusal = scope.refusal_message or NO_RESULTS
@@ -112,7 +238,7 @@ class ShopBot:
                           refused=True, scope_reason="low_relevance")
 
         pieces = []
-        for piece in self.llm.stream(build_messages(question, products)):
+        for piece in self.llm.stream(build_messages(question, products, history=history)):
             if not pieces:
                 timings["first_token"] = time.perf_counter() - start
             pieces.append(piece)
@@ -126,17 +252,21 @@ class ShopBot:
             return Answer(question, report.sanitized_answer, products, timings, verification=report)
         return Answer(question, raw_text, products, timings)
 
-    def stream(self, question: str) -> Iterator[str]:
+    def stream(self, question: str, history: list[dict] | None = None) -> Iterator[str]:
         """The answer as a stream of text pieces, e.g. for a web API that streams to the browser."""
         if self.guardrails:
             intent = check_query_intent(question)
             if not intent.allowed:
                 yield intent.refusal_message or NO_RESULTS
                 return
-        products = self.find_products(question)
-        if self.guardrails and products:
+        effective_query = contextualize_query(question, history)
+        products = self.find_products(question, history=history)
+        skip_dense_regating = self.method == "dense" and any(p.get("dense_score") is not None for p in products)
+        if self.guardrails and products and not skip_dense_regating:
             scope, products = filter_and_gate_products(
-                question, products, method=self.method, retriever=self.retriever
+                effective_query, products, method=self.method, retriever=self.retriever,
+                has_history=bool(history),
+                min_dense_score=self.min_score if self.min_score is not None else -1.0,
             )
             if not scope.allowed:
                 yield scope.refusal_message or NO_RESULTS
@@ -144,7 +274,7 @@ class ShopBot:
         if not products:
             yield NO_RESULTS
             return
-        yield from self.llm.stream(build_messages(question, products))
+        yield from self.llm.stream(build_messages(question, products, history=history))
 
     def warm_up(self) -> None:
         """Load the search models and the LLM now, so the first user does not wait for loading."""
