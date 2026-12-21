@@ -27,6 +27,7 @@ from product_search_analysis.rag.bot import Answer, NO_RESULTS, ShopBot, context
 from product_search_analysis.rag.guardrails import (
     ScopeCheck,
     VerificationReport,
+    align_products_with_answer,
     check_query_intent,
     filter_and_gate_products,
     verify_answer,
@@ -40,6 +41,7 @@ __all__ = [
     "contextualize_query",
     "ScopeCheck",
     "VerificationReport",
+    "align_products_with_answer",
     "check_query_intent",
     "filter_and_gate_products",
     "verify_answer",

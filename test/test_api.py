@@ -16,15 +16,17 @@ from product_search_analysis.search.index import Index
 class FakeDenseRanker:
     """Fast deterministic dense ranker stub for API tests."""
 
-    def __init__(self, index: Index):
+    def __init__(self, index: Index, details: dict[str, dict] | None = None):
         self.ids = list(index.docs.keys())
         self.index = index
+        self.details = details or {}
 
     def search(self, query: str, top_k: int) -> list[tuple[str, float]]:
         q = query.lower()
         scored = []
         for pid, doc in self.index.docs.items():
-            haystack = f"{doc.get('title', '')} {doc.get('brand', '')} {doc.get('category', '')}".lower()
+            desc = self.details.get(pid, {}).get("description", "")
+            haystack = f"{doc.get('title', '')} {doc.get('brand', '')} {doc.get('category', '')} {desc}".lower()
             score = 0.25
             for token in q.split():
                 if token in haystack:
@@ -170,7 +172,7 @@ def _write_fake_benchmark(benchmark_dir: Path) -> None:
 @pytest.fixture()
 def api_client(tmp_path: Path):
     index, details = _build_fixture_index()
-    fake_dense = FakeDenseRanker(index)
+    fake_dense = FakeDenseRanker(index, details)
     retriever = Retriever(index, rankers={"dense": fake_dense})
     fake_llm = FakeLLM(chunks=["Pick **[1] Sony WH-1000XM5** ($349.99) ", "or **[2] Anker Soundcore Q45** ($129.99)."])
     bench_dir = tmp_path / "benchmark"
@@ -397,3 +399,31 @@ def test_chat_guardrails_refuse_off_topic_and_flag_hallucinations(api_client):
     assert "[8]" not in hal_body["answer"]
     assert any("$999" in w for w in hal_body["verification_warnings"])
     assert any("[8]" in w for w in hal_body["verification_warnings"])
+    # Recommended products align 1-to-1 with the single cited product [1]
+    assert len(hal_body["retrieved_products"]) == 1
+    assert hal_body["retrieved_products"][0]["product_id"] == "p1"
+
+
+def test_chat_stream_aligns_subset_citations_and_cards(api_client):
+    client, fake_llm = api_client
+    # Two matching headphones retrieved (p1, p2); LLM only recommends [2] -> remaps to [1] and returns 1 card
+    fake_llm.chunks = ["Best budget pick: **[2] Anker Soundcore Q45** ($129.99)."]
+
+    stream_res = client.post(
+        "/api/v1/chat/stream",
+        json={"query": "wireless noise cancelling headphones", "method": "hybrid", "top_k": 5},
+    )
+    assert stream_res.status_code == 200
+    events = _parse_sse(stream_res.text)
+    done_payload = events[-1][1]
+
+    assert done_payload["verification_status"] == "verified"
+    assert "[1] Anker Soundcore Q45" in done_payload["answer"]
+    assert "[2]" not in done_payload["answer"]
+    assert [p["product_id"] for p in done_payload["retrieved_products"]] == ["p2"]
+    assert [p["rank"] for p in done_payload["retrieved_products"]] == [1]
+
+    # Persisted conversation message also stores only the aligned 1 product
+    conv = client.get(f"/api/v1/conversations/{done_payload['conversation_id']}").json()
+    assert len(conv["messages"][-1]["retrieved_products"]) == 1
+    assert conv["messages"][-1]["retrieved_products"][0]["product_id"] == "p2"

@@ -67,6 +67,13 @@ export function MessageBubble({ message }: MessageBubbleProps) {
                       {formatMethodLabel(message.method)}
                     </span>
                   )}
+                  {message.llm_model &&
+                    !message.used_fallback &&
+                    message.verification_status !== 'refused' && (
+                      <span className="rounded-full border border-[#E5E7EB] bg-[#FAFAFB] px-2.5 py-0.5 font-mono text-[#4B5563]">
+                        {message.llm_model}
+                      </span>
+                    )}
                   {message.verification_status === 'verified' && !message.used_fallback && (
                     <span
                       title="All [n] citations and listed prices were verified against the retrieved catalog products"
@@ -128,13 +135,15 @@ export function MessageBubble({ message }: MessageBubbleProps) {
           </div>
         )}
 
-        {/* Recommended Products Directly Below Assistant Answer */}
-        {message.retrieved_products && message.retrieved_products.length > 0 && (
-          <CitedProductStrip
-            products={message.retrieved_products}
-            highlightedIndex={highlightedProduct}
-          />
-        )}
+        {/* Recommended Products Directly Below Assistant Answer (shown after 1-to-1 alignment completes) */}
+        {!message.isStreaming &&
+          message.retrieved_products &&
+          message.retrieved_products.length > 0 && (
+            <CitedProductStrip
+              products={message.retrieved_products}
+              highlightedIndex={highlightedProduct}
+            />
+          )}
       </div>
     </div>
   )
