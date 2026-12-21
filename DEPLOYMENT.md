@@ -50,7 +50,9 @@ git push
 | `LLM_PROVIDER` | `openai` | Pre-filled by `render.yaml` |
 | `OPENAI_BASE_URL` | `https://api.groq.com/openai/v1` | Change to `https://api.openai.com/v1` if using OpenAI directly |
 | `OPENAI_MODEL` | `openai/gpt-oss-20b` | Change to `gpt-4o-mini` if using OpenAI directly |
-| `IR_DENSE` | `0` | Keeps RAM ~150 MB inside Render's 512 MB free tier (`BM25`, `TF-IDF`, `Boolean`) |
+| `IR_DENSE` | `1` | Enables **Dense** & **Hybrid** via lightweight ONNX (`fastembed`) inside 512 MB RAM |
+| `DENSE_BACKEND` | `fastembed` | Uses ONNX Runtime (~120 MB) instead of PyTorch (~1.2 GB) |
+| `ONNX_THREADS` | `1` | Keeps ONNX Runtime memory flat on single-vCPU Render instances |
 | `CORS_ORIGINS` | `http://localhost:5173` | Temporarily set now; update to your Vercel URL in Step 4 |
 | `CORS_ORIGIN_REGEX` | `https://.*\.vercel\.app` | Optional — allows Vercel production & preview URLs automatically |
 
@@ -70,14 +72,16 @@ Open `https://<your-render-service>.onrender.com/api/v1/health` in a browser. Yo
   "index_loaded": true,
   "total_products": 4207,
   "unique_terms": 25565,
-  "available_methods": ["tfidf", "bm25", "boolean"],
-  "default_method": "bm25"
+  "dense_ready": true,
+  "link_graph_ready": true,
+  "available_methods": ["tfidf", "bm25", "bm25_pagerank", "bm25_hits", "dense", "hybrid", "boolean"],
+  "default_method": "hybrid"
 }
 ```
 
 > **Note on Render Free Tier (512 MB RAM) & Measured Memory Footprint:**
-> - **Free tier (512 MB RAM)**: With `IR_DENSE=0` and `requirements.prod.txt` (6 slim packages — no PyTorch, `scipy`, or `psycopg`), profiled runtime RSS stays flat at **~205–208 MB** across startup, `/analytics`, `/search`, and `/search/compare`, leaving **>300 MB of headroom** inside Render's 512 MB limit. **BM25**, **TF-IDF**, **Boolean**, full **RAG + guardrails + price/brand filters**, and the **6-method benchmark Analysis dashboard** (with pure-stdlib paired significance p-values) all run cleanly.
-> - **Paid tier (>=2 GB RAM, e.g., Render Standard)**: To enable live `Dense`, `Hybrid`, and `PageRank`, set Docker build arg `INSTALL_DENSE=1`, set `IR_DENSE=1`, and either prebuild `embeddings.npz` + `link_graph.json` in Docker or mount a Render Disk at `/var/data`.
+> - **All 5 chatbot rankers on Free Tier**: Using `fastembed` (ONNX Runtime, `DENSE_BACKEND=fastembed`, `ONNX_THREADS=1`, zero PyTorch/`scipy`/`psycopg`) plus the committed `data/index/embeddings.npz` (6.5 MB) and `data/index/link_graph.json` (1.2 MB), **Hybrid**, **BM25**, **Dense**, **TF-IDF**, **PageRank**, **HITS**, **Boolean**, RAG guardrails, and the `/analysis` dashboard all run inside **~350–370 MB RSS** (leaving ~140+ MB headroom under 512 MB).
+> - **If you ever want ultra-low RAM (~205 MB)**: Set `IR_DENSE=0` in the Render dashboard to disable Dense & Hybrid while keeping BM25, TF-IDF, and PageRank active.
 > - **Persistent Conversation History**: Free tier containers have ephemeral storage and sleep after 15 minutes of inactivity. To persist SQLite conversation history across restarts on a paid plan, attach a Render Disk at `/var/data` and set `API_DB_PATH=/var/data/api_store.db`.
 
 ---

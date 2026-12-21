@@ -8,25 +8,27 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     OMP_NUM_THREADS=1 \
     OPENBLAS_NUM_THREADS=1 \
     MKL_NUM_THREADS=1 \
-    IR_DENSE=0 \
+    ONNX_THREADS=1 \
+    IR_DENSE=1 \
+    DENSE_BACKEND=fastembed \
+    FASTEMBED_CACHE_PATH=/opt/fastembed \
     API_HOST=0.0.0.0 \
     PORT=8000
 
-# Install slim production dependencies first for Docker layer caching
+# Install slim production dependencies (ONNX Runtime via fastembed — no PyTorch/scipy/psycopg)
 COPY requirements.prod.txt ./
 RUN pip install --no-cache-dir -r requirements.prod.txt
 
-# Optional: pass --build-arg INSTALL_DENSE=1 when deploying on >=2 GB RAM with IR_DENSE=1
-ARG INSTALL_DENSE=0
-RUN if [ "$INSTALL_DENSE" = "1" ]; then \
-      pip install --no-cache-dir sentence-transformers; \
-    fi
+# Pre-download the lightweight ONNX all-MiniLM-L6-v2 query encoder into the image for instant startup
+RUN python -c "from fastembed import TextEmbedding; TextEmbedding(model_name='sentence-transformers/all-MiniLM-L6-v2', threads=1)"
+ENV HF_HUB_OFFLINE=1
 
-# Copy application code, schema, exported catalog JSONL snapshots, and saved benchmarks
+# Copy application code, schema, exported catalog JSONL snapshots, benchmarks, embeddings & link graph
 COPY product_search_analysis ./product_search_analysis
 COPY db ./db
 COPY data/products_*.jsonl ./data/
 COPY data/benchmark ./data/benchmark
+COPY data/index/embeddings.npz data/index/link_graph.json ./data/index/
 
 # Build the positional inverted index offline from the committed JSONL snapshots (~3 s, no DB needed)
 RUN python -m product_search_analysis.search.index --from-jsonl

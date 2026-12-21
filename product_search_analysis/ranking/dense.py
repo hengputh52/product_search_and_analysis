@@ -16,8 +16,10 @@ the model):
     python -m product_search_analysis.ranking.dense --from-jsonl   # from data/products_*.jsonl, offline
 """
 import argparse
+import importlib.util
 import json
 import logging
+import os
 import re
 import time
 from pathlib import Path
@@ -108,8 +110,51 @@ def build_passages(product: dict, max_words: int = 160, overlap: int = 30) -> li
         start += step
 
 
+class _FastEmbedModel:
+    """Lightweight ONNX Runtime wrapper matching SentenceTransformer.encode() without PyTorch."""
+
+    def __init__(self, name: str = DENSE_MODEL_NAME, threads: int = 1):
+        from fastembed import TextEmbedding
+        self.model_name = name
+        self._model = TextEmbedding(model_name=name, threads=max(1, threads))
+
+    def encode(
+        self,
+        texts: list[str],
+        batch_size: int = DENSE_BATCH_SIZE,
+        show_progress_bar: bool = False,
+        normalize_embeddings: bool = True,
+        convert_to_numpy: bool = True,
+    ) -> np.ndarray:
+        _ = (show_progress_bar, convert_to_numpy)
+        raw = list(self._model.embed(texts, batch_size=batch_size))
+        if not raw:
+            return np.zeros((0, 0), dtype=np.float32)
+        vectors = np.asarray(raw, dtype=np.float32)
+        if normalize_embeddings:
+            norms = np.linalg.norm(vectors, axis=1, keepdims=True)
+            vectors = vectors / np.where(norms == 0, 1.0, norms)
+        return vectors.astype(np.float32)
+
+
+def has_dense_backend() -> bool:
+    """True when either fastembed (ONNX) or sentence-transformers (PyTorch) is available."""
+    return (
+        importlib.util.find_spec("fastembed") is not None
+        or importlib.util.find_spec("sentence_transformers") is not None
+    )
+
+
 def load_model(name: str = DENSE_MODEL_NAME):
-    """Load the sentence-transformers model (imported here: torch is slow to import)."""
+    """Load the query/document embedding model (ONNX fastembed when configured or PyTorch is absent)."""
+    backend = os.getenv("DENSE_BACKEND", "auto").strip().lower()
+    threads = max(1, int(os.getenv("ONNX_THREADS", "1")))
+    has_fe = importlib.util.find_spec("fastembed") is not None
+    has_st = importlib.util.find_spec("sentence_transformers") is not None
+
+    if backend == "fastembed" or (backend == "auto" and not has_st and has_fe):
+        return _FastEmbedModel(name=name, threads=threads)
+
     from sentence_transformers import SentenceTransformer
     return SentenceTransformer(name)
 

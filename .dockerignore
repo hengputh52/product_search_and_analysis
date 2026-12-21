@@ -11,7 +11,9 @@ test/
 docs/
 _backup/
 data/raw/
-data/index/
+data/index/*
+!data/index/embeddings.npz
+!data/index/link_graph.json
 data/api_store.db*
 data/*.csv
 agent.md
