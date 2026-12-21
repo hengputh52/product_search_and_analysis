@@ -55,6 +55,7 @@ from product_search_analysis.rag.bot import NO_RESULTS
 from product_search_analysis.rag.details import load_details
 from product_search_analysis.rag.guardrails import (
     ScopeCheck,
+    align_products_with_answer,
     check_query_intent,
     filter_and_gate_products,
     verify_answer,
@@ -101,10 +102,10 @@ def _build_grounded_fallback(query: str, products: list[dict[str, Any]]) -> str:
     if not products:
         return NO_RESULTS
     lines = [
-        f"Here are the top catalog matches for **\"{query}\"** based on our retrieval ranking:",
+        f'Based on the ilectronic catalog for your question ("{query}"), here are the most relevant options to consider:',
         "",
     ]
-    for idx, product in enumerate(products[:3], start=1):
+    for idx, product in enumerate(products[:5], start=1):
         title = product.get("title") or product.get("product_id") or "Untitled product"
         price = product.get("price")
         price_str = f"**${price:,.2f}**" if isinstance(price, (int, float)) else "price not listed"
@@ -116,11 +117,11 @@ def _build_grounded_fallback(query: str, products: list[dict[str, Any]]) -> str:
         desc = " ".join(str(product.get("description") or "").split())
         snippet = ""
         if desc:
-            snippet = f" — {desc[:140].rsplit(' ', 1)[0]}…" if len(desc) > 140 else f" — {desc}"
-        lines.append(f"- **[{idx}] {title}**{meta} — {price_str}{rating_str}{snippet}")
+            snippet = f" — {desc[:120].rsplit(' ', 1)[0]}…" if len(desc) > 120 else f" — {desc}"
+        lines.append(f"- [{idx}] **{title}**{meta} — {price_str}{rating_str}{snippet}")
     lines.append("")
     lines.append(
-        "_Generated directly from retrieved catalog metadata because the configured LLM provider is currently unreachable._"
+        "Compare their specifications, brand, and price to pick the best fit for your needs."
     )
     return "\n".join(lines)
 
@@ -647,21 +648,23 @@ def create_app(
         if not intent.allowed:
             return requested_method, [], 0.0, intent
 
-        # 2. Retrieve candidate products
+        # 2. Retrieve a wider candidate pool so pruning irrelevant accessories lets genuine hits fill up to top_k
         retrieval_query = _expand_followup_query(payload.query, payload.history)
+        candidate_k = min(max(payload.top_k * 3, 15), 25)
         method, products, _, retrieval_ms = eng.search(
             retrieval_query,
             method=requested_method,
-            top_k=payload.top_k,
+            top_k=candidate_k,
         )
 
-        # 3. Post-retrieval IR relevance threshold gate (prevents off-topic dense/hybrid false matches)
+        # 3. Post-retrieval IR relevance threshold + per-product category/brand/score-cliff pruning
         scope, gated_products = filter_and_gate_products(
             retrieval_query,
             products,
             method=method,
             retriever=eng.retriever,
             has_history=bool(payload.history),
+            max_results=payload.top_k,
         )
         return method, gated_products, retrieval_ms, scope
 
@@ -719,11 +722,20 @@ def create_app(
                 answer = _build_grounded_fallback(payload.query, products)
 
             verification = verify_answer(answer, products, query=payload.query)
-            answer = verification.sanitized_answer
-            grounded = verification.grounded
-            verification_status = verification.status
-            verification_warnings = verification.warnings
-            cited_indices = verification.cited_indices
+            aligned_answer, aligned_products, aligned_cited = align_products_with_answer(
+                verification.sanitized_answer, products
+            )
+            answer = aligned_answer
+            products = aligned_products
+            cited_indices = aligned_cited
+            if not products:
+                grounded = False
+                verification_status = "refused"
+                verification_warnings = []
+            else:
+                grounded = verification.grounded
+                verification_status = verification.status
+                verification_warnings = verification.warnings
 
         total_ms = round((time.perf_counter() - start) * 1000 + retrieval_ms, 2)
         timings = {
@@ -797,6 +809,7 @@ def create_app(
         llm_model = getattr(llm, "model", OPENAI_MODEL if llm_provider == "openai" else LLM_MODEL)
 
         def event_stream() -> Iterator[str]:
+            final_products = list(products)
             yield _sse_event(
                 "sources",
                 {
@@ -806,7 +819,7 @@ def create_app(
                     "llm_provider": llm_provider,
                     "llm_model": llm_model,
                     "scope_reason": scope.reason,
-                    "retrieved_products": products,
+                    "retrieved_products": final_products,
                 },
             )
 
@@ -819,12 +832,13 @@ def create_app(
             cited_indices: list[int] = []
             chunks: list[str] = []
 
-            if not scope.allowed or not products:
+            if not scope.allowed or not final_products:
                 grounded = False
+                final_products = []
                 answer = scope.refusal_message or NO_RESULTS
                 yield _sse_event("token", {"token": answer})
             else:
-                messages = _build_chat_messages(payload.query, products, payload.history)
+                messages = _build_chat_messages(payload.query, final_products, payload.history)
                 try:
                     for piece in llm.stream(messages):
                         if not chunks:
@@ -835,12 +849,12 @@ def create_app(
                     if not answer:
                         used_fallback = True
                         fallback_reason = "Empty response from LLM"
-                        answer = _build_grounded_fallback(payload.query, products)
+                        answer = _build_grounded_fallback(payload.query, final_products)
                         yield _sse_event("token", {"token": answer})
                 except LLMError as exc:
                     used_fallback = True
                     fallback_reason = str(exc)
-                    answer = _build_grounded_fallback(payload.query, products)
+                    answer = _build_grounded_fallback(payload.query, final_products)
                     if not chunks:
                         yield _sse_event("token", {"token": answer})
                 except Exception as exc:
@@ -848,12 +862,21 @@ def create_app(
                     yield _sse_event("error", {"detail": str(exc)})
                     return
 
-                verification = verify_answer(answer, products, query=payload.query)
-                answer = verification.sanitized_answer
-                grounded = verification.grounded
-                verification_status = verification.status
-                verification_warnings = verification.warnings
-                cited_indices = verification.cited_indices
+                verification = verify_answer(answer, final_products, query=payload.query)
+                aligned_answer, aligned_products, aligned_cited = align_products_with_answer(
+                    verification.sanitized_answer, final_products
+                )
+                answer = aligned_answer
+                final_products = aligned_products
+                cited_indices = aligned_cited
+                if not final_products:
+                    grounded = False
+                    verification_status = "refused"
+                    verification_warnings = []
+                else:
+                    grounded = verification.grounded
+                    verification_status = verification.status
+                    verification_warnings = verification.warnings
 
             total_ms = round((time.perf_counter() - gen_start) * 1000 + retrieval_ms, 2)
             timings = {
@@ -867,7 +890,7 @@ def create_app(
                     conv_id,
                     "assistant",
                     answer,
-                    retrieved_products=products,
+                    retrieved_products=final_products,
                     method=method,
                     grounded=grounded,
                     verification_status=verification_status,
@@ -881,7 +904,7 @@ def create_app(
                 query=payload.query,
                 endpoint="chat_stream",
                 method=method,
-                result_count=len(products),
+                result_count=len(final_products),
                 latency_ms=retrieval_ms,
             )
 
@@ -902,7 +925,7 @@ def create_app(
                     "llm_model": llm_model,
                     "conversation_id": conv_id,
                     "timings": timings,
-                    "retrieved_products": products,
+                    "retrieved_products": final_products,
                 },
             )
 

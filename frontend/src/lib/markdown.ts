@@ -4,6 +4,20 @@ export type MarkdownBlock =
   | { type: 'ul'; items: string[] }
   | { type: 'ol'; items: string[] }
 
+const UL_ITEM_RE = /^[-*•–—]\s+/
+const OL_ITEM_RE = /^\d+[.)]\s+/
+// Lines starting directly with a product citation like "[1] Sony..." or "**[1] Sony..."
+const CITED_ITEM_RE = /^(?:\*\*|__)?\[\d{1,2}\](?:\*\*|__)?(?:\s+|[:\-–—])/
+
+function isBlockStarter(line: string): boolean {
+  return (
+    /^(#{1,3})\s+/.test(line) ||
+    UL_ITEM_RE.test(line) ||
+    OL_ITEM_RE.test(line) ||
+    CITED_ITEM_RE.test(line)
+  )
+}
+
 export function parseMarkdownBlocks(raw: string): MarkdownBlock[] {
   const lines = (raw || '').replace(/\r\n/g, '\n').split('\n')
   const blocks: MarkdownBlock[] = []
@@ -27,21 +41,52 @@ export function parseMarkdownBlocks(raw: string): MarkdownBlock[] {
       continue
     }
 
-    if (/^[-*•]\s+/.test(line)) {
+    if (UL_ITEM_RE.test(line)) {
       const items: string[] = []
-      while (i < lines.length && /^[-*•]\s+/.test(lines[i].trim())) {
-        items.push(lines[i].trim().replace(/^[-*•]\s+/, ''))
-        i += 1
+      while (i < lines.length) {
+        const cur = lines[i].trim()
+        if (UL_ITEM_RE.test(cur)) {
+          items.push(cur.replace(UL_ITEM_RE, ''))
+          i += 1
+        } else if (cur === '' && i + 1 < lines.length && UL_ITEM_RE.test(lines[i + 1].trim())) {
+          i += 1
+        } else {
+          break
+        }
       }
       blocks.push({ type: 'ul', items })
       continue
     }
 
-    if (/^\d+[.)]\s+/.test(line)) {
+    if (CITED_ITEM_RE.test(line)) {
       const items: string[] = []
-      while (i < lines.length && /^\d+[.)]\s+/.test(lines[i].trim())) {
-        items.push(lines[i].trim().replace(/^\d+[.)]\s+/, ''))
-        i += 1
+      while (i < lines.length) {
+        const cur = lines[i].trim()
+        if (CITED_ITEM_RE.test(cur)) {
+          items.push(cur)
+          i += 1
+        } else if (cur === '' && i + 1 < lines.length && CITED_ITEM_RE.test(lines[i + 1].trim())) {
+          i += 1
+        } else {
+          break
+        }
+      }
+      blocks.push({ type: 'ul', items })
+      continue
+    }
+
+    if (OL_ITEM_RE.test(line)) {
+      const items: string[] = []
+      while (i < lines.length) {
+        const cur = lines[i].trim()
+        if (OL_ITEM_RE.test(cur)) {
+          items.push(cur.replace(OL_ITEM_RE, ''))
+          i += 1
+        } else if (cur === '' && i + 1 < lines.length && OL_ITEM_RE.test(lines[i + 1].trim())) {
+          i += 1
+        } else {
+          break
+        }
       }
       blocks.push({ type: 'ol', items })
       continue
@@ -49,13 +94,7 @@ export function parseMarkdownBlocks(raw: string): MarkdownBlock[] {
 
     const paragraphLines: string[] = [line]
     i += 1
-    while (
-      i < lines.length &&
-      lines[i].trim() !== '' &&
-      !/^(#{1,3})\s+/.test(lines[i].trim()) &&
-      !/^[-*•]\s+/.test(lines[i].trim()) &&
-      !/^\d+[.)]\s+/.test(lines[i].trim())
-    ) {
+    while (i < lines.length && lines[i].trim() !== '' && !isBlockStarter(lines[i].trim())) {
       paragraphLines.push(lines[i].trim())
       i += 1
     }

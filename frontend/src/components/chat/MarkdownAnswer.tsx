@@ -5,6 +5,42 @@ interface MarkdownAnswerProps {
   onCitationClick?: (index: number) => void
 }
 
+function BoldWithCitations({
+  text,
+  onCitationClick,
+}: {
+  text: string
+  onCitationClick?: (index: number) => void
+}) {
+  const parts = text.split(/(\[\d{1,2}\])/g)
+  return (
+    <>
+      {parts.map((part, idx) => {
+        const cite = part.match(/^\[(\d{1,2})\]$/)
+        if (cite) {
+          const num = Number(cite[1])
+          return (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => onCitationClick?.(num)}
+              className="mx-0.5 inline-flex cursor-pointer items-center rounded-md bg-[#111315] px-1.5 py-0.5 align-baseline font-mono text-[10.5px] font-medium text-white transition-colors hover:bg-[#374151]"
+            >
+              #{num}
+            </button>
+          )
+        }
+        if (!part) return null
+        return (
+          <strong key={idx} className="font-semibold text-[#111315]">
+            {part}
+          </strong>
+        )
+      })}
+    </>
+  )
+}
+
 function InlineRun({
   text,
   onCitationClick,
@@ -18,9 +54,11 @@ function InlineRun({
       {tokens.map((token, idx) => {
         if (token.type === 'bold') {
           return (
-            <strong key={idx} className="font-semibold text-[#111315]">
-              {token.value}
-            </strong>
+            <BoldWithCitations
+              key={idx}
+              text={token.value}
+              onCitationClick={onCitationClick}
+            />
           )
         }
         if (token.type === 'italic') {

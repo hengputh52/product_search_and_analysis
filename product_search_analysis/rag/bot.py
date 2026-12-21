@@ -17,6 +17,7 @@ from product_search_analysis.config import RAG_METHOD, RAG_TOP_K
 from product_search_analysis.rag.details import load_details
 from product_search_analysis.rag.guardrails import (
     VerificationReport,
+    align_products_with_answer,
     check_query_intent,
     filter_and_gate_products,
     verify_answer,
@@ -123,7 +124,15 @@ class ShopBot:
         raw_text = "".join(pieces).strip()
         if self.guardrails:
             report = verify_answer(raw_text, products, query=question)
-            return Answer(question, report.sanitized_answer, products, timings, verification=report)
+            aligned_text, aligned_products, aligned_cited = align_products_with_answer(
+                report.sanitized_answer, products
+            )
+            report.sanitized_answer = aligned_text
+            report.cited_indices = aligned_cited
+            if not aligned_products:
+                report.grounded = False
+                report.status = "refused"
+            return Answer(question, aligned_text, aligned_products, timings, verification=report)
         return Answer(question, raw_text, products, timings)
 
     def stream(self, question: str) -> Iterator[str]:

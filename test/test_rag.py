@@ -361,3 +361,55 @@ def test_guardrails_gate_low_dense_score_and_verify_citations_and_prices():
     assert bad.status == "warning" and bad.grounded is False
     assert bad.invalid_citations == [9] and "[9]" not in bad.sanitized_answer
     assert "$799" in bad.unverified_prices
+
+
+def test_per_product_filtering_and_answer_product_alignment():
+    from product_search_analysis.rag.guardrails import (
+        align_products_with_answer,
+        filter_and_gate_products,
+    )
+
+    # 1. Accessory & score-cliff pruning: powerbank mentioning "earbuds" is dropped
+    candidates = [
+        {"rank": 1, "score": 0.31, "product_id": "e1", "title": "Infinix True Wireless Earbuds", "brand": "Infinix", "category": "earbuds", "price": 25.0},
+        {"rank": 2, "score": 0.28, "product_id": "e2", "title": "Soundcore P20i True Wireless Earbuds", "brand": "Soundcore", "category": "earbuds", "price": 29.0},
+        {"rank": 3, "score": 0.26, "product_id": "acc1", "title": "3-in-1 Wireless Power Bank 10000mAh Phone Watch Earbuds", "brand": "Generic", "category": "powerbank", "price": 35.0},
+        {"rank": 4, "score": 0.08, "product_id": "e3", "title": "Weak Match Earbuds", "brand": "Other", "category": "earbuds", "price": 15.0},
+    ]
+    scope, kept = filter_and_gate_products("wireless earbuds", candidates, method="tfidf", max_results=5)
+    assert scope.allowed is True
+    assert [p["product_id"] for p in kept] == ["e1", "e2"]  # fewer than 5 when only 2 truly fit
+
+    # 2. Explicit brand filter keeps only matching brand
+    watches = [
+        {"rank": 1, "score": 14.0, "product_id": "w1", "title": "Garmin Fenix 8 Solar", "brand": "Garmin", "category": "smartwatch"},
+        {"rank": 2, "score": 12.6, "product_id": "w2", "title": "Amazfit Cheetah 2 Pro", "brand": "Amazfit", "category": "smartwatch"},
+        {"rank": 3, "score": 5.2, "product_id": "w3", "title": "Apple Watch Charger", "brand": "Apple", "category": "smartwatch"},
+    ]
+    _, kept_watches = filter_and_gate_products("garmin watch", watches, method="bm25", max_results=5)
+    assert [p["product_id"] for p in kept_watches] == ["w1"]
+
+    # 3. 1-to-1 citation alignment trims unmentioned cards & remaps [1], [3] -> [1], [2]
+    pool = [
+        {"rank": 1, "product_id": "a", "title": "Sony WH-1000XM5"},
+        {"rank": 2, "product_id": "b", "title": "Unrelated Cable"},
+        {"rank": 3, "product_id": "c", "title": "Anker Soundcore Q45"},
+    ]
+    text, aligned, cited = align_products_with_answer(
+        "- **[1] Sony WH-1000XM5** ($349)\n- **[3] Anker Soundcore Q45** ($129)",
+        pool,
+    )
+    assert [p["product_id"] for p in aligned] == ["a", "c"]
+    assert [p["rank"] for p in aligned] == [1, 2]
+    assert "[1] Sony WH-1000XM5" in text and "[2] Anker Soundcore Q45" in text
+    assert "[3]" not in text and cited == [1, 2]
+
+    # 4. Title-matching alignment when LLM omits [n] brackets
+    _, title_aligned, _ = align_products_with_answer(
+        "Waterproof Bluetooth 5.3 True Wireless Earbuds – great for workouts.",
+        [
+            {"rank": 1, "product_id": "x1", "title": "Waterproof Bluetooth 5.3 True Wireless Earbuds with Charging Case"},
+            {"rank": 2, "product_id": "x2", "title": "3-in-1 Magnetic Power Bank"},
+        ],
+    )
+    assert [p["product_id"] for p in title_aligned] == ["x1"]

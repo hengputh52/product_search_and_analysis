@@ -189,7 +189,6 @@ export function ChatProvider({ children }: { children: ReactNode }) {
                         method: evt.method,
                         llm_provider: evt.llm_provider,
                         llm_model: evt.llm_model,
-                        retrieved_products: evt.retrieved_products,
                         timings: { retrieval_ms: evt.retrieval_ms },
                       }
                     : m
