@@ -70,6 +70,7 @@ from product_search_analysis.rag.guardrails import (
 )
 from product_search_analysis.rag.llm import LLMError, create_llm, has_openai_api_key, resolve_provider
 from product_search_analysis.rag.prompt import build_messages
+from product_search_analysis.ranking.dense import has_dense_backend
 from product_search_analysis.ranking.retrieve import Retriever, available_methods as registered_methods
 from product_search_analysis.search.boolean import search_boolean
 from product_search_analysis.search.index import load_index
@@ -229,10 +230,7 @@ class IREngine:
             return True
         if not IR_DENSE:
             return False
-        return (
-            self._embeddings_file.exists()
-            and importlib.util.find_spec("sentence_transformers") is not None
-        )
+        return self._embeddings_file.exists() and has_dense_backend()
 
     def link_graph_ready(self) -> bool:
         if self._retriever is not None and (
@@ -278,11 +276,10 @@ class IREngine:
                 log.warning("Could not warm up bm25_pagerank: %s", exc)
         if self._warm_dense_on_startup and self.dense_ready():
             self._start_dense_warmup()
-        elif IR_DENSE and self._embeddings_file.exists() and importlib.util.find_spec("sentence_transformers") is None:
+        elif IR_DENSE and self._embeddings_file.exists() and not has_dense_backend():
             log.warning(
-                "Embeddings exist at %s, but 'sentence_transformers' is not installed in this Python interpreter. "
-                "Dense and Hybrid will be disabled. Start the API with your project venv: "
-                ".\\.venv\\Scripts\\python.exe -m product_search_analysis.api",
+                "Embeddings exist at %s, but neither 'fastembed' nor 'sentence_transformers' is installed. "
+                "Dense and Hybrid will be disabled. Install fastembed or run with your project .venv.",
                 self._embeddings_file,
             )
         gc.collect()
@@ -298,6 +295,7 @@ class IREngine:
                 try:
                     self.retriever.ranker("dense")
                     self.retriever.ranker("hybrid")
+                    gc.collect()
                     log.info("Dense and Hybrid rankers warmed up.")
                 except Exception as exc:
                     log.warning("Background dense ranker warm-up failed: %s", exc)

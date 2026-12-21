@@ -7,10 +7,14 @@ services:
     healthCheckPath: /api/v1/health
     autoDeploy: true
     envVars:
-      # Low-memory setting for Render's 512 MB free tier (keeps RAM ~150 MB with BM25, TF-IDF, Boolean).
-      # Set IR_DENSE=1 only on >=2 GB plans with INSTALL_DENSE=1 + prebuilt embeddings.
+      # Enables all 5 rankers (Hybrid, BM25, Dense, TF-IDF, PageRank) inside Render's 512 MB free tier
+      # using lightweight ONNX Runtime (fastembed) instead of PyTorch (~355 MB total RSS).
       - key: IR_DENSE
-        value: "0"
+        value: "1"
+      - key: DENSE_BACKEND
+        value: fastembed
+      - key: ONNX_THREADS
+        value: "1"
       - key: MALLOC_ARENA_MAX
         value: "2"
       # LLM provider for RAG answers (Groq via OpenAI-compatible API).
@@ -23,9 +27,9 @@ services:
       # Set your Groq or OpenAI API key in the Render dashboard (never commit it).
       - key: OPENAI_API_KEY
         sync: false
-      # Set in the Render dashboard to your Vercel URL, e.g. https://your-app.vercel.app
+      # Set in the Render dashboard to your Vercel URL, e.g. https://frontend-alpha-blush-16.vercel.app
       - key: CORS_ORIGINS
         sync: false
-      # Optional: allow Vercel preview deployments, e.g. https://.*\.vercel\.app
+      # Optional: allow Vercel preview deployments, e.g. ^https://.*\.vercel\.app$
       - key: CORS_ORIGIN_REGEX
         sync: false

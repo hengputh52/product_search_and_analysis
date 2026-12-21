@@ -1,9 +1,10 @@
-# Slim production dependencies for deploying the IR-only FastAPI backend on Render
-# (excludes PyTorch/sentence-transformers, scipy, psycopg, Playwright, Streamlit, Jupyter
-# so runtime RSS stays ~180 MB — well under Render's 512 MB free-tier limit).
+# Slim production dependencies for deploying the IR-only FastAPI backend on Render (512 MB tier).
+# Uses fastembed (ONNX Runtime) instead of PyTorch so Dense, Hybrid, PageRank, BM25, and TF-IDF
+# all run cleanly inside ~350 MB RSS without PyTorch, scipy, psycopg, or Jupyter.
 fastapi>=0.115.0
 uvicorn>=0.30.0
 httpx>=0.27.0
 python-dotenv>=1.0.0
 snowballstemmer>=2.2.0
 numpy>=1.26.0
+fastembed>=0.7,<0.8
