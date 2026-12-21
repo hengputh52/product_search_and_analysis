@@ -12,6 +12,12 @@ def test_tokenize_removes_stop_words():
     assert tokenize("the speaker and the bass") == ["speaker", "bass"]
 
 
+def test_tokenize_removes_pronouns_but_keeps_us():
+    # "my" in a query must not match WD "My Passport" drives; "us" can mean "US plug"
+    assert tokenize("charge my phone") == ["charg", "phone"]
+    assert tokenize("us plug") == ["us", "plug"]
+
+
 def test_tokenize_stems_plural_to_singular():
     # a search for "speakers" and a product saying "speaker" must share a token
     assert tokenize("speakers") == tokenize("speaker")

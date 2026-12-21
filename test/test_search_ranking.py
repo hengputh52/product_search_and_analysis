@@ -224,6 +224,14 @@ def test_ndcg_is_1_for_perfect_order_and_lower_otherwise():
     assert ndcg_at([False, False], 2, total_relevant=0) == 0.0
 
 
+def test_recall_and_f1():
+    relevant = [True, False, True, False]
+    assert recall_at(relevant, 4, total_relevant=4) == 0.5
+    assert recall_at(relevant, 4, total_relevant=0) == 0.0
+    assert f1_at(relevant, 4, total_relevant=4) == pytest.approx(0.5)    # P = R = 0.5
+    assert f1_at([False, False], 2, total_relevant=3) == 0.0
+
+
 def test_shipped_benchmark_queries_are_valid():
     queries = load_queries()                       # raises if a query lacks query/categories
     assert len(queries) >= 20

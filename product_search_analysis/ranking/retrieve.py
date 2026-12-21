@@ -3,7 +3,11 @@
     from product_search_analysis.search import retrieve
     retrieve("wireless earbuds for running", method="hybrid", top_k=5)
     -> [{"rank": 1, "score": 0.0325, "product_id": "angkor_meas:...", "title": ...,
-         "brand": ..., "category": ..., "price": ..., ...config.SEARCH_RESULT_FIELDS}, ...]
+         "brand": ..., "category": ..., "price": ..., ...config.SEARCH_RESULT_FIELDS,
+         "matched_passage": ..., "dense_score": ...}, ...]
+
+"matched_passage" (the product passage closest to the query) and "dense_score" (its cosine
+similarity) are added for "dense" and "hybrid" when the embeddings were saved with passages.
 
 Built-in methods:
     "tfidf"          TF-IDF vectors + cosine similarity             (rankers.py)
@@ -34,7 +38,7 @@ import logging
 from typing import Callable
 
 from product_search_analysis.config import DEFAULT_TOP_K, HYBRID_METHODS, HYBRID_WEIGHTS
-from product_search_analysis.ranking.dense import load_dense_ranker
+from product_search_analysis.ranking.dense import DenseRanker, load_dense_ranker
 from product_search_analysis.ranking.hybrid import HybridRanker
 from product_search_analysis.ranking.link_analysis import (
     BM25HitsRanker,
@@ -116,10 +120,26 @@ class Retriever:
         ranker = self.ranker(method)          # check the method name even for a blank query
         if not (query or "").strip() or top_k <= 0:
             return []
-        return [
+        results = [
             {"rank": rank, "score": score, "product_id": doc_id, **self.index.docs.get(doc_id, {})}
             for rank, (doc_id, score) in enumerate(ranker.search(query, top_k), start=1)
         ]
+        dense = _passage_ranker(ranker)
+        if dense is not None:
+            # which passage of each product matched, e.g. for RAG to quote instead of the whole text
+            found = dense.best_passages(query, [r["product_id"] for r in results])
+            for result in results:
+                if result["product_id"] in found:
+                    result["matched_passage"], result["dense_score"] = found[result["product_id"]]
+        return results
+
+
+def _passage_ranker(ranker) -> DenseRanker | None:
+    """The dense ranker behind `ranker` (itself, or inside a hybrid), if it has saved passages."""
+    for candidate in [ranker, *getattr(ranker, "rankers", [])]:
+        if isinstance(candidate, DenseRanker) and candidate.passages is not None:
+            return candidate
+    return None
 
 
 # ---------- built-in methods ----------
