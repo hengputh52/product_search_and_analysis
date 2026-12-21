@@ -5,11 +5,14 @@ encoder, so no database, network or sentence-transformers download is needed.
 """
 import numpy as np
 import pytest
+import csv
+import json
+from pathlib import Path
 
 from product_search_analysis.config import CATEGORIES
 from product_search_analysis.ranking.benchmark import (
-    average_precision_at, f1_at, is_relevant, load_queries, ndcg_at, precision_at, recall_at,
-    reciprocal_rank, run_benchmark,
+    average_precision, f1_at, is_relevant, load_queries, ndcg_at, paired_comparison,
+    precision_at, recall_at, reciprocal_rank, run_benchmark, compare_benchmarks,
 )
 from product_search_analysis.ranking.dense import DenseRanker, product_text
 from product_search_analysis.ranking.hybrid import HybridRanker, reciprocal_rank_fusion
@@ -17,6 +20,12 @@ from product_search_analysis.search.index import Index
 from product_search_analysis.ranking.rankers import BM25Ranker, TfidfRanker
 from product_search_analysis.ranking.retrieve import _BUILDERS, Retriever, available_methods, register_method
 from product_search_analysis.search.text import tokenize
+from product_search_analysis.ranking.qrels import (
+    annotator_agreement,
+    load_qrels,
+    pool,
+)
+from product_search_analysis.ranking.tune import sweep_bm25, sweep_hybrid
 
 
 def make_index() -> Index:
@@ -223,15 +232,6 @@ def test_recall_and_f1():
     assert f1_at([False, False], 2, total_relevant=3) == 0.0
 
 
-def test_average_precision():
-    assert average_precision_at([True, True, False], 3, total_relevant=2) == pytest.approx(1.0)
-    # relevant at ranks 1 and 3: (1/1 + 2/3) / 2
-    assert average_precision_at([True, False, True], 3, total_relevant=2) == pytest.approx(5 / 6)
-    # only min(k, total) relevant results can fit in the top k
-    assert average_precision_at([True, True], 2, total_relevant=50) == pytest.approx(1.0)
-    assert average_precision_at([False], 1, total_relevant=0) == 0.0
-
-
 def test_shipped_benchmark_queries_are_valid():
     queries = load_queries()                       # raises if a query lacks query/categories
     assert len(queries) >= 20
@@ -245,10 +245,98 @@ def test_run_benchmark_reports_every_method_metric_and_group():
                {"query": "music", "categories": ["speaker", "headphones"], "group": "natural_language"}]
     result = run_benchmark(make_retriever(), queries, ["bm25", "dense"], k=2)
     assert set(result["summary"]) == {"bm25", "dense"}
-    assert set(result["summary"]["bm25"]) == {"P@5", "P@2", "R@2", "F1@2", "MAP@2", "MRR", "nDCG@2", "ms/query"}
+    assert {"P@1", "P@3", "P@5", "P@2", "R@5", "R@2", "F1@2",
+            "MAP@2", "MRR", "nDCG@5", "nDCG@2", "ms/query"} <= set(result["summary"]["bm25"])
     assert set(result["by_group"]) == {"keyword", "natural_language"}
     rr = {(r["method"], r["query"]): r["MRR"] for r in result["per_query"]}
     # bm25 matches the word "speaker" but knows no "music"; the fake dense model is the opposite
     assert rr == {("bm25", "speaker"): 1.0, ("bm25", "music"): 0.0,
                   ("dense", "speaker"): 0.0, ("dense", "music"): 1.0}
     assert result["summary"]["bm25"]["MRR"] == 0.5
+
+
+# ---------- Stage 3 metrics and judgments ----------
+
+def test_slide_recall_f1_and_average_precision_examples():
+    binary = [True, True, False]
+    assert precision_at(binary, 3) == pytest.approx(2 / 3)
+    assert recall_at(binary, 3, 2) == pytest.approx(1.0)
+    assert f1_at(binary, 3, 2) == pytest.approx(0.80)
+    assert average_precision([True, False, True], 3, 2) == pytest.approx(5 / 6)
+
+
+def test_graded_ndcg_example():
+    dcg = sum((2 ** grade - 1) / np.log2(rank + 1)
+              for rank, grade in enumerate([1, 3, 0], start=1))
+    idcg = sum((2 ** grade - 1) / np.log2(rank + 1)
+               for rank, grade in enumerate([3, 1, 0], start=1))
+    assert dcg == pytest.approx(5.43, abs=0.02)
+    assert idcg == pytest.approx(7.63, abs=0.01)
+    assert ndcg_at([1, 3, 0], 3, 3, ideal=[3, 1, 0]) == pytest.approx(0.71, abs=0.01)
+
+
+def test_qrels_loading_and_pooling(tmp_path):
+    csv_path = tmp_path / "qrels.csv"
+    with csv_path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=["query", "product_id", "grade", "notes"])
+        writer.writeheader()
+        writer.writerow({"query": "speaker", "product_id": "p1", "grade": 3, "notes": "excellent"})
+    assert load_qrels(csv_path) == {"speaker": {"p1": 3}}
+
+    pool_path = tmp_path / "pool.csv"
+    rows = pool(make_retriever(), [{"query": "bluetooth speaker", "group": "keyword"}],
+                methods=["bm25"], top_k=3, seed=7, csv_path=pool_path)
+    assert len(rows) > 0
+    assert len({row["product_id"] for row in rows}) == len(rows)
+    assert set(rows[0]) >= {"query", "group", "product_id", "title", "category",
+                             "price", "source", "source_url", "grade", "notes"}
+    assert all(row["grade"] == "" for row in rows)
+
+
+def test_cohen_kappa_and_pairwise_comparison(tmp_path):
+    a = tmp_path / "a.json"
+    b = tmp_path / "b.json"
+    a.write_text(json.dumps({"q": {"p1": 3, "p2": 1, "p3": 0}}), encoding="utf-8")
+    b.write_text(json.dumps({"q": {"p1": 3, "p2": 2, "p3": 0}}), encoding="utf-8")
+    result = annotator_agreement(a, b)
+    assert result["exact_agreement"] == pytest.approx(2 / 3)
+    assert result["adjacent_agreement"] == 1.0
+    assert "kappa_unweighted" in result
+    assert "kappa_quadratic" in result
+
+    comparison = paired_comparison(
+        [{"method": "a", "query": "q1", "metric": 1.0},
+         {"method": "b", "query": "q1", "metric": 0.5},
+         {"method": "a", "query": "q2", "metric": 0.8},
+         {"method": "b", "query": "q2", "metric": 0.8}],
+        "a", "b", "metric",
+    )
+    assert comparison["wins"] == 1
+    assert comparison["ties"] == 1
+    assert comparison["losses"] == 0
+
+
+def test_compare_benchmarks_helper():
+    before = {"summary": {"bm25": {"P@5": 0.4}}, "by_group": {}}
+    after = {"summary": {"bm25": {"P@5": 0.6}}, "by_group": {}}
+    diff = compare_benchmarks(before, after)
+    assert diff["methods"]["P@5"]["bm25"]["delta"] == pytest.approx(0.2)
+
+
+def test_tiny_bm25_tuning_and_hybrid_tuning():
+    idx = make_index()
+    retriever = make_retriever()
+    queries = [{"query": "speaker", "categories": ["speaker"], "group": "keyword"}]
+    bm25_rows = sweep_bm25(retriever, queries, k1_values=[0.5, 1.5],
+                           b_values=[0.0, 0.75], k=3)
+    assert len(bm25_rows) == 4
+    assert "nDCG@10" in bm25_rows[0]
+
+    hybrid_rows = sweep_hybrid(
+        Retriever(idx, rankers={"bm25": BM25Ranker(idx), "dense": fake_dense()}),
+        queries,
+        rrf_k_values=[20, 60],
+        weight_grid=[[1, 1], [1, 2]],
+        k=3,
+    )
+    assert len(hybrid_rows) == 4

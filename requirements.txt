@@ -16,3 +16,5 @@ matplotlib       # charts and plots in notebooks/
 seaborn          # statistical heatmaps and plots in notebooks/
 ipykernel        # Jupyter kernel for running notebooks/
 # faiss-cpu      # optional: approximate dense search (DENSE_VECTOR_INDEX=hnsw / ivf)
+nbclient         # execute notebooks programmatically for reproducible verification
+nbformat         # read/write executed notebooks

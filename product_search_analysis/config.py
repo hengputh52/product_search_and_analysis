@@ -28,6 +28,7 @@ SCHEMA_FILE = ROOT / "db" / "schema.sql"
 DATA_DIR = ROOT / "data"
 INDEX_DIR = DATA_DIR / "index"            # saved search index (gitignored, rebuilt from the DB)
 INDEX_FILE = INDEX_DIR / "inverted_index.pkl"
+FIELD_POSITION_GAP = 100       # separate title, brand, description, features and specs
 
 # --- ranking & retrieval (ranking/) ---
 EMBEDDINGS_FILE = INDEX_DIR / "embeddings.npz"   # dense vectors (gitignored, rebuilt from the DB)
@@ -236,4 +237,4 @@ KAGGLE_AMAZON_IN_CATEGORY_RULES = [
 ]
 
 INR_PER_USD = 82.8
-MAX_REVIEW_TEXT_CHARS = 1500  
+MAX_REVIEW_TEXT_CHARS = 1500
