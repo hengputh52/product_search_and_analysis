@@ -79,6 +79,8 @@ OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
 RAG_METHOD = "hybrid"          # which ranking method finds the products (see ranking/retrieve.py)
 RAG_TOP_K = 5                  # products given to the LLM; fewer = shorter prompt = faster answer
+RAG_MIN_DENSE_SCORE = 0.36     # minimum cosine similarity to treat a query as electronics-relevant
+RAG_MIN_TFIDF_SCORE = 0.14     # fallback lexical minimum when dense embeddings are unavailable
 RAG_MAX_DESCRIPTION_CHARS = 300  # each product's description is cut to this length in the prompt
 RAG_MAX_SPECS = 8              # at most this many spec lines per product in the prompt
 LLM_MAX_ANSWER_TOKENS = 300    # hard cap on answer length (about 200 words); caps the waiting time
@@ -87,6 +89,19 @@ LLM_CONTEXT_TOKENS = 4096      # prompt + answer must fit; 5 products use about 
 LLM_TEMPERATURE = 0.2          # low = sticks to the given products, less "creative"
 LLM_KEEP_ALIVE = "30m"         # keep the model in GPU memory between questions (reloading takes seconds)
 LLM_TIMEOUT_SECONDS = 120
+
+# --- API server (api/) ---
+API_HOST = os.getenv("API_HOST", "127.0.0.1")
+API_PORT = int(os.getenv("API_PORT", "8000"))
+CORS_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173",
+    ).split(",")
+    if origin.strip()
+]
+API_DB_PATH = Path(os.getenv("API_DB_PATH", str(DATA_DIR / "api_store.db")))
 
 
 AMAZON_BASE_URL = (

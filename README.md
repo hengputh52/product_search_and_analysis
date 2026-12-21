@@ -66,6 +66,7 @@ product_search_analysis/
 ├── search/            tokenizer, inverted index, Boolean queries
 ├── ranking/           TF-IDF, BM25, PageRank/HITS link analysis, dense, hybrid + benchmark
 ├── rag/               question → retrieve → prompt → LLM (OpenAI / Ollama) → answer
+├── api/               IR-only FastAPI backend (search, compare, RAG SSE chat, conversation history, analytics)
 └── scraping/
     ├── amazon/        Amazon Reviews 2023 reader (amazon.py) + amazon.com scraper (amazon_scraping.py)
     └── notebookcheck/ crawler (polite, cached) + HTML parser
@@ -78,6 +79,7 @@ notebooks/             step-by-step visualization notebooks (import from product
 └── 04_rag.ipynb                        enrichment, prompt budget, latency & citation grounding
 test/                  pytest tests (cleaning, scrapers, search, ranking)
 app.py                 search web app: every method + RAG in the browser (streamlit run app.py)
+frontend/              React + Vite + Tailwind UI (Chatbot + Recommended Products, History, Analysis)
 run_search.py          try Boolean search (edit the settings, then run it)
 run_ranking.py         try ranked retrieval: tfidf, bm25, bm25_pagerank, bm25_hits, dense, hybrid
 run_rag.py             try the RAG chatbot (OpenAI via .env or local Ollama)
@@ -93,6 +95,22 @@ Each pipeline stage has a dedicated visualization notebook divided into small, f
 | [02_preprocessing_and_indexing.ipynb](notebooks/02_preprocessing_and_indexing.ipynb) | Preprocessing, indexing & Boolean search | Stemming compression, doc-length distribution, top DF/TF terms, Zipf's Law, Heaps' Law, Boolean selectivity funnel |
 | [03_ranking.ipynb](notebooks/03_ranking.ipynb) | Ranked retrieval & benchmark | BM25 saturation/IDF curves, 2D PCA embedding map, category similarity matrix, RRF fusion breakdown, benchmark quality vs. latency & per-query heatmap |
 | [04_rag.ipynb](notebooks/04_rag.ipynb) | Retrieval-Augmented Generation | Enrichment coverage, prompt token budget scaling, retrieval context overlap, end-to-end latency breakdown, citation grounding matrix |
+
+## Web App & IR API (`product_search_analysis/api/` + `frontend/`)
+
+Full-stack IR-only web interface styled after the minimalist studio UI:
+- **Assistant (`/`)**: Streaming RAG chatbot with ranked recommended products below each reply (inline specs + source links), selectable IR rankers (`Hybrid`, `BM25`, `Dense`, `TF-IDF`, `PageRank`), and persistent conversation history (create, switch, rename, delete).
+- **Retrieval Analysis (`/analysis`)**: Live index & link-graph statistics, offline IR benchmark comparisons (`P@k`, `R@k`, `F1`, `MAP`, `MRR`, `nDCG@k`, query groups, paired significance), live IR query telemetry, and an interactive side-by-side method comparator with overlap matrix.
+
+```bash
+# Terminal 1 — Start the IR-only FastAPI backend (http://127.0.0.1:8000)
+python -m product_search_analysis.api
+
+# Terminal 2 — Start the React frontend (http://localhost:5173)
+cd frontend
+npm install
+npm run dev
+```
 
 ## Search app: `app.py`
 

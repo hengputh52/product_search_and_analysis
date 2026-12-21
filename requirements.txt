@@ -10,6 +10,8 @@ snowballstemmer   # English stemming for the search index (speakers -> speaker)
 numpy             # vectors for dense retrieval
 sentence-transformers  # dense embeddings (installs PyTorch; first run downloads the model)
 streamlit        # search web app (streamlit run app.py)
+fastapi          # REST & SSE API server (python -m product_search_analysis.api)
+uvicorn          # ASGI server for FastAPI
 pandas           # tabular analysis in notebooks/
 scikit-learn     # PCA embedding visualization in notebooks/03_ranking.ipynb
 matplotlib       # charts and plots in notebooks/
