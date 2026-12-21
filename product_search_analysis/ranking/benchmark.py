@@ -15,6 +15,11 @@ approximate: compare methods with each other, don't read the numbers as exact qu
 
 Metrics (k = --top-k, default 10), defined in METRICS below; add one with one line:
     P@5, P@k    share of the top 5 / top k results that are relevant
+    R@k         share of ALL relevant products that made it into the top k. Our categories
+                hold many products (often 100+), so R@10 is small by design: at most 10 / total
+    F1@k        harmonic mean of P@k and R@k
+    MAP@k       mean of Average Precision: precision at each relevant rank, divided by
+                min(k, total relevant); rewards putting the relevant results first
     MRR         1 / rank of the first relevant result (0 if none), averaged
     nDCG@k      rewards relevant results near the top; 1.0 = perfect order
     ms/query    average search time, after one warm-up query per method

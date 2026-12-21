@@ -81,6 +81,7 @@ app.py                 search web app: every method + RAG in the browser (stream
 run_search.py          try Boolean search (edit the settings, then run it)
 run_ranking.py         try ranked retrieval: tfidf, bm25, bm25_pagerank, bm25_hits, dense, hybrid
 run_rag.py             try the RAG chatbot (OpenAI via .env or local Ollama)
+EVALUATION.md          benchmark results explained: method comparison, weak queries
 ```
 
 ## Notebooks (`notebooks/`)
@@ -203,9 +204,32 @@ Query: bluetooth speaker
 ```bash
 pip install sentence-transformers                   # large: installs PyTorch
 python -m product_search_analysis.ranking.dense     # -> data/index/embeddings.npz; first run downloads the model
+python -m product_search_analysis.ranking.dense --from-jsonl   # same, from data/products_*.jsonl (no database)
 ```
 
 Rebuild the embeddings whenever you rebuild the index, so both cover the same products.
+Then rebuild the link graph too: it is made from the embeddings.
+
+The model reads only the first 256 tokens of a text, and 40% of the products are longer, so
+each product is split into overlapping passages (title, brand, description, features and specs;
+never the category, which the benchmark uses as its answer key). A product scores as its best
+passage (MaxP), and `dense` / `hybrid` results include that passage as `matched_passage`.
+Embeddings built before passages existed still load and work as before.
+
+**Other models (Khmer).** all-MiniLM-L6-v2 reads only English: Khmer text becomes `[UNK]`
+tokens. Pick a multilingual preset in `.env`, then rebuild the embeddings and the link graph:
+
+```bash
+DENSE_MODEL_PROFILE=e5-multilingual   # intfloat/multilingual-e5-small; or bge-m3 (large, slow on CPU)
+```
+
+`dense.check_tokenizer_coverage(model, texts)` shows a model's `[UNK]` rate on any texts, and
+the benchmark's `khmer` query group measures the effect.
+
+**Approximate search (optional).** `DENSE_VECTOR_INDEX=hnsw` or `ivf` in `.env` searches the
+vectors with FAISS (`pip install faiss-cpu`) instead of comparing the query with every vector.
+`ann.benchmark_ann()` reports recall against exact search, build time, query time and memory;
+`dense.dense_index_stats()` reports the index's size and the model's parameter count.
 
 ### Link analysis setup (once)
 
@@ -234,10 +258,13 @@ python -m product_search_analysis.ranking.benchmark                      # all m
 python -m product_search_analysis.ranking.benchmark --methods tfidf bm25
 ```
 
-The benchmark prints P@5, P@10, MRR and nDCG@10 per method (0 to 1, higher is better) and saves the report to
+The benchmark prints P@5, P@10, Recall@10, F1@10, MAP@10, MRR and nDCG@10 per method (0 to 1, higher is better)
+and saves the report to
 `data/benchmark/benchmark_<date_time>.md` and `.json`. Relevance is judged automatically from each product's
 category (plus required title words for some queries), so use the numbers to compare methods, not as exact quality.
+Recall@10 is low for every method by design: most categories hold 100+ products, and only 10 fit in the top 10.
 To add a test query, add an entry to `benchmark_queries.json`.
+[EVALUATION.md](EVALUATION.md) discusses the results: TF-IDF vs BM25, the weak queries and why they fail.
 
 ## RAG chatbot: `run_rag.py`
 

@@ -1,0 +1,4604 @@
+{
+  "top_k": 10,
+  "queries": [
+    {
+      "query": "bluetooth speaker",
+      "categories": [
+        "speaker",
+        "audio"
+      ],
+      "group": "keyword"
+    },
+    {
+      "query": "wireless earbuds",
+      "categories": [
+        "earbuds",
+        "earphones",
+        "headphones"
+      ],
+      "group": "keyword"
+    },
+    {
+      "query": "noise cancelling headphones",
+      "categories": [
+        "headphones",
+        "earbuds",
+        "earphones"
+      ],
+      "group": "keyword"
+    },
+    {
+      "query": "gaming laptop",
+      "categories": [
+        "laptop",
+        "computer",
+        "gaming"
+      ],
+      "group": "keyword"
+    },
+    {
+      "query": "mechanical keyboard",
+      "categories": [
+        "keyboard",
+        "computer-accessories",
+        "gaming"
+      ],
+      "group": "keyword"
+    },
+    {
+      "query": "power bank 20000mah",
+      "categories": [
+        "powerbank"
+      ],
+      "group": "keyword"
+    },
+    {
+      "query": "4k smart tv",
+      "categories": [
+        "tv"
+      ],
+      "group": "keyword"
+    },
+    {
+      "query": "usb c fast charger",
+      "categories": [
+        "charger",
+        "adapter-cable",
+        "wireless-charger"
+      ],
+      "group": "keyword"
+    },
+    {
+      "query": "iphone case",
+      "categories": [
+        "phone-case"
+      ],
+      "group": "keyword"
+    },
+    {
+      "query": "ipad case",
+      "categories": [
+        "tablet-case"
+      ],
+      "group": "keyword"
+    },
+    {
+      "query": "smartwatch",
+      "categories": [
+        "smartwatch",
+        "wearable"
+      ],
+      "group": "keyword"
+    },
+    {
+      "query": "printer",
+      "categories": [
+        "printer"
+      ],
+      "group": "keyword"
+    },
+    {
+      "query": "gaming monitor",
+      "categories": [
+        "monitor",
+        "gaming"
+      ],
+      "group": "keyword"
+    },
+    {
+      "query": "android tablet",
+      "categories": [
+        "tablet"
+      ],
+      "group": "keyword"
+    },
+    {
+      "query": "mini pc",
+      "categories": [
+        "mini_pc",
+        "desktop",
+        "computer"
+      ],
+      "group": "keyword"
+    },
+    {
+      "query": "graphics card",
+      "categories": [
+        "computer-components",
+        "gaming",
+        "desktop"
+      ],
+      "group": "keyword",
+      "note": "notebookcheck files its desktop GPU reviews under 'desktop'"
+    },
+    {
+      "query": "samsung galaxy phone",
+      "categories": [
+        "smartphone"
+      ],
+      "title_words": [
+        "galaxy"
+      ],
+      "group": "brand"
+    },
+    {
+      "query": "lenovo thinkpad",
+      "categories": [
+        "laptop",
+        "computer"
+      ],
+      "title_words": [
+        "thinkpad"
+      ],
+      "group": "brand"
+    },
+    {
+      "query": "jbl speaker",
+      "categories": [
+        "speaker",
+        "audio"
+      ],
+      "title_words": [
+        "jbl"
+      ],
+      "group": "brand"
+    },
+    {
+      "query": "apple watch band",
+      "categories": [
+        "watch-straps",
+        "smartwatch"
+      ],
+      "title_words": [
+        "watch"
+      ],
+      "group": "brand"
+    },
+    {
+      "query": "anker power bank",
+      "categories": [
+        "powerbank"
+      ],
+      "title_words": [
+        "anker"
+      ],
+      "group": "brand"
+    },
+    {
+      "query": "something to listen to music while running",
+      "categories": [
+        "earbuds",
+        "earphones",
+        "headphones"
+      ],
+      "group": "natural_language"
+    },
+    {
+      "query": "portable battery to charge my phone when traveling",
+      "categories": [
+        "powerbank"
+      ],
+      "group": "natural_language"
+    },
+    {
+      "query": "big screen to watch movies in the living room",
+      "categories": [
+        "tv"
+      ],
+      "group": "natural_language"
+    },
+    {
+      "query": "cheap phone with a big battery",
+      "categories": [
+        "smartphone"
+      ],
+      "group": "natural_language"
+    },
+    {
+      "query": "computer for office work",
+      "categories": [
+        "laptop",
+        "computer",
+        "desktop",
+        "mini_pc"
+      ],
+      "group": "natural_language"
+    },
+    {
+      "query": "fitness tracker that counts steps",
+      "categories": [
+        "smartwatch",
+        "wearable"
+      ],
+      "group": "natural_language"
+    },
+    {
+      "query": "protect my tablet from scratches",
+      "categories": [
+        "tablet-case"
+      ],
+      "group": "natural_language"
+    },
+    {
+      "query": "ទូរស័ព្ទដៃ",
+      "categories": [
+        "smartphone"
+      ],
+      "group": "khmer",
+      "note": "mobile phone"
+    },
+    {
+      "query": "កាសស្តាប់ត្រចៀកឥតខ្សែ",
+      "categories": [
+        "earbuds",
+        "earphones",
+        "headphones"
+      ],
+      "group": "khmer",
+      "note": "wireless earphones"
+    },
+    {
+      "query": "ថ្មសាកបម្រុង",
+      "categories": [
+        "powerbank"
+      ],
+      "group": "khmer",
+      "note": "power bank"
+    },
+    {
+      "query": "កុំព្យូទ័រយួរដៃ",
+      "categories": [
+        "laptop",
+        "computer"
+      ],
+      "group": "khmer",
+      "note": "laptop"
+    },
+    {
+      "query": "ទូរទស្សន៍ស្មាត",
+      "categories": [
+        "tv"
+      ],
+      "group": "khmer",
+      "note": "smart TV"
+    },
+    {
+      "query": "នាឡិកាឆ្លាតវៃ",
+      "categories": [
+        "smartwatch",
+        "wearable"
+      ],
+      "group": "khmer",
+      "note": "smartwatch"
+    },
+    {
+      "query": "ឧបករណ៍បំពងសំឡេងប៊្លូធូស",
+      "categories": [
+        "speaker",
+        "audio"
+      ],
+      "group": "khmer",
+      "note": "Bluetooth speaker"
+    },
+    {
+      "query": "ក្តារចុចកុំព្យូទ័រ",
+      "categories": [
+        "keyboard"
+      ],
+      "group": "khmer",
+      "note": "computer keyboard"
+    },
+    {
+      "query": "ម៉ាស៊ីនព្រីន",
+      "categories": [
+        "printer"
+      ],
+      "group": "khmer",
+      "note": "printer"
+    },
+    {
+      "query": "laptop សម្រាប់លេងហ្គេម",
+      "categories": [
+        "laptop",
+        "computer",
+        "gaming"
+      ],
+      "group": "khmer",
+      "note": "cross-lingual: laptop for gaming"
+    }
+  ],
+  "summary": {
+    "tfidf": {
+      "P@5": 0.46315789473684216,
+      "P@10": 0.4447368421052631,
+      "R@10": 0.05176028699193806,
+      "F1@10": 0.07046351300001474,
+      "MAP@10": 0.3756140350877193,
+      "MRR": 0.5840643274853801,
+      "nDCG@10": 0.46160472778030315,
+      "ms/query": 1.2894078850206967
+    },
+    "bm25": {
+      "P@5": 0.5842105263157894,
+      "P@10": 0.5605263157894737,
+      "R@10": 0.0712717562990637,
+      "F1@10": 0.0955761707525534,
+      "MAP@10": 0.5172149122807017,
+      "MRR": 0.6776315789473685,
+      "nDCG@10": 0.5789657132797769,
+      "ms/query": 0.651450003619845
+    },
+    "bm25_pagerank": {
+      "P@5": 0.5947368421052632,
+      "P@10": 0.5605263157894737,
+      "R@10": 0.07263524390847641,
+      "F1@10": 0.09718837607187064,
+      "MAP@10": 0.5262938596491228,
+      "MRR": 0.6763157894736842,
+      "nDCG@10": 0.5819390952312088,
+      "ms/query": 0.512755258425482
+    },
+    "bm25_hits": {
+      "P@5": 0.5947368421052632,
+      "P@10": 0.5657894736842105,
+      "R@10": 0.0713478058100549,
+      "F1@10": 0.09574183499309971,
+      "MAP@10": 0.5274081035923142,
+      "MRR": 0.6907894736842105,
+      "nDCG@10": 0.5874313390811942,
+      "ms/query": 13.540247375586707
+    },
+    "dense": {
+      "P@5": 0.6473684210526316,
+      "P@10": 0.65,
+      "R@10": 0.07001570591257265,
+      "F1@10": 0.09725532214015706,
+      "MAP@10": 0.5935565103234276,
+      "MRR": 0.7009398496240602,
+      "nDCG@10": 0.6563474093502422,
+      "ms/query": 21.51614474132657
+    },
+    "hybrid": {
+      "P@5": 0.6947368421052631,
+      "P@10": 0.6815789473684211,
+      "R@10": 0.07940999919643474,
+      "F1@10": 0.10983391144311576,
+      "MAP@10": 0.6411212555197517,
+      "MRR": 0.7026629072681704,
+      "nDCG@10": 0.6858403380291528,
+      "ms/query": 10.745849987295898
+    }
+  },
+  "by_group": {
+    "keyword": {
+      "tfidf": {
+        "P@5": 0.675,
+        "P@10": 0.69375,
+        "R@10": 0.03647843760201235,
+        "F1@10": 0.0682650510764852,
+        "MAP@10": 0.6018700396825397,
+        "MRR": 0.8298611111111112,
+        "nDCG@10": 0.7006032510625129,
+        "ms/query": 0.5841687598149292
+      },
+      "bm25": {
+        "P@5": 0.8125,
+        "P@10": 0.80625,
+        "R@10": 0.04190377604920305,
+        "F1@10": 0.07853035228940419,
+        "MAP@10": 0.7439632936507936,
+        "MRR": 0.921875,
+        "nDCG@10": 0.8132858867091411,
+        "ms/query": 1.04149376420537
+      },
+      "bm25_pagerank": {
+        "P@5": 0.8375,
+        "P@10": 0.79375,
+        "R@10": 0.040925024617045475,
+        "F1@10": 0.07672101087573846,
+        "MAP@10": 0.7526066468253968,
+        "MRR": 0.95,
+        "nDCG@10": 0.815704681824533,
+        "ms/query": 0.5633437394862995
+      },
+      "bm25_hits": {
+        "P@5": 0.8375,
+        "P@10": 0.80625,
+        "R@10": 0.04158146371815709,
+        "F1@10": 0.07796640831996632,
+        "MAP@10": 0.7561656746031746,
+        "MRR": 0.953125,
+        "nDCG@10": 0.8239189961505217,
+        "ms/query": 16.69808125734562
+      },
+      "dense": {
+        "P@5": 0.8375,
+        "P@10": 0.85625,
+        "R@10": 0.045352859413700604,
+        "F1@10": 0.08494653777800332,
+        "MAP@10": 0.7813888888888889,
+        "MRR": 0.8526785714285714,
+        "nDCG@10": 0.8446992674972842,
+        "ms/query": 36.56452499126317
+      },
+      "hybrid": {
+        "P@5": 0.925,
+        "P@10": 0.9,
+        "R@10": 0.047678611277390176,
+        "F1@10": 0.08932462503557985,
+        "MAP@10": 0.8527207341269841,
+        "MRR": 0.8958333333333334,
+        "nDCG@10": 0.8964025354083668,
+        "ms/query": 11.197324995009694
+      }
+    },
+    "brand": {
+      "tfidf": {
+        "P@5": 0.64,
+        "P@10": 0.48,
+        "R@10": 0.24976397571223613,
+        "F1@10": 0.26592054112999525,
+        "MAP@10": 0.4537857142857143,
+        "MRR": 0.85,
+        "nDCG@10": 0.5918555334370017,
+        "ms/query": 0.451619946397841
+      },
+      "bm25": {
+        "P@5": 0.8,
+        "P@10": 0.74,
+        "R@10": 0.37296673242467715,
+        "F1@10": 0.40904720375573184,
+        "MAP@10": 0.6959206349206349,
+        "MRR": 0.9,
+        "nDCG@10": 0.797551613460647,
+        "ms/query": 0.5659600021317601
+      },
+      "bm25_pagerank": {
+        "P@5": 0.8,
+        "P@10": 0.8,
+        "R@10": 0.387170462697274,
+        "F1@10": 0.42845971971997193,
+        "MAP@10": 0.7542301587301588,
+        "MRR": 0.8,
+        "nDCG@10": 0.8266668859890164,
+        "ms/query": 0.5030999891459942
+      },
+      "bm25_hits": {
+        "P@5": 0.8,
+        "P@10": 0.76,
+        "R@10": 0.3741862446197991,
+        "F1@10": 0.41134605433044447,
+        "MAP@10": 0.7227301587301588,
+        "MRR": 0.9,
+        "nDCG@10": 0.8157756613956881,
+        "ms/query": 13.873020000755787
+      },
+      "dense": {
+        "P@5": 0.8800000000000001,
+        "P@10": 0.76,
+        "R@10": 0.32834693328550935,
+        "F1@10": 0.3564560390206391,
+        "MAP@10": 0.7481485260770976,
+        "MRR": 0.9,
+        "nDCG@10": 0.8301637319584824,
+        "ms/query": 10.565000004135072
+      },
+      "hybrid": {
+        "P@5": 0.96,
+        "P@10": 0.8800000000000001,
+        "R@10": 0.39342046269727404,
+        "F1@10": 0.4400539226185226,
+        "MAP@10": 0.8917675736961451,
+        "MRR": 0.9,
+        "nDCG@10": 0.9277668250385462,
+        "ms/query": 10.31161998398602
+      }
+    },
+    "natural_language": {
+      "tfidf": {
+        "P@5": 0.39999999999999997,
+        "P@10": 0.38571428571428573,
+        "R@10": 0.01725297161838972,
+        "F1@10": 0.0327144755256289,
+        "MAP@10": 0.2551984126984127,
+        "MRR": 0.5238095238095238,
+        "nDCG@10": 0.3735239752501866,
+        "ms/query": 5.302828570295658
+      },
+      "bm25": {
+        "P@5": 0.6285714285714287,
+        "P@10": 0.5857142857142856,
+        "R@10": 0.023048107717291006,
+        "F1@10": 0.04388975464552664,
+        "MAP@10": 0.5325453514739229,
+        "MRR": 0.7857142857142857,
+        "nDCG@10": 0.613508190730596,
+        "ms/query": 0.71965715116156
+      },
+      "bm25_pagerank": {
+        "P@5": 0.6285714285714287,
+        "P@10": 0.5714285714285714,
+        "R@10": 0.022541522104322413,
+        "F1@10": 0.04291128106431334,
+        "MAP@10": 0.5204251700680272,
+        "MRR": 0.7857142857142857,
+        "nDCG@10": 0.6033241092543526,
+        "ms/query": 1.0974714698802148
+      },
+      "bm25_hits": {
+        "P@5": 0.6285714285714287,
+        "P@10": 0.5857142857142856,
+        "R@10": 0.023048107717291006,
+        "F1@10": 0.04388975464552664,
+        "MAP@10": 0.5298866213151927,
+        "MRR": 0.7857142857142857,
+        "nDCG@10": 0.6126781287680495,
+        "ms/query": 22.56657143256494
+      },
+      "dense": {
+        "P@5": 0.7142857142857143,
+        "P@10": 0.7571428571428571,
+        "R@10": 0.028737024636811433,
+        "F1@10": 0.05469034276431602,
+        "MAP@10": 0.6842630385487529,
+        "MRR": 0.875,
+        "nDCG@10": 0.7671404257042566,
+        "ms/query": 11.102628578165811
+      },
+      "hybrid": {
+        "P@5": 0.7142857142857143,
+        "P@10": 0.7428571428571429,
+        "R@10": 0.02793752005236896,
+        "F1@10": 0.053254282678857234,
+        "MAP@10": 0.676842403628118,
+        "MRR": 0.7857142857142857,
+        "nDCG@10": 0.7393495025358223,
+        "ms/query": 11.747442834478404
+      }
+    },
+    "khmer": {
+      "tfidf": {
+        "P@5": 0.08,
+        "P@10": 0.06999999999999999,
+        "R@10": 0.001364522417153996,
+        "F1@10": 0.0026768642447418736,
+        "MAP@10": 0.05880952380952381,
+        "MRR": 0.1,
+        "nDCG@10": 0.07573821447149966,
+        "ms/query": 0.027289974968880415
+      },
+      "bm25": {
+        "P@5": 0.08,
+        "P@10": 0.06,
+        "R@10": 0.0011695906432748538,
+        "F1@10": 0.0022944550669216058,
+        "MAP@10": 0.05433333333333333,
+        "MRR": 0.1,
+        "nDCG@10": 0.07058075148678525,
+        "ms/query": 0.0223799841478467
+      },
+      "bm25_pagerank": {
+        "P@5": 0.08,
+        "P@10": 0.06,
+        "R@10": 0.0011695906432748538,
+        "F1@10": 0.0022944550669216058,
+        "MAP@10": 0.05433333333333333,
+        "MRR": 0.1,
+        "nDCG@10": 0.07058075148678525,
+        "ms/query": 0.027339975349605083
+      },
+      "bm25_hits": {
+        "P@5": 0.08,
+        "P@10": 0.06999999999999999,
+        "R@10": 0.001364522417153996,
+        "F1@10": 0.0026768642447418736,
+        "MAP@10": 0.062,
+        "MRR": 0.1,
+        "nDCG@10": 0.07720617383222417,
+        "ms/query": 2.0029000123031437
+      },
+      "dense": {
+        "P@5": 0.18,
+        "P@10": 0.19,
+        "R@10": 0.00920572351733243,
+        "F1@10": 0.017144504242450755,
+        "MAP@10": 0.152234126984127,
+        "MRR": 0.2367857142857143,
+        "nDCG@10": 0.1905211635630449,
+        "ms/query": 10.203770024236292
+      },
+      "hybrid": {
+        "P@5": 0.18,
+        "P@10": 0.19,
+        "R@10": 0.00920572351733243,
+        "F1@10": 0.017144504242450755,
+        "MAP@10": 0.152234126984127,
+        "MRR": 0.2367857142857143,
+        "nDCG@10": 0.1905211635630449,
+        "ms/query": 9.539489983581007
+      }
+    }
+  },
+  "per_query": [
+    {
+      "method": "tfidf",
+      "query": "bluetooth speaker",
+      "group": "keyword",
+      "P@5": 0.6,
+      "P@10": 0.7,
+      "R@10": 0.06862745098039216,
+      "F1@10": 0.12500000000000003,
+      "MAP@10": 0.5164285714285715,
+      "MRR": 1.0,
+      "nDCG@10": 0.7065632165480471,
+      "ms/query": 1.6802999889478087,
+      "top_3": [
+        "Wireless Speaker T&G",
+        "Anitech Speaker Wireless Bluetooth V 102 -BL1808 (V102BL1808)",
+        "Original Tronsmart Mini Speaker"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "wireless earbuds",
+      "group": "keyword",
+      "P@5": 0.6,
+      "P@10": 0.8,
+      "R@10": 0.02040816326530612,
+      "F1@10": 0.039800995024875614,
+      "MAP@10": 0.6308730158730158,
+      "MRR": 1.0,
+      "nDCG@10": 0.7951657524814091,
+      "ms/query": 0.749099999666214,
+      "top_3": [
+        "Infinix True Wireless Earbuds EV-E516",
+        "Boult Audio Airbass Propods X TWS Bluetooth Truly Wireless in Ear Earbuds with Mic, 32H Playtime, Fast Charging Type-C, Ipx5 Water Resistant, Touch Controls and Voice Assistant (Red)",
+        "3-in-1 Magnetic Wireless Power Bank 10000mAh Phone Watch Earbuds Charging 15W Wireless 20W Wired Fast Charging LC1"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "noise cancelling headphones",
+      "group": "keyword",
+      "P@5": 0.6,
+      "P@10": 0.6,
+      "R@10": 0.015306122448979591,
+      "F1@10": 0.029850746268656716,
+      "MAP@10": 0.4655555555555556,
+      "MRR": 1.0,
+      "nDCG@10": 0.6683063269107928,
+      "ms/query": 0.5883000558242202,
+      "top_3": [
+        "JBL Live Pro 2 TWS | True Wireless Noise Cancelling",
+        "JVC Wireless Noise Canceling Over Ear Headphones, Bluetooth, Instant paring with NFC Technology - HAS90BNB, Black, One Size",
+        "JBL Tune 670NC | Adaptive ANC (OFF: 10$)"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "gaming laptop",
+      "group": "keyword",
+      "P@5": 0.8,
+      "P@10": 0.8,
+      "R@10": 0.015594541910331383,
+      "F1@10": 0.030592734225621414,
+      "MAP@10": 0.745436507936508,
+      "MRR": 1.0,
+      "nDCG@10": 0.8512360941594272,
+      "ms/query": 0.7204000139608979,
+      "top_3": [
+        "Microsoft Surface Laptop 13 2026",
+        "Microsoft Surface Laptop 15 Gen 8",
+        "Microsoft Surface Laptop Ultra 2026"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "mechanical keyboard",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.010775862068965518,
+      "F1@10": 0.021321961620469083,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.3372000064700842,
+      "top_3": [
+        "Keyboard English Logitech G Pro Mechanical Gaming (920-009396) 2Year",
+        "Keyboard English Prolink GK-6002MS BLU Hot-swappable Mechanical gaming keyboard (1Y)",
+        "Keyboard English Prolink GK-6002MS RED Hot-swappable Mechanical gaming keyboard (1Y)"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "power bank 20000mah",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.078125,
+      "F1@10": 0.14492753623188406,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.6395999807864428,
+      "top_3": [
+        "Tecno 20000mAh 100W Super Fast Charge Power Bank PB05",
+        "Cross-border Wholesale Power Bank Built-in Cable 20000mAh Fast Charging Convenient Large-capacity Mobile Power Source Gift Model",
+        "30000 Power Bank 22.5W Fast Charging High Capacity Powerbank 20000mah 10000 Mah Power Bank"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "4k smart tv",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.03546099290780142,
+      "F1@10": 0.06849315068493152,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.5120999412611127,
+      "top_3": [
+        "SAMSUNG UN85TU8000FXZA 85-inch 4K UHD Smart LED TV Bundle with CPS Enhanced Protection Pack",
+        "SAMSUNG 55-Inch Class Crystal UHD TU-8000 Series - 4K HDR Smart TV with Alexa Built-in (UN55TU8000FXZA, 2020 Model)",
+        "SAMSUNG QN32LS03TB The Frame 3.0 32-inch QLED Smart TV Bundle 32-inch The Frame Customizable Bezel - Beige"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "usb c fast charger",
+      "group": "keyword",
+      "P@5": 0.6,
+      "P@10": 0.5,
+      "R@10": 0.031055900621118012,
+      "F1@10": 0.058479532163742694,
+      "MAP@10": 0.3226984126984127,
+      "MRR": 1.0,
+      "nDCG@10": 0.539641393863001,
+      "ms/query": 1.2076999992132187,
+      "top_3": [
+        "Xiaomi Cable Charger USB to C (In Stock)",
+        "Apple Watch Charger (Original)",
+        "USB-C to Dual USB-C Connector"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "iphone case",
+      "group": "keyword",
+      "P@5": 0.8,
+      "P@10": 0.8,
+      "R@10": 0.04790419161676647,
+      "F1@10": 0.0903954802259887,
+      "MAP@10": 0.7068253968253968,
+      "MRR": 1.0,
+      "nDCG@10": 0.8357804136936718,
+      "ms/query": 0.5301999626681209,
+      "top_3": [
+        "Silicon Case iPhone 15 Pro (Original: OFF $20)",
+        "Silicon Case iPhone 12 Pro (Original: OFF $30)",
+        "Silicon Case 15 Pro Max (Original: OFF 20$)"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "ipad case",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.09523809523809523,
+      "F1@10": 0.17391304347826084,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.4882001085206866,
+      "top_3": [
+        "G-Case iPad Mini 6|7",
+        "G-Case iPad Air 4|5|6|7",
+        "G-Case iPad Pro 11| 12.9|13″"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "smartwatch",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.05813953488372093,
+      "F1@10": 0.10989010989010987,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.07650000043213367,
+      "top_3": [
+        "Xiaomi Watch S5",
+        "Huawei Watch Fit 4 Pro",
+        "Xiaomi Smart Band 10 Pro"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "printer",
+      "group": "keyword",
+      "P@5": 0.4,
+      "P@10": 0.5,
+      "R@10": 0.05319148936170213,
+      "F1@10": 0.09615384615384615,
+      "MAP@10": 0.22333333333333333,
+      "MRR": 0.3333333333333333,
+      "nDCG@10": 0.4066392799050654,
+      "ms/query": 0.07639999967068434,
+      "top_3": [
+        "Cable USB 3.0 AM/BM 5M USB3 A/B 5M (Not support printer)",
+        "Cable Printer BP USB AM/BM 1.8m (2.0) USB3 A/B 1.8M",
+        "Tray for Printer HP OfficeJet Pro 8000 ( CB802A )"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "gaming monitor",
+      "group": "keyword",
+      "P@5": 0.4,
+      "P@10": 0.2,
+      "R@10": 0.012048192771084338,
+      "F1@10": 0.022727272727272728,
+      "MAP@10": 0.11666666666666665,
+      "MRR": 0.5,
+      "nDCG@10": 0.2489083270225946,
+      "ms/query": 0.49020000733435154,
+      "top_3": [
+        "Cable Lenovo Mini-Display Port to VGA Monitor Cable (0A36536)",
+        "Kit - Dell Dual Monitor Stand-MDS19 - SNP",
+        "Samsung 24-inch(60.46cm) FHD Monitor, IPS, 75 Hz, Bezel Less Design, AMD FreeSync, Flicker Free, HDMI, D-sub, (LF24T350FHWXXL, Dark Blue Gray)"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "android tablet",
+      "group": "keyword",
+      "P@5": 0.8,
+      "P@10": 0.9,
+      "R@10": 0.02875399361022364,
+      "F1@10": 0.05572755417956656,
+      "MAP@10": 0.8354365079365079,
+      "MRR": 1.0,
+      "nDCG@10": 0.914856882358379,
+      "ms/query": 0.4646000452339649,
+      "top_3": [
+        "Apple iPad Air 11 M4 2026",
+        "Google Pixel Tablet",
+        "Lenovo Smart Paper"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "mini pc",
+      "group": "keyword",
+      "P@5": 0.2,
+      "P@10": 0.2,
+      "R@10": 0.008733624454148471,
+      "F1@10": 0.016736401673640166,
+      "MAP@10": 0.05555555555555556,
+      "MRR": 0.3333333333333333,
+      "nDCG@10": 0.17630010660342912,
+      "ms/query": 0.2855999628081918,
+      "top_3": [
+        "G-Case iPad Mini 6|7",
+        "Clear Case OPPO Pad Mini 8-inch",
+        "Framework Desktop Ryzen AI Max"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "graphics card",
+      "group": "keyword",
+      "P@5": 0.0,
+      "P@10": 0.1,
+      "R@10": 0.004291845493562232,
+      "F1@10": 0.00823045267489712,
+      "MAP@10": 0.01111111111111111,
+      "MRR": 0.1111111111111111,
+      "nDCG@10": 0.06625422345438903,
+      "ms/query": 0.5003000842407346,
+      "top_3": [
+        "Desktop Dell Tower ECT1250 Ultra 7-265-16GB-1TB SSD-Integrated Graphics- SD card reader -KB&MS Win11H- 2Y",
+        "Dell Tower ECT1250 Ultra 5-225-16GB-SSD512GB- Integrated Graphics-SD card reader -KB&MS Win11H- 2Y",
+        "Dell Tower ECT1250-Core Ultra 7-265-16GB-SSD1TB-DOS-UHD-No DVD-No SD Card-WI-FI-KB+MS-2Y"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "samsung galaxy phone",
+      "group": "brand",
+      "P@5": 0.2,
+      "P@10": 0.1,
+      "R@10": 0.0078125,
+      "F1@10": 0.014492753623188406,
+      "MAP@10": 0.025,
+      "MRR": 0.25,
+      "nDCG@10": 0.09478836436955078,
+      "ms/query": 0.5668998928740621,
+      "top_3": [
+        "Samsung Wireless Charger (In Stock)",
+        "Samsung Ear Phone 3.5 (Original)",
+        "Samsung Galaxy Watch Ultra"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "lenovo thinkpad",
+      "group": "brand",
+      "P@5": 0.6,
+      "P@10": 0.6,
+      "R@10": 0.35294117647058826,
+      "F1@10": 0.4444444444444445,
+      "MAP@10": 0.4863095238095238,
+      "MRR": 1.0,
+      "nDCG@10": 0.6780494608112011,
+      "ms/query": 0.12689991854131222,
+      "top_3": [
+        "Lenovo ThinkPad X13 Gen 7 AMD",
+        "Lenovo ThinkPad P1 Gen 9 21UE000MGE",
+        "Lenovo ThinkPad T14 Gen 7 21WN00H4GE"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "jbl speaker",
+      "group": "brand",
+      "P@5": 0.8,
+      "P@10": 0.4,
+      "R@10": 0.125,
+      "F1@10": 0.19047619047619047,
+      "MAP@10": 0.4,
+      "MRR": 1.0,
+      "nDCG@10": 0.5637884576902256,
+      "ms/query": 0.3792999777942896,
+      "top_3": [
+        "JBL BooM Box-2 ធានា១ឆ្នាំ",
+        "JBL BooM Box-3 ធានា១ឆ្នាំ",
+        "JBL Partybox Encore Portable Speaker With Mic"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "apple watch band",
+      "group": "brand",
+      "P@5": 0.8,
+      "P@10": 0.8,
+      "R@10": 0.04878048780487805,
+      "F1@10": 0.09195402298850576,
+      "MAP@10": 0.7068253968253968,
+      "MRR": 1.0,
+      "nDCG@10": 0.8357804136936718,
+      "ms/query": 0.5507000023499131,
+      "top_3": [
+        "Apple Watch Charger (Original)",
+        "HOCO Wireless charger for Apple watch",
+        "Apple Watch Strap Stainless Steel"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "anker power bank",
+      "group": "brand",
+      "P@5": 0.8,
+      "P@10": 0.5,
+      "R@10": 0.7142857142857143,
+      "F1@10": 0.588235294117647,
+      "MAP@10": 0.6507936507936508,
+      "MRR": 1.0,
+      "nDCG@10": 0.7868709706203588,
+      "ms/query": 0.6342999404296279,
+      "top_3": [
+        "Anker Zalo Power Bank 10k mAh, 22.5W Cable built",
+        "Anker Zalo Power Bank Cable built 20kmAh, 22.5W",
+        "Anker Power Bank Zalo 45W Cable Built 20k mAh"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "something to listen to music while running",
+      "group": "natural_language",
+      "P@5": 0.6,
+      "P@10": 0.5,
+      "R@10": 0.012755102040816327,
+      "F1@10": 0.024875621890547265,
+      "MAP@10": 0.2671428571428571,
+      "MRR": 0.5,
+      "nDCG@10": 0.45577863618303804,
+      "ms/query": 0.6111999973654747,
+      "top_3": [
+        "Tablet 10 Inch Android 9.0, 2GB+32GB, Quad-Core Processor, 10 inch 1280x800 IPS HD Display, 2MP+ 5MP, Bluetooth, WiFi, GMS 3G Phone Tablets",
+        "Sony Extra Bass Bluetooth Headphones, Best Wireless Sports Earbuds with Mic/Microphone, IPX4 Splashproof Stereo Comfort Gym Running Workout up to 8.5 Hour Battery, Black (International Version)",
+        "Simple Mobile LG Rebel 3 4G LTE Prepaid Smartphone"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "portable battery to charge my phone when traveling",
+      "group": "natural_language",
+      "P@5": 0.4,
+      "P@10": 0.4,
+      "R@10": 0.03125,
+      "F1@10": 0.057971014492753624,
+      "MAP@10": 0.23285714285714287,
+      "MRR": 1.0,
+      "nDCG@10": 0.45186484096594276,
+      "ms/query": 33.00759999547154,
+      "top_3": [
+        "22.5W Mini Portable Power Bank Built-in Dual Cable Digital Display Power Bank for Travel",
+        "Noise_Colorfit Smart Watch Charger 2 Pin USB Fast Charger Magnetic Charging Cable Adapter (Smart Watch Charger 2 pin)",
+        "Billboard Bluetooth Wireless Folding Headphones With Enhanced Bass, Controls, and Microphone - Black"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "big screen to watch movies in the living room",
+      "group": "natural_language",
+      "P@5": 0.2,
+      "P@10": 0.3,
+      "R@10": 0.010638297872340425,
+      "F1@10": 0.02054794520547945,
+      "MAP@10": 0.10222222222222221,
+      "MRR": 0.5,
+      "nDCG@10": 0.2687374555268953,
+      "ms/query": 1.187100075185299,
+      "top_3": [
+        "Jelly Case Galaxy Buds Series",
+        "TCL 32\" Class 3-Series HD 720p LED Smart Roku TV - 32S355, Black",
+        "Honor Watch 5 Ultra"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "cheap phone with a big battery",
+      "group": "natural_language",
+      "P@5": 0.4,
+      "P@10": 0.4,
+      "R@10": 0.005813953488372093,
+      "F1@10": 0.011461318051575931,
+      "MAP@10": 0.15083333333333332,
+      "MRR": 0.3333333333333333,
+      "nDCG@10": 0.32824101092639,
+      "ms/query": 1.0576999047771096,
+      "top_3": [
+        "Factory Direct Supply KB08 Wired Arabic Layout Keyboard High Quality Basic PC Office Keyboard New USB Interface Plastic Cheap",
+        "HP Omnibook 5 14-mh0004xx",
+        "XGODY X14 Unlocked Smartphones, 6.52 Inch Large Screen 4G Dual Sim Mobile Phones, Dual 5MP + 256GB Extended Storage Cheap Cell Phones, Android 9.0 OS, 3000mAh Massive Battery, Face Recognition (Black)"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "computer for office work",
+      "group": "natural_language",
+      "P@5": 0.2,
+      "P@10": 0.1,
+      "R@10": 0.002173913043478261,
+      "F1@10": 0.00425531914893617,
+      "MAP@10": 0.03333333333333333,
+      "MRR": 0.3333333333333333,
+      "nDCG@10": 0.11004588314904008,
+      "ms/query": 0.5064000142738223,
+      "top_3": [
+        "Computer Keyboard for PC Laptop Desktop Home Office Typing Compact Slim Design Accessories",
+        "Ergonomic Wireless Keyboard Split Cushioned Wrist Palm Rest Natural Typing Rechargeable Office Keyboard Computer Office",
+        "Lenovo Flex 5 Laptop, 15.6\" Touchscreen, Intel Core i7, 8GB Memory, 256GB SSD, Windows 10 Home"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "fitness tracker that counts steps",
+      "group": "natural_language",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.05813953488372093,
+      "F1@10": 0.10989010989010987,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.29790005646646023,
+      "top_3": [
+        "PTron Newly Launched Force X10 Bluetooth Calling Smartwatch with 1.7\" Full Touch Color Display, Real Heart Rate Monitor, SpO2, Watch Faces, 5 Days Runtime, Fitness Trackers & IP68 Waterproof (Pink)",
+        "PTron Newly Launched Force X10 Bluetooth Calling Smartwatch with 1.7\" Full Touch Color Display, Real Heart Rate Monitor, SpO2, Watch Faces, 5 Days Runtime, Fitness Trackers & IP68 Waterproof (Blue)",
+        "PTron Newly Launched Force X10 Bluetooth Calling Smartwatch with 1.7\" Full Touch Display, Real Heart Rate Monitor, SpO2, Watch Faces, 5 Days Runtime, Health/Fitness Trackers & IP68 Waterproof (Black)"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "protect my tablet from scratches",
+      "group": "natural_language",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.4518999485298991,
+      "top_3": [
+        "Prolet Classic Bumper Case Cover for Samsung Galaxy Watch 4 44mm TPU Plated Full Screen Protector (Black)",
+        "URAO 8 inch Kids Tablet, Android 10 Learning Tablets, Parental Control, Kidoz Installed, Eye Protection, 2GB+32GB, Quad Core Processor, Wi-Fi, Bluetooth, Tablet for Kids with Protective Case, Pink",
+        "Contixo Kids Tablet V9, 7-inch HD, Ages 3-7, Toddler Tablet with Camera, Parental Control - Android 10, 32GB, WiFi, Learning Tablet for Kids, Green"
+      ]
+    },
+    {
+      "method": "tfidf",
+      "query": "ទូរស័ព្ទដៃ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.010600080713629723,
+      "top_3": []
+    },
+    {
+      "method": "tfidf",
+      "query": "កាសស្តាប់ត្រចៀកឥតខ្សែ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.004400033503770828,
+      "top_3": []
+    },
+    {
+      "method": "tfidf",
+      "query": "ថ្មសាកបម្រុង",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.0033999094739556313,
+      "top_3": []
+    },
+    {
+      "method": "tfidf",
+      "query": "កុំព្យូទ័រយួរដៃ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.003200024366378784,
+      "top_3": []
+    },
+    {
+      "method": "tfidf",
+      "query": "ទូរទស្សន៍ស្មាត",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.0030999071896076202,
+      "top_3": []
+    },
+    {
+      "method": "tfidf",
+      "query": "នាឡិកាឆ្លាតវៃ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.002900022082030773,
+      "top_3": []
+    },
+    {
+      "method": "tfidf",
+      "query": "ឧបករណ៍បំពងសំឡេងប៊្លូធូស",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.004199915565550327,
+      "top_3": []
+    },
+    {
+      "method": "tfidf",
+      "query": "ក្តារចុចកុំព្យូទ័រ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.003600027412176132,
+      "top_3": []
+    },
+    {
+      "method": "tfidf",
+      "query": "ម៉ាស៊ីនព្រីន",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.002699904143810272,
+      "top_3": []
+    },
+    {
+      "method": "tfidf",
+      "query": "laptop សម្រាប់លេងហ្គេម",
+      "group": "khmer",
+      "P@5": 0.8,
+      "P@10": 0.7,
+      "R@10": 0.01364522417153996,
+      "F1@10": 0.026768642447418736,
+      "MAP@10": 0.5880952380952381,
+      "MRR": 1.0,
+      "nDCG@10": 0.7573821447149965,
+      "ms/query": 0.23479992523789406,
+      "top_3": [
+        "Microsoft Surface Laptop 13 2026",
+        "Microsoft Surface Laptop 15 Gen 8",
+        "Microsoft Surface Laptop Ultra 2026"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "bluetooth speaker",
+      "group": "keyword",
+      "P@5": 0.6,
+      "P@10": 0.8,
+      "R@10": 0.0784313725490196,
+      "F1@10": 0.14285714285714285,
+      "MAP@10": 0.6125396825396825,
+      "MRR": 1.0,
+      "nDCG@10": 0.7759944384848244,
+      "ms/query": 1.8252000445500016,
+      "top_3": [
+        "ANCOON Speakers Bluetooth Wireless: 80W(Peak) Loud Speaker with Bass, 20H Playtime, IPX6 Waterproof, Large Jobsite Speakers for Work, Outdoor, Workshop, Garage, Portable Speaker with TWS (Yellow)",
+        "Speaker Razer Leviathan Mini Bluetooth Speaker - NASA Packaging (RZ05-01570100-R3U1)",
+        "OZJ Outdoor Bluetooth Speaker: 80W Peak Powerful Loud Bass Sound, Wireless"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "wireless earbuds",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.025510204081632654,
+      "F1@10": 0.04975124378109453,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 1.236499985679984,
+      "top_3": [
+        "Infinix True Wireless Earbuds EV-E516",
+        "BLXBUDS G2 Wireless Earbuds - Wireless Bluetooth Headphones with Charging Case | TWS Dual-Stereo Earphones | Bluetooth Earbuds with Microphone for iPhone and Android | Up to 6 Hours Battery Life",
+        "GIEC Wireless Earbuds Bluetooth Earbuds Noise Cancelling Earbuds with Mic True Wireless Earbuds 60H Playtime IP55 Waterproof Earbuds in Ear Headphones Bluetooth Earbuds for Android and iOS White"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "noise cancelling headphones",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.025510204081632654,
+      "F1@10": 0.04975124378109453,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.9468001080676913,
+      "top_3": [
+        "Soundcore Space Q45 | Long-Lasting ANC (In Stock)",
+        "Soundcore Space 2 | ANC Headphones",
+        "JVC Wireless Noise Canceling Over Ear Headphones, Bluetooth, Instant paring with NFC Technology - HAS90BNB, Black, One Size"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "gaming laptop",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 0.6,
+      "R@10": 0.011695906432748537,
+      "F1@10": 0.02294455066921606,
+      "MAP@10": 0.5857142857142856,
+      "MRR": 1.0,
+      "nDCG@10": 0.7222954974312066,
+      "ms/query": 1.231200061738491,
+      "top_3": [
+        "Acer - Nitro 5 15.6\" Laptop - Intel Core i5 --10300H 8GB Memory - NVIDIA GeForce GTX 1650 - 256GB SSD - Obsidian Black",
+        "HP Pavilion Gaming 16 Laptop PC, NVIDIA GeForce GTX 1650, Intel Core i5-10300H, 8GB DDR4 RAM, 512GB PCIe NVMe SSD, 16.1\" Full HD, Windows 10 Home, Backlit Keyboard (16-a0010nr, Shadow Black)",
+        "ASUS - 15.6\" Laptop - AMD Ryzen 7-8GB Memory - NVIDIA GeForce RTX 2060-512GB SSD - Fortress Gray"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "mechanical keyboard",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.010775862068965518,
+      "F1@10": 0.021321961620469083,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.7212000200524926,
+      "top_3": [
+        "Fantech MK874V2 Swappable RGB Backlit Red Switch 63 Keys Mechanical Gaming Keyboard 60 Percent Black Mechanical Keyboard",
+        "Keyboard English Prolink GK-6002M BRN Desmodus USB Mechanical Gaming Keyboard (1Y)",
+        "Keyboard English Prolink GK-6002M BLU Desmodus USB Mechanical Gaming Keyboard (1Y)"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "power bank 20000mah",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.078125,
+      "F1@10": 0.14492753623188406,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 1.4809999847784638,
+      "top_3": [
+        "Tecno 20000mAh 100W Super Fast Charge Power Bank PB05",
+        "30000 Power Bank 22.5W Fast Charging High Capacity Powerbank 20000mah 10000 Mah Power Bank",
+        "WST New Arrival Power Banks PD 70W Fast Charging LED Digital Display High Capacity 20000mah Power Bank Built in Cable for Laptop"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "4k smart tv",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.03546099290780142,
+      "F1@10": 0.06849315068493152,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 1.2147000525146723,
+      "top_3": [
+        "SAMSUNG UN85TU8000FXZA 85-inch 4K UHD Smart LED TV Bundle with CPS Enhanced Protection Pack",
+        "SAMSUNG UN43AU8000FXZA 43 Inch 4K Crystal UHD Smart LED TV Bundle with Premiere Movies Streaming + 37-100 Inch TV Wall Mount + 6-Outlet Surge Adapter + 2X 6FT 4K HDMI 2.0 Cable",
+        "SAMSUNG QN55QN90BA 55 inch Class Neo QLED 4K Smart TV 2022 Bundle with Premium 2 YR CPS Enhanced Protection Pack"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "usb c fast charger",
+      "group": "keyword",
+      "P@5": 0.8,
+      "P@10": 0.8,
+      "R@10": 0.049689440993788817,
+      "F1@10": 0.0935672514619883,
+      "MAP@10": 0.6842063492063492,
+      "MRR": 1.0,
+      "nDCG@10": 0.8268133666517739,
+      "ms/query": 2.5931999552994967,
+      "top_3": [
+        "Original Sam Sung 45W USB-C Super Fast Charging S25 Ultra USB-C PD Fast Charger with Type-C to Type-C Fast Charging Data Cable",
+        "45W GaN USB C Fast Charger Wall Charger Type C PD PPS Power Adapter EU Plug Travel Charger for Mobile Phone",
+        "Original 25W 45W 65W USB-C Fast Charging EU Port with 5A Fast Wall Charger Cable for Samsung Charger S24 S25 S26 Ultra"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "iphone case",
+      "group": "keyword",
+      "P@5": 0.6,
+      "P@10": 0.8,
+      "R@10": 0.04790419161676647,
+      "F1@10": 0.0903954802259887,
+      "MAP@10": 0.5475396825396825,
+      "MRR": 0.5,
+      "nDCG@10": 0.685119869332369,
+      "ms/query": 0.9080999298021197,
+      "top_3": [
+        "iPhone Duo Case –Sand",
+        "Clear Case 15 Series (Original: OFF 20$)",
+        "Clear Case 13 Series (Original: OFF $30)"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "ipad case",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.09523809523809523,
+      "F1@10": 0.17391304347826084,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 1.1636000126600266,
+      "top_3": [
+        "iPad Case for Air4",
+        "iPad Standy Case for iPad Mini 6",
+        "iPad Standy Case for iPad Pro 11|12.9"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "smartwatch",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.05813953488372093,
+      "F1@10": 0.10989010989010987,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.1702000154182315,
+      "top_3": [
+        "Fire-Boltt Visionary 1.78\" AMOLED Bluetooth Calling Smartwatch with 368*448 Pixel Resolution 100+ Sports Mode, TWS Connection, Voice Assistance, SPO2 & Heart Rate Monitoring",
+        "Tokdis MX-1 Pro Bluetooth Calling Smartwatch - 1.69” LCD Display, Multiple Watch Faces, Sleep Monitor, Heart & SpO2 Monitoring, Multiple Sports Modes, Water Resistant",
+        "Xiaomi Watch S5"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "printer",
+      "group": "keyword",
+      "P@5": 0.4,
+      "P@10": 0.6,
+      "R@10": 0.06382978723404255,
+      "F1@10": 0.11538461538461536,
+      "MAP@10": 0.3655555555555555,
+      "MRR": 1.0,
+      "nDCG@10": 0.5925846332364243,
+      "ms/query": 0.13179995585232973,
+      "top_3": [
+        "Tray for Printer HP OfficeJet Pro 8000 ( CB802A )",
+        "Cable USB 3.0 AM/BM 5M USB3 A/B 5M (Not support printer)",
+        "Cable Printer AM-BM 1.8m USB 2.0 1112-6FT L=6"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "gaming monitor",
+      "group": "keyword",
+      "P@5": 0.2,
+      "P@10": 0.1,
+      "R@10": 0.006024096385542169,
+      "F1@10": 0.011363636363636364,
+      "MAP@10": 0.1,
+      "MRR": 1.0,
+      "nDCG@10": 0.22009176629808017,
+      "ms/query": 0.9193000150844455,
+      "top_3": [
+        "Samsung 24-inch(60.46cm) FHD Monitor, IPS, 75 Hz, Bezel Less Design, AMD FreeSync, Flicker Free, HDMI, D-sub, (LF24T350FHWXXL, Dark Blue Gray)",
+        "Noise Agile 2 Buzz Bluetooth Calling Smart Watch with 1.28\" TFT Display,Dual Button,in-Built Mic & Speaker,AI Voice Assistant, Health Suite,in-Built Games, 100 Watch Faces-(Jet Black)",
+        "Noise ColorFit Pulse Smartwatch with 3.56 cm (1.4\") Full Touch HD Display, SpO2, Heart Rate, Sleep Monitors & 10-Day Battery - Jet Black"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "android tablet",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.03194888178913738,
+      "F1@10": 0.06191950464396285,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.7905000820755959,
+      "top_3": [
+        "Tablet Android 10.0, 10 inch Tablets with 32GB Storage (128GB Expansion), 1280x800 IPS,Support Wireless Keyboard and Mouse, Wi-Fi, Bluetooth 4.2, GPS-Black, Good Gift for Mother's Day",
+        "CWOWDEFU Tablet 10 Inch Android 11 Tabletas 3GB RAM 32GB Storage HD Touchscreen Tablets WiFi 6, 6000mAh Type-C, Metal Body (Silver)",
+        "LECTRUS Tablet 10 inch Android 9.0 (GMS Certified), 32GB Storage, Quad Core Processor, 3G Tablet PC with Dual Sim Card Slots and Cameras, IPS HD Touchscreen, WiFi, Bluetooth, GPS, YouTube, Netflix"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "mini pc",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 0.9,
+      "R@10": 0.039301310043668124,
+      "F1@10": 0.07531380753138077,
+      "MAP@10": 0.9,
+      "MRR": 1.0,
+      "nDCG@10": 0.9363792118010481,
+      "ms/query": 0.4594000056385994,
+      "top_3": [
+        "Framework Desktop Ryzen AI Max",
+        "Ninkear M7, (16+512)",
+        "Peladn HA-4, R7 7840HS"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "graphics card",
+      "group": "keyword",
+      "P@5": 0.4,
+      "P@10": 0.3,
+      "R@10": 0.012875536480686695,
+      "F1@10": 0.02469135802469136,
+      "MAP@10": 0.10785714285714285,
+      "MRR": 0.25,
+      "nDCG@10": 0.2532954041105318,
+      "ms/query": 0.8711999980732799,
+      "top_3": [
+        "ASUS Chromebook 17 Thin Laptop, 17.3\" Full HD Display, Intel Celeron N4500, Intel UHD Graphics, 4GB DDR4 32GB eMMC, TWE 64GB Micro SD Card",
+        "Dell Tower ECT1250 Ultra 5-225-16GB-SSD512GB- Integrated Graphics-SD card reader -KB&MS Win11H- 2Y",
+        "Desktop Dell Tower ECT1250 Ultra 7-265-16GB-1TB SSD-Integrated Graphics- SD card reader -KB&MS Win11H- 2Y"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "samsung galaxy phone",
+      "group": "brand",
+      "P@5": 0.4,
+      "P@10": 0.5,
+      "R@10": 0.0390625,
+      "F1@10": 0.07246376811594203,
+      "MAP@10": 0.28194444444444444,
+      "MRR": 1.0,
+      "nDCG@10": 0.5141863642577489,
+      "ms/query": 0.8138000266626477,
+      "top_3": [
+        "Straight Talk Samsung Galaxy S20 5G Cloud Blue 128Gb SM-G981ULBAXAA Sim Card Kit Plus an Installed LK Screen Protector and A Samsung Wireless Charging Pad Bundle",
+        "Samsung Wireless Charger 9W (In Stock)",
+        "Galaxy S24 Clear Case"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "lenovo thinkpad",
+      "group": "brand",
+      "P@5": 0.8,
+      "P@10": 0.8,
+      "R@10": 0.47058823529411764,
+      "F1@10": 0.5925925925925927,
+      "MAP@10": 0.7268253968253968,
+      "MRR": 1.0,
+      "nDCG@10": 0.8454256604216017,
+      "ms/query": 0.15839992556720972,
+      "top_3": [
+        "Lenovo ThinkPad P1 Gen 9 21UE000MGE",
+        "Lenovo ThinkPad X13 Gen 7 AMD",
+        "Lenovo ThinkPad T14 Gen 7 21WN00H4GE"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "jbl speaker",
+      "group": "brand",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.3125,
+      "F1@10": 0.47619047619047616,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.45930000487715006,
+      "top_3": [
+        "JBL Go 5 - Ultra-portable IP68 waterproof & drop-proof speaker (Black)",
+        "JBL GO 5 | Ultra-Portable Bluetooth SpeakerJBL",
+        "JBL Xtreme 4|Portable Water Resistant Speaker (OFF: 30$)"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "apple watch band",
+      "group": "brand",
+      "P@5": 0.8,
+      "P@10": 0.7,
+      "R@10": 0.042682926829268296,
+      "F1@10": 0.08045977011494253,
+      "MAP@10": 0.4708333333333333,
+      "MRR": 0.5,
+      "nDCG@10": 0.6281460426238844,
+      "ms/query": 0.6684999680146575,
+      "top_3": [
+        "COTECi Silicon Sport Band for (All Size)",
+        "RMN Peakform Band for Galaxy Watch Ultra (In Stock)",
+        "Apple Watch Strap Stainless Steel"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "anker power bank",
+      "group": "brand",
+      "P@5": 1.0,
+      "P@10": 0.7,
+      "R@10": 1.0,
+      "F1@10": 0.8235294117647058,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.7298000855371356,
+      "top_3": [
+        "Anker Power Bank Zalo 45W Cable Built 20k mAh",
+        "Anker Zalo Power Bank Cable built 20kmAh, 22.5W",
+        "Anker Zalo Power Bank 10k mAh, 22.5W Cable built"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "something to listen to music while running",
+      "group": "natural_language",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.025510204081632654,
+      "F1@10": 0.04975124378109453,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.6588000105693936,
+      "top_3": [
+        "Sony Extra Bass Bluetooth Headphones, Best Wireless Sports Earbuds with Mic/Microphone, IPX4 Splashproof Stereo Comfort Gym Running Workout up to 8.5 Hour Battery, Black (International Version)",
+        "Bone Conduction Headphones, Ultralight Swimming Headphones IP68 Waterproof Bluetooth 5.0 Open Ear Wireless Sports Headset with MP3 Player & 8G Memory for Swimming Running Cycling Driving Jogging",
+        "Samsung Gear IconX 2016 Cordfree Fitness Earbuds with Activity Tracker - Black - Discontinued by Manufacturer"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "portable battery to charge my phone when traveling",
+      "group": "natural_language",
+      "P@5": 0.6,
+      "P@10": 0.5,
+      "R@10": 0.0390625,
+      "F1@10": 0.07246376811594203,
+      "MAP@10": 0.4166666666666667,
+      "MRR": 1.0,
+      "nDCG@10": 0.6110191504983018,
+      "ms/query": 1.436399994418025,
+      "top_3": [
+        "charmast Portable Charger Built-in Cables, 20000mAh Power Bank 6-Output",
+        "ENERGEA MagPac Pro 35s Hybrid Solid State Qi2 10K mAh",
+        "Portable Charger, 65W Power Bank Fast Charging, USB C Battery Pack With Built in Cable, 4 Outputs Powerbank, Travel Essentials Compatible with iPhone 17 16 15 14 13 iPad MacBook Pro Samsung Dell XPS"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "big screen to watch movies in the living room",
+      "group": "natural_language",
+      "P@5": 0.6,
+      "P@10": 0.7,
+      "R@10": 0.024822695035460994,
+      "F1@10": 0.04794520547945206,
+      "MAP@10": 0.4847619047619047,
+      "MRR": 1.0,
+      "nDCG@10": 0.681660451040628,
+      "ms/query": 0.8565000025555491,
+      "top_3": [
+        "TCL 32\" Class 3-Series HD 720p LED Smart Roku TV - 32S355, Black",
+        "boAt Xtend Smartwatch with Alexa Built-in, 1.69” HD Display, Multiple Watch Faces, Stress Monitor, Heart & SpO2 Monitoring, 14 Sports Modes, Sleep Monitor, 5 ATM & 7 Days Battery(Pitch Black)",
+        "boAt Xtend Smartwatch with Alexa Built-in, 1.69” HD Display, Multiple Watch Faces, Stress Monitor, Heart & SpO2 Monitoring, 14 Sports Modes, Sleep Monitor, 5 ATM & 7 Days Battery(Charcoal Black)"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "cheap phone with a big battery",
+      "group": "natural_language",
+      "P@5": 1.0,
+      "P@10": 0.8,
+      "R@10": 0.011627906976744186,
+      "F1@10": 0.022922636103151862,
+      "MAP@10": 0.7763888888888889,
+      "MRR": 1.0,
+      "nDCG@10": 0.8630152897016882,
+      "ms/query": 0.9340000106021762,
+      "top_3": [
+        "XGODY X14 Unlocked Smartphones, 6.52 Inch Large Screen 4G Dual Sim Mobile Phones, Dual 5MP + 256GB Extended Storage Cheap Cell Phones, Android 9.0 OS, 3000mAh Massive Battery, Face Recognition (Black)",
+        "KXD 6A | Unlocked Cell Phone | 5.5\" Full Screen Display | 8GB ROM | 2500mAh Battery | 8MP Camera | Android Smartphone | US Version | Black",
+        "Easyfone T300 4G Classic Big Button Flip Cell Phone for Seniors | Easy-to-Use | Clear Sound | 1500mAh Battery Long Time Standby | SOS Button w/GPS | Unlocked (T-Mobile&MVNOs) | Charging Dock (Red)"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "computer for office work",
+      "group": "natural_language",
+      "P@5": 0.2,
+      "P@10": 0.1,
+      "R@10": 0.002173913043478261,
+      "F1@10": 0.00425531914893617,
+      "MAP@10": 0.05,
+      "MRR": 0.5,
+      "nDCG@10": 0.13886244387355454,
+      "ms/query": 0.45769999269396067,
+      "top_3": [
+        "FXWONTY Wireless Headset, Bluetooth Headset with AI Noise Cancelling Microphone & Charging Base, 50Hrs Bluetooth 5.0 Headphones with USB for PC/Remote Work/Call Center/Online Class/Trucker/Zoom/Skype",
+        "Lenovo Flex 5 Laptop, 15.6\" Touchscreen, Intel Core i7, 8GB Memory, 256GB SSD, Windows 10 Home",
+        "Ergonomic Wireless Keyboard Split Cushioned Wrist Palm Rest Natural Typing Rechargeable Office Keyboard Computer Office"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "fitness tracker that counts steps",
+      "group": "natural_language",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.05813953488372093,
+      "F1@10": 0.10989010989010987,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.27189997490495443,
+      "top_3": [
+        "PTron Newly Launched Force X10 Bluetooth Calling Smartwatch with 1.7\" Full Touch Color Display, Real Heart Rate Monitor, SpO2, Watch Faces, 5 Days Runtime, Fitness Trackers & IP68 Waterproof (Pink)",
+        "PTron Newly Launched Force X10 Bluetooth Calling Smartwatch with 1.7\" Full Touch Color Display, Real Heart Rate Monitor, SpO2, Watch Faces, 5 Days Runtime, Fitness Trackers & IP68 Waterproof (Blue)",
+        "PTron Newly Launched Force X10 Bluetooth Calling Smartwatch with 1.7\" Full Touch Display, Real Heart Rate Monitor, SpO2, Watch Faces, 5 Days Runtime, Health/Fitness Trackers & IP68 Waterproof (Black)"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "protect my tablet from scratches",
+      "group": "natural_language",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.42230007238686085,
+      "top_3": [
+        "URAO 8 inch Kids Tablet, Android 10 Learning Tablets, Parental Control, Kidoz Installed, Eye Protection, 2GB+32GB, Quad Core Processor, Wi-Fi, Bluetooth, Tablet for Kids with Protective Case, Pink",
+        "Contixo Kids Tablet V9, 7-inch HD, Ages 3-7, Toddler Tablet with Camera, Parental Control - Android 10, 32GB, WiFi, Learning Tablet for Kids, Green",
+        "Contixo V8-4 7” Kids Tablet, 2GB RAM, 16GB Storage, Android 11 GO, Ultimate Learning Tablet for Children with Teacher’s Approved Apps, Kid Proof Protection Case, Red"
+      ]
+    },
+    {
+      "method": "bm25",
+      "query": "ទូរស័ព្ទដៃ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.0070999376475811005,
+      "top_3": []
+    },
+    {
+      "method": "bm25",
+      "query": "កាសស្តាប់ត្រចៀកឥតខ្សែ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.003500026650726795,
+      "top_3": []
+    },
+    {
+      "method": "bm25",
+      "query": "ថ្មសាកបម្រុង",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.002500019036233425,
+      "top_3": []
+    },
+    {
+      "method": "bm25",
+      "query": "កុំព្យូទ័រយួរដៃ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.002700020559132099,
+      "top_3": []
+    },
+    {
+      "method": "bm25",
+      "query": "ទូរទស្សន៍ស្មាត",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.002499902620911598,
+      "top_3": []
+    },
+    {
+      "method": "bm25",
+      "query": "នាឡិកាឆ្លាតវៃ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.002300017513334751,
+      "top_3": []
+    },
+    {
+      "method": "bm25",
+      "query": "ឧបករណ៍បំពងសំឡេងប៊្លូធូស",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.0029999064281582832,
+      "top_3": []
+    },
+    {
+      "method": "bm25",
+      "query": "ក្តារចុចកុំព្យូទ័រ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.002600019797682762,
+      "top_3": []
+    },
+    {
+      "method": "bm25",
+      "query": "ម៉ាស៊ីនព្រីន",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.002300017513334751,
+      "top_3": []
+    },
+    {
+      "method": "bm25",
+      "query": "laptop សម្រាប់លេងហ្គេម",
+      "group": "khmer",
+      "P@5": 0.8,
+      "P@10": 0.6,
+      "R@10": 0.011695906432748537,
+      "F1@10": 0.02294455066921606,
+      "MAP@10": 0.5433333333333333,
+      "MRR": 1.0,
+      "nDCG@10": 0.7058075148678525,
+      "ms/query": 0.19529997371137142,
+      "top_3": [
+        "Aluminum Laptop|Tablet Adjustable Stand",
+        "RMN Cooling Laptop Stand Aloyminium",
+        "Neepho Desk Laptop Metal Standy"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "bluetooth speaker",
+      "group": "keyword",
+      "P@5": 0.6,
+      "P@10": 0.8,
+      "R@10": 0.0784313725490196,
+      "F1@10": 0.14285714285714285,
+      "MAP@10": 0.6125396825396825,
+      "MRR": 1.0,
+      "nDCG@10": 0.7759944384848244,
+      "ms/query": 1.0830999817699194,
+      "top_3": [
+        "ANCOON Speakers Bluetooth Wireless: 80W(Peak) Loud Speaker with Bass, 20H Playtime, IPX6 Waterproof, Large Jobsite Speakers for Work, Outdoor, Workshop, Garage, Portable Speaker with TWS (Yellow)",
+        "Speaker Razer Leviathan Mini Bluetooth Speaker - NASA Packaging (RZ05-01570100-R3U1)",
+        "OZJ Outdoor Bluetooth Speaker: 80W Peak Powerful Loud Bass Sound, Wireless"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "wireless earbuds",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.025510204081632654,
+      "F1@10": 0.04975124378109453,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.6870999932289124,
+      "top_3": [
+        "BLXBUDS G2 Wireless Earbuds - Wireless Bluetooth Headphones with Charging Case | TWS Dual-Stereo Earphones | Bluetooth Earbuds with Microphone for iPhone and Android | Up to 6 Hours Battery Life",
+        "Infinix True Wireless Earbuds EV-E516",
+        "Wireless Earbuds, Bluetooth 5.3 Headphones 36Hrs Playtime Clear Call Earbuds with LED Power Display Bluetooth Earphones Built-in Mic Stereo Headset for Workout/Home/Office"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "noise cancelling headphones",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.025510204081632654,
+      "F1@10": 0.04975124378109453,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.5330999847501516,
+      "top_3": [
+        "Soundcore Space Q45 | Long-Lasting ANC (In Stock)",
+        "Soundcore Space 2 | ANC Headphones",
+        "JVC Wireless Noise Canceling Over Ear Headphones, Bluetooth, Instant paring with NFC Technology - HAS90BNB, Black, One Size"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "gaming laptop",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 0.6,
+      "R@10": 0.011695906432748537,
+      "F1@10": 0.02294455066921606,
+      "MAP@10": 0.6,
+      "MRR": 1.0,
+      "nDCG@10": 0.7273298443105218,
+      "ms/query": 0.6166999228298664,
+      "top_3": [
+        "ASUS - 15.6\" Laptop - AMD Ryzen 7-8GB Memory - NVIDIA GeForce RTX 2060-512GB SSD - Fortress Gray",
+        "Acer - Nitro 5 15.6\" Laptop - Intel Core i5 --10300H 8GB Memory - NVIDIA GeForce GTX 1650 - 256GB SSD - Obsidian Black",
+        "Asus TUF Gaming 16 FX610J"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "mechanical keyboard",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.010775862068965518,
+      "F1@10": 0.021321961620469083,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.3664999967440963,
+      "top_3": [
+        "Fantech MK874V2 Swappable RGB Backlit Red Switch 63 Keys Mechanical Gaming Keyboard 60 Percent Black Mechanical Keyboard",
+        "Keyboard English Prolink GK-6002MS BLU Hot-swappable Mechanical gaming keyboard (1Y)",
+        "Keyboard English Prolink GK-6002M BLU Desmodus USB Mechanical Gaming Keyboard (1Y)"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "power bank 20000mah",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.078125,
+      "F1@10": 0.14492753623188406,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.6822000723332167,
+      "top_3": [
+        "30000 Power Bank 22.5W Fast Charging High Capacity Powerbank 20000mah 10000 Mah Power Bank",
+        "Tecno 20000mAh 100W Super Fast Charge Power Bank PB05",
+        "WST New Arrival Power Banks PD 70W Fast Charging LED Digital Display High Capacity 20000mah Power Bank Built in Cable for Laptop"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "4k smart tv",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.03546099290780142,
+      "F1@10": 0.06849315068493152,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.5859000375494361,
+      "top_3": [
+        "SAMSUNG UN85TU8000FXZA 85-inch 4K UHD Smart LED TV Bundle with CPS Enhanced Protection Pack",
+        "SAMSUNG UN43AU8000FXZA 43 Inch 4K Crystal UHD Smart LED TV Bundle with Premiere Movies Streaming + 37-100 Inch TV Wall Mount + 6-Outlet Surge Adapter + 2X 6FT 4K HDMI 2.0 Cable",
+        "SAMSUNG QN55QN90BA 55 inch Class Neo QLED 4K Smart TV 2022 Bundle with Premium 2 YR CPS Enhanced Protection Pack"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "usb c fast charger",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 0.7,
+      "R@10": 0.043478260869565216,
+      "F1@10": 0.08187134502923976,
+      "MAP@10": 0.6875,
+      "MRR": 1.0,
+      "nDCG@10": 0.7967610662472991,
+      "ms/query": 1.299800002016127,
+      "top_3": [
+        "45W GaN USB C Fast Charger Wall Charger Type C PD PPS Power Adapter EU Plug Travel Charger for Mobile Phone",
+        "Original Sam Sung 45W USB-C Super Fast Charging S25 Ultra USB-C PD Fast Charger with Type-C to Type-C Fast Charging Data Cable",
+        "Anker Adaptor Zalo 70W 4-Ports"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "iphone case",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 0.8,
+      "R@10": 0.04790419161676647,
+      "F1@10": 0.0903954802259887,
+      "MAP@10": 0.7327777777777778,
+      "MRR": 1.0,
+      "nDCG@10": 0.8482378089219645,
+      "ms/query": 0.5637999856844544,
+      "top_3": [
+        "Silicon Case iPhone 15 Pro (Original: OFF $20)",
+        "Clear Case 14 Pro Max (Original: OFF 20$)",
+        "Clear Case 13 Series (Original: OFF $30)"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "ipad case",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 0.9,
+      "R@10": 0.08571428571428572,
+      "F1@10": 0.1565217391304348,
+      "MAP@10": 0.9,
+      "MRR": 1.0,
+      "nDCG@10": 0.9363792118010481,
+      "ms/query": 0.508400029502809,
+      "top_3": [
+        "iPad Case for Air4",
+        "iPad Standy Case for iPad Mini 6",
+        "iPad Standy Case for iPad Pro 11|12.9"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "smartwatch",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.05813953488372093,
+      "F1@10": 0.10989010989010987,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.10569998994469643,
+      "top_3": [
+        "Fire-Boltt Visionary 1.78\" AMOLED Bluetooth Calling Smartwatch with 368*448 Pixel Resolution 100+ Sports Mode, TWS Connection, Voice Assistance, SPO2 & Heart Rate Monitoring",
+        "Noise Pulse Buzz 1.69\" Bluetooth Calling Smart Watch with Call Function, 150 Watch Faces, 60 Sports Modes, Spo2 & Heart Rate Monitoring, Calling Smart Watch for Men & Women - Rose Pink",
+        "Noise Pulse Buzz 1.69\" Bluetooth Calling Smart Watch with Call Function, 150 Watch Faces, 60 Sports Modes, Spo2 & Heart Rate Monitoring, Calling Smart Watch for Men & Women - Jet Black"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "printer",
+      "group": "keyword",
+      "P@5": 0.4,
+      "P@10": 0.6,
+      "R@10": 0.06382978723404255,
+      "F1@10": 0.11538461538461536,
+      "MAP@10": 0.3555555555555555,
+      "MRR": 1.0,
+      "nDCG@10": 0.5829393865084945,
+      "ms/query": 0.11140003334730864,
+      "top_3": [
+        "Tray for Printer HP OfficeJet Pro 8000 ( CB802A )",
+        "Cable USB 3.0 AM/BM 5M USB3 A/B 5M (Not support printer)",
+        "Cable Printer BP USB AM/BM 1.8m (2.0) USB3 A/B 1.8M"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "gaming monitor",
+      "group": "keyword",
+      "P@5": 0.2,
+      "P@10": 0.1,
+      "R@10": 0.006024096385542169,
+      "F1@10": 0.011363636363636364,
+      "MAP@10": 0.1,
+      "MRR": 1.0,
+      "nDCG@10": 0.22009176629808017,
+      "ms/query": 0.5339999916031957,
+      "top_3": [
+        "Samsung 24-inch(60.46cm) FHD Monitor, IPS, 75 Hz, Bezel Less Design, AMD FreeSync, Flicker Free, HDMI, D-sub, (LF24T350FHWXXL, Dark Blue Gray)",
+        "Noise ColorFit Pulse Smartwatch with 3.56 cm (1.4\") Full Touch HD Display, SpO2, Heart Rate, Sleep Monitors & 10-Day Battery - Jet Black",
+        "Noise Agile 2 Buzz Bluetooth Calling Smart Watch with 1.28\" TFT Display,Dual Button,in-Built Mic & Speaker,AI Voice Assistant, Health Suite,in-Built Games, 100 Watch Faces-(Jet Black)"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "android tablet",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.03194888178913738,
+      "F1@10": 0.06191950464396285,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.47999992966651917,
+      "top_3": [
+        "Tablet Android 10.0, 10 inch Tablets with 32GB Storage (128GB Expansion), 1280x800 IPS,Support Wireless Keyboard and Mouse, Wi-Fi, Bluetooth 4.2, GPS-Black, Good Gift for Mother's Day",
+        "CWOWDEFU Tablet 10 Inch Android 11 Tabletas 3GB RAM 32GB Storage HD Touchscreen Tablets WiFi 6, 6000mAh Type-C, Metal Body (Silver)",
+        "LECTRUS Tablet 10 inch Android 9.0 (GMS Certified), 32GB Storage, Quad Core Processor, 3G Tablet PC with Dual Sim Card Slots and Cameras, IPS HD Touchscreen, WiFi, Bluetooth, GPS, YouTube, Netflix"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "mini pc",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.043668122270742356,
+      "F1@10": 0.08368200836820082,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.3331999760121107,
+      "top_3": [
+        "Framework Desktop Ryzen AI Max",
+        "Ninkear M7, (16+512)",
+        "Peladn HA-4, R7 7840HS"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "graphics card",
+      "group": "keyword",
+      "P@5": 0.2,
+      "P@10": 0.2,
+      "R@10": 0.008583690987124463,
+      "F1@10": 0.01646090534979424,
+      "MAP@10": 0.05333333333333333,
+      "MRR": 0.2,
+      "nDCG@10": 0.1635413866202963,
+      "ms/query": 0.5225999047979712,
+      "top_3": [
+        "ASUS Chromebook 17 Thin Laptop, 17.3\" Full HD Display, Intel Celeron N4500, Intel UHD Graphics, 4GB DDR4 32GB eMMC, TWE 64GB Micro SD Card",
+        "Dell Tower ECT1250 Ultra 5-225-16GB-SSD512GB- Integrated Graphics-SD card reader -KB&MS Win11H- 2Y",
+        "Desktop Dell Tower ECT1250 Ultra 7-265-16GB-1TB SSD-Integrated Graphics- SD card reader -KB&MS Win11H- 2Y"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "samsung galaxy phone",
+      "group": "brand",
+      "P@5": 0.4,
+      "P@10": 0.5,
+      "R@10": 0.0390625,
+      "F1@10": 0.07246376811594203,
+      "MAP@10": 0.24861111111111112,
+      "MRR": 0.5,
+      "nDCG@10": 0.44821456061271264,
+      "ms/query": 0.6127000087872148,
+      "top_3": [
+        "Samsung Wireless Charger 9W (In Stock)",
+        "Straight Talk Samsung Galaxy S20 5G Cloud Blue 128Gb SM-G981ULBAXAA Sim Card Kit Plus an Installed LK Screen Protector and A Samsung Wireless Charging Pad Bundle",
+        "Samsung Galaxy S26 Ultra, Unlocked Android Smartphone, 512GB, Black"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "lenovo thinkpad",
+      "group": "brand",
+      "P@5": 0.8,
+      "P@10": 0.9,
+      "R@10": 0.5294117647058824,
+      "F1@10": 0.6666666666666667,
+      "MAP@10": 0.815436507936508,
+      "MRR": 1.0,
+      "nDCG@10": 0.905211635630449,
+      "ms/query": 0.1751999370753765,
+      "top_3": [
+        "Lenovo ThinkPad P1 Gen 9 21UE000MGE",
+        "Lenovo ThinkPad X13 Gen 7 AMD",
+        "Lenovo ThinkPad T14 Gen 7 21WN00H4GE"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "jbl speaker",
+      "group": "brand",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.3125,
+      "F1@10": 0.47619047619047616,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.4029000410810113,
+      "top_3": [
+        "JBL GO 5 | Ultra-Portable Bluetooth SpeakerJBL",
+        "JBL Go 5 - Ultra-portable IP68 waterproof & drop-proof speaker (Black)",
+        "JBL Xtreme 4|Portable Water Resistant Speaker (OFF: 30$)"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "apple watch band",
+      "group": "brand",
+      "P@5": 0.8,
+      "P@10": 0.9,
+      "R@10": 0.054878048780487805,
+      "F1@10": 0.10344827586206896,
+      "MAP@10": 0.7071031746031746,
+      "MRR": 0.5,
+      "nDCG@10": 0.7799082337019198,
+      "ms/query": 0.5765999667346478,
+      "top_3": [
+        "COTECi Silicon Sport Band for (All Size)",
+        "Apple Watch Ultra2 2024 (OFF: 100$)",
+        "Apple Watch Strap (Midnight)"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "anker power bank",
+      "group": "brand",
+      "P@5": 1.0,
+      "P@10": 0.7,
+      "R@10": 1.0,
+      "F1@10": 0.8235294117647058,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.7480999920517206,
+      "top_3": [
+        "Anker Power Bank Zalo 30W Cable Built 20k mAh",
+        "Anker Power Bank Zalo 45W Cable Built 20k mAh",
+        "Anker Zalo Power Bank 10k mAh, 22.5W Cable built"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "something to listen to music while running",
+      "group": "natural_language",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.025510204081632654,
+      "F1@10": 0.04975124378109453,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 1.2789999600499868,
+      "top_3": [
+        "Sony Extra Bass Bluetooth Headphones, Best Wireless Sports Earbuds with Mic/Microphone, IPX4 Splashproof Stereo Comfort Gym Running Workout up to 8.5 Hour Battery, Black (International Version)",
+        "Bone Conduction Headphones, Ultralight Swimming Headphones IP68 Waterproof Bluetooth 5.0 Open Ear Wireless Sports Headset with MP3 Player & 8G Memory for Swimming Running Cycling Driving Jogging",
+        "Samsung Gear IconX 2016 Cordfree Fitness Earbuds with Activity Tracker - Black - Discontinued by Manufacturer"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "portable battery to charge my phone when traveling",
+      "group": "natural_language",
+      "P@5": 0.6,
+      "P@10": 0.5,
+      "R@10": 0.0390625,
+      "F1@10": 0.07246376811594203,
+      "MAP@10": 0.4166666666666667,
+      "MRR": 1.0,
+      "nDCG@10": 0.6110191504983018,
+      "ms/query": 2.9868000419810414,
+      "top_3": [
+        "charmast Portable Charger Built-in Cables, 20000mAh Power Bank 6-Output",
+        "Portable Charger, 65W Power Bank Fast Charging, USB C Battery Pack With Built in Cable, 4 Outputs Powerbank, Travel Essentials Compatible with iPhone 17 16 15 14 13 iPad MacBook Pro Samsung Dell XPS",
+        "ENERGEA MagPac Pro 35s Hybrid Solid State Qi2 10K mAh"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "big screen to watch movies in the living room",
+      "group": "natural_language",
+      "P@5": 0.6,
+      "P@10": 0.6,
+      "R@10": 0.02127659574468085,
+      "F1@10": 0.0410958904109589,
+      "MAP@10": 0.3963095238095238,
+      "MRR": 1.0,
+      "nDCG@10": 0.6090726157997783,
+      "ms/query": 1.0965000838041306,
+      "top_3": [
+        "TCL 32\" Class 3-Series HD 720p LED Smart Roku TV - 32S355, Black",
+        "boAt Xtend Smartwatch with Alexa Built-in, 1.69” HD Display, Multiple Watch Faces, Stress Monitor, Heart & SpO2 Monitoring, 14 Sports Modes, Sleep Monitor, 5 ATM & 7 Days Battery(Charcoal Black)",
+        "boAt Xtend Smartwatch with Alexa Built-in, 1.69” HD Display, Multiple Watch Faces, Stress Monitor, Heart & SpO2 Monitoring, 14 Sports Modes, Sleep Monitor, 5 ATM & 7 Days Battery(Pitch Black)"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "cheap phone with a big battery",
+      "group": "natural_language",
+      "P@5": 1.0,
+      "P@10": 0.8,
+      "R@10": 0.011627906976744186,
+      "F1@10": 0.022922636103151862,
+      "MAP@10": 0.78,
+      "MRR": 1.0,
+      "nDCG@10": 0.8643145546088337,
+      "ms/query": 1.0223001008853316,
+      "top_3": [
+        "XGODY X14 Unlocked Smartphones, 6.52 Inch Large Screen 4G Dual Sim Mobile Phones, Dual 5MP + 256GB Extended Storage Cheap Cell Phones, Android 9.0 OS, 3000mAh Massive Battery, Face Recognition (Black)",
+        "KXD 6A | Unlocked Cell Phone | 5.5\" Full Screen Display | 8GB ROM | 2500mAh Battery | 8MP Camera | Android Smartphone | US Version | Black",
+        "Easyfone T300 4G Classic Big Button Flip Cell Phone for Seniors | Easy-to-Use | Clear Sound | 1500mAh Battery Long Time Standby | SOS Button w/GPS | Unlocked (T-Mobile&MVNOs) | Charging Dock (Red)"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "computer for office work",
+      "group": "natural_language",
+      "P@5": 0.2,
+      "P@10": 0.1,
+      "R@10": 0.002173913043478261,
+      "F1@10": 0.00425531914893617,
+      "MAP@10": 0.05,
+      "MRR": 0.5,
+      "nDCG@10": 0.13886244387355454,
+      "ms/query": 0.5162000888958573,
+      "top_3": [
+        "FXWONTY Wireless Headset, Bluetooth Headset with AI Noise Cancelling Microphone & Charging Base, 50Hrs Bluetooth 5.0 Headphones with USB for PC/Remote Work/Call Center/Online Class/Trucker/Zoom/Skype",
+        "Lenovo Flex 5 Laptop, 15.6\" Touchscreen, Intel Core i7, 8GB Memory, 256GB SSD, Windows 10 Home",
+        "Ergonomic Wireless Keyboard Split Cushioned Wrist Palm Rest Natural Typing Rechargeable Office Keyboard Computer Office"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "fitness tracker that counts steps",
+      "group": "natural_language",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.05813953488372093,
+      "F1@10": 0.10989010989010987,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 0.31759997364133596,
+      "top_3": [
+        "PTron Newly Launched Force X10 Bluetooth Calling Smartwatch with 1.7\" Full Touch Color Display, Real Heart Rate Monitor, SpO2, Watch Faces, 5 Days Runtime, Fitness Trackers & IP68 Waterproof (Pink)",
+        "PTron Newly Launched Force X10 Bluetooth Calling Smartwatch with 1.7\" Full Touch Color Display, Real Heart Rate Monitor, SpO2, Watch Faces, 5 Days Runtime, Fitness Trackers & IP68 Waterproof (Blue)",
+        "PTron Newly Launched Force X10 Bluetooth Calling Smartwatch with 1.7\" Full Touch Display, Real Heart Rate Monitor, SpO2, Watch Faces, 5 Days Runtime, Health/Fitness Trackers & IP68 Waterproof (Black)"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "protect my tablet from scratches",
+      "group": "natural_language",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.46390003990381956,
+      "top_3": [
+        "URAO 8 inch Kids Tablet, Android 10 Learning Tablets, Parental Control, Kidoz Installed, Eye Protection, 2GB+32GB, Quad Core Processor, Wi-Fi, Bluetooth, Tablet for Kids with Protective Case, Pink",
+        "Contixo Kids Tablet V9, 7-inch HD, Ages 3-7, Toddler Tablet with Camera, Parental Control - Android 10, 32GB, WiFi, Learning Tablet for Kids, Green",
+        "Tablet for Kids, Kids Tablet 10.1 Inch, Android 12 2+32GB, 1280 * 800 IPS HD Screen, Toddler Tablet with WiFi, Parental Control, Kids Tablet 10 inch with Case Included, Google Store, 6000mAh, Blue"
+      ]
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "ទូរស័ព្ទដៃ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.0072999391704797745,
+      "top_3": []
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "កាសស្តាប់ត្រចៀកឥតខ្សែ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.003500026650726795,
+      "top_3": []
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "ថ្មសាកបម្រុង",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.002600019797682762,
+      "top_3": []
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "កុំព្យូទ័រយួរដៃ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.002400018274784088,
+      "top_3": []
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "ទូរទស្សន៍ស្មាត",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.002299901098012924,
+      "top_3": []
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "នាឡិកាឆ្លាតវៃ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.002400018274784088,
+      "top_3": []
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "ឧបករណ៍បំពងសំឡេងប៊្លូធូស",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.0029999064281582832,
+      "top_3": []
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "ក្តារចុចកុំព្យូទ័រ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.002500019036233425,
+      "top_3": []
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "ម៉ាស៊ីនព្រីន",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.002299901098012924,
+      "top_3": []
+    },
+    {
+      "method": "bm25_pagerank",
+      "query": "laptop សម្រាប់លេងហ្គេម",
+      "group": "khmer",
+      "P@5": 0.8,
+      "P@10": 0.6,
+      "R@10": 0.011695906432748537,
+      "F1@10": 0.02294455066921606,
+      "MAP@10": 0.5433333333333333,
+      "MRR": 1.0,
+      "nDCG@10": 0.7058075148678525,
+      "ms/query": 0.24510000366717577,
+      "top_3": [
+        "Aluminum Laptop|Tablet Adjustable Stand",
+        "RMN Cooling Laptop Stand Aloyminium",
+        "Neepho Desk Laptop Metal Standy"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "bluetooth speaker",
+      "group": "keyword",
+      "P@5": 0.6,
+      "P@10": 0.8,
+      "R@10": 0.0784313725490196,
+      "F1@10": 0.14285714285714285,
+      "MAP@10": 0.6125396825396825,
+      "MRR": 1.0,
+      "nDCG@10": 0.7759944384848244,
+      "ms/query": 19.550099968910217,
+      "top_3": [
+        "ANCOON Speakers Bluetooth Wireless: 80W(Peak) Loud Speaker with Bass, 20H Playtime, IPX6 Waterproof, Large Jobsite Speakers for Work, Outdoor, Workshop, Garage, Portable Speaker with TWS (Yellow)",
+        "Speaker Razer Leviathan Mini Bluetooth Speaker - NASA Packaging (RZ05-01570100-R3U1)",
+        "OZJ Outdoor Bluetooth Speaker: 80W Peak Powerful Loud Bass Sound, Wireless"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "wireless earbuds",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.025510204081632654,
+      "F1@10": 0.04975124378109453,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 8.873900049366057,
+      "top_3": [
+        "Infinix True Wireless Earbuds EV-E516",
+        "BLXBUDS G2 Wireless Earbuds - Wireless Bluetooth Headphones with Charging Case | TWS Dual-Stereo Earphones | Bluetooth Earbuds with Microphone for iPhone and Android | Up to 6 Hours Battery Life",
+        "Wireless Earbuds, Bluetooth 5.3 Headphones 36Hrs Playtime Clear Call Earbuds with LED Power Display Bluetooth Earphones Built-in Mic Stereo Headset for Workout/Home/Office"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "noise cancelling headphones",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.025510204081632654,
+      "F1@10": 0.04975124378109453,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 16.478999983519316,
+      "top_3": [
+        "Soundcore Space Q45 | Long-Lasting ANC (In Stock)",
+        "Soundcore Space 2 | ANC Headphones",
+        "JVC Wireless Noise Canceling Over Ear Headphones, Bluetooth, Instant paring with NFC Technology - HAS90BNB, Black, One Size"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "gaming laptop",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 0.6,
+      "R@10": 0.011695906432748537,
+      "F1@10": 0.02294455066921606,
+      "MAP@10": 0.5857142857142856,
+      "MRR": 1.0,
+      "nDCG@10": 0.7222954974312066,
+      "ms/query": 27.817699941806495,
+      "top_3": [
+        "Acer - Nitro 5 15.6\" Laptop - Intel Core i5 --10300H 8GB Memory - NVIDIA GeForce GTX 1650 - 256GB SSD - Obsidian Black",
+        "HP Pavilion Gaming 16 Laptop PC, NVIDIA GeForce GTX 1650, Intel Core i5-10300H, 8GB DDR4 RAM, 512GB PCIe NVMe SSD, 16.1\" Full HD, Windows 10 Home, Backlit Keyboard (16-a0010nr, Shadow Black)",
+        "ASUS - 15.6\" Laptop - AMD Ryzen 7-8GB Memory - NVIDIA GeForce RTX 2060-512GB SSD - Fortress Gray"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "mechanical keyboard",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.010775862068965518,
+      "F1@10": 0.021321961620469083,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 16.02360000833869,
+      "top_3": [
+        "Fantech MK874V2 Swappable RGB Backlit Red Switch 63 Keys Mechanical Gaming Keyboard 60 Percent Black Mechanical Keyboard",
+        "JINMS HERO 68HE Mechanical Wired Gaming Keyboard Hot Swappable Snap Tap Keyboard DIY Keycaps Web Driver RGB Esport Keyboard OEM",
+        "New Mechanical ATK RS7 Air Series Esports Hall Effect Keyboard TLK Aluminum Wired RGB Backlit Gaming Keyboard with 81keys"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "power bank 20000mah",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.078125,
+      "F1@10": 0.14492753623188406,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 14.903100091032684,
+      "top_3": [
+        "30000 Power Bank 22.5W Fast Charging High Capacity Powerbank 20000mah 10000 Mah Power Bank",
+        "Tecno 20000mAh 100W Super Fast Charge Power Bank PB05",
+        "Cross-border Wholesale Power Bank Built-in Cable 20000mAh Fast Charging Convenient Large-capacity Mobile Power Source Gift Model"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "4k smart tv",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.03546099290780142,
+      "F1@10": 0.06849315068493152,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 20.633899956010282,
+      "top_3": [
+        "SAMSUNG UN85TU8000FXZA 85-inch 4K UHD Smart LED TV Bundle with CPS Enhanced Protection Pack",
+        "SAMSUNG UN43AU8000FXZA 43 Inch 4K Crystal UHD Smart LED TV Bundle with Premiere Movies Streaming + 37-100 Inch TV Wall Mount + 6-Outlet Surge Adapter + 2X 6FT 4K HDMI 2.0 Cable",
+        "SAMSUNG QN55QN90BA 55 inch Class Neo QLED 4K Smart TV 2022 Bundle with Premium 2 YR CPS Enhanced Protection Pack"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "usb c fast charger",
+      "group": "keyword",
+      "P@5": 0.8,
+      "P@10": 0.8,
+      "R@10": 0.049689440993788817,
+      "F1@10": 0.0935672514619883,
+      "MAP@10": 0.7042063492063492,
+      "MRR": 1.0,
+      "nDCG@10": 0.8364586133797036,
+      "ms/query": 19.57670005504042,
+      "top_3": [
+        "45W GaN USB C Fast Charger Wall Charger Type C PD PPS Power Adapter EU Plug Travel Charger for Mobile Phone",
+        "Original Sam Sung 45W USB-C Super Fast Charging S25 Ultra USB-C PD Fast Charger with Type-C to Type-C Fast Charging Data Cable",
+        "Original 25W 45W 65W USB-C Fast Charging EU Port with 5A Fast Wall Charger Cable for Samsung Charger S24 S25 S26 Ultra"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "iphone case",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 0.8,
+      "R@10": 0.04790419161676647,
+      "F1@10": 0.0903954802259887,
+      "MAP@10": 0.7327777777777778,
+      "MRR": 1.0,
+      "nDCG@10": 0.8482378089219645,
+      "ms/query": 11.760700028389692,
+      "top_3": [
+        "Clear Case 14 Pro Max (Original: OFF 20$)",
+        "Silicon Case iPhone 15 Pro (Original: OFF $20)",
+        "Clear Case 13 Series (Original: OFF $30)"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "ipad case",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 0.9,
+      "R@10": 0.08571428571428572,
+      "F1@10": 0.1565217391304348,
+      "MAP@10": 0.89,
+      "MRR": 1.0,
+      "nDCG@10": 0.933745776545611,
+      "ms/query": 10.979500017128885,
+      "top_3": [
+        "iPad Case for Air4",
+        "iPad Standy Case for iPad Mini 6",
+        "iPad Standy Case for iPad Pro 11|12.9"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "smartwatch",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.05813953488372093,
+      "F1@10": 0.10989010989010987,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 12.076999992132187,
+      "top_3": [
+        "Noise Pulse Buzz 1.69\" Bluetooth Calling Smart Watch with Call Function, 150 Watch Faces, 60 Sports Modes, Spo2 & Heart Rate Monitoring, Calling Smart Watch for Men & Women - Rose Pink",
+        "Noise Pulse Buzz 1.69\" Bluetooth Calling Smart Watch with Call Function, 150 Watch Faces, 60 Sports Modes, Spo2 & Heart Rate Monitoring, Calling Smart Watch for Men & Women - Jet Black",
+        "Fire-Boltt Visionary 1.78\" AMOLED Bluetooth Calling Smartwatch with 368*448 Pixel Resolution 100+ Sports Mode, TWS Connection, Voice Assistance, SPO2 & Heart Rate Monitoring"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "printer",
+      "group": "keyword",
+      "P@5": 0.4,
+      "P@10": 0.6,
+      "R@10": 0.06382978723404255,
+      "F1@10": 0.11538461538461536,
+      "MAP@10": 0.3655555555555555,
+      "MRR": 1.0,
+      "nDCG@10": 0.5925846332364243,
+      "ms/query": 8.956099976785481,
+      "top_3": [
+        "Tray for Printer HP OfficeJet Pro 8000 ( CB802A )",
+        "Cable USB 3.0 AM/BM 5M USB3 A/B 5M (Not support printer)",
+        "Cable Printer AM-BM 1.8m USB 2.0 1112-6FT L=6"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "gaming monitor",
+      "group": "keyword",
+      "P@5": 0.2,
+      "P@10": 0.1,
+      "R@10": 0.006024096385542169,
+      "F1@10": 0.011363636363636364,
+      "MAP@10": 0.1,
+      "MRR": 1.0,
+      "nDCG@10": 0.22009176629808017,
+      "ms/query": 24.377300054766238,
+      "top_3": [
+        "Samsung 24-inch(60.46cm) FHD Monitor, IPS, 75 Hz, Bezel Less Design, AMD FreeSync, Flicker Free, HDMI, D-sub, (LF24T350FHWXXL, Dark Blue Gray)",
+        "Noise ColorFit Pulse Smartwatch with 3.56 cm (1.4\") Full Touch HD Display, SpO2, Heart Rate, Sleep Monitors & 10-Day Battery - Jet Black",
+        "Noise Agile 2 Buzz Bluetooth Calling Smart Watch with 1.28\" TFT Display,Dual Button,in-Built Mic & Speaker,AI Voice Assistant, Health Suite,in-Built Games, 100 Watch Faces-(Jet Black)"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "android tablet",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.03194888178913738,
+      "F1@10": 0.06191950464396285,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 8.241700008511543,
+      "top_3": [
+        "Tablet Android 10.0, 10 inch Tablets with 32GB Storage (128GB Expansion), 1280x800 IPS,Support Wireless Keyboard and Mouse, Wi-Fi, Bluetooth 4.2, GPS-Black, Good Gift for Mother's Day",
+        "CWOWDEFU Tablet 10 Inch Android 11 Tabletas 3GB RAM 32GB Storage HD Touchscreen Tablets WiFi 6, 6000mAh Type-C, Metal Body (Silver)",
+        "LECTRUS Tablet 10 inch Android 9.0 (GMS Certified), 32GB Storage, Quad Core Processor, 3G Tablet PC with Dual Sim Card Slots and Cameras, IPS HD Touchscreen, WiFi, Bluetooth, GPS, YouTube, Netflix"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "mini pc",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.043668122270742356,
+      "F1@10": 0.08368200836820082,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 21.13520004786551,
+      "top_3": [
+        "Framework Desktop Ryzen AI Max",
+        "Ninkear M7, (16+512)",
+        "Peladn HA-4, R7 7840HS"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "graphics card",
+      "group": "keyword",
+      "P@5": 0.4,
+      "P@10": 0.3,
+      "R@10": 0.012875536480686695,
+      "F1@10": 0.02469135802469136,
+      "MAP@10": 0.10785714285714285,
+      "MRR": 0.25,
+      "nDCG@10": 0.2532954041105318,
+      "ms/query": 25.783799937926233,
+      "top_3": [
+        "ASUS Chromebook 17 Thin Laptop, 17.3\" Full HD Display, Intel Celeron N4500, Intel UHD Graphics, 4GB DDR4 32GB eMMC, TWE 64GB Micro SD Card",
+        "Dell Tower ECT1250 Ultra 5-225-16GB-SSD512GB- Integrated Graphics-SD card reader -KB&MS Win11H- 2Y",
+        "Desktop Dell Tower ECT1250 Ultra 7-265-16GB-1TB SSD-Integrated Graphics- SD card reader -KB&MS Win11H- 2Y"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "samsung galaxy phone",
+      "group": "brand",
+      "P@5": 0.4,
+      "P@10": 0.5,
+      "R@10": 0.0390625,
+      "F1@10": 0.07246376811594203,
+      "MAP@10": 0.2986111111111111,
+      "MRR": 1.0,
+      "nDCG@10": 0.5294438830372382,
+      "ms/query": 19.534299965016544,
+      "top_3": [
+        "Straight Talk Samsung Galaxy S20 5G Cloud Blue 128Gb SM-G981ULBAXAA Sim Card Kit Plus an Installed LK Screen Protector and A Samsung Wireless Charging Pad Bundle",
+        "Samsung Wireless Charger 9W (In Stock)",
+        "Samsung Galaxy S26 Ultra, Unlocked Android Smartphone, 512GB, Black"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "lenovo thinkpad",
+      "group": "brand",
+      "P@5": 0.8,
+      "P@10": 0.8,
+      "R@10": 0.47058823529411764,
+      "F1@10": 0.5925925925925927,
+      "MAP@10": 0.7068253968253968,
+      "MRR": 1.0,
+      "nDCG@10": 0.8357804136936718,
+      "ms/query": 13.775800005532801,
+      "top_3": [
+        "Lenovo ThinkPad P1 Gen 9 21UE000MGE",
+        "Lenovo ThinkPad X13 Gen 7 AMD",
+        "Lenovo ThinkPad T14 Gen 7 21WN00H4GE"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "jbl speaker",
+      "group": "brand",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.3125,
+      "F1@10": 0.47619047619047616,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 8.246900048106909,
+      "top_3": [
+        "JBL Go 5 - Ultra-portable IP68 waterproof & drop-proof speaker (Black)",
+        "JBL GO 5 | Ultra-Portable Bluetooth SpeakerJBL",
+        "JBL Xtreme 4|Portable Water Resistant Speaker (OFF: 30$)"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "apple watch band",
+      "group": "brand",
+      "P@5": 0.8,
+      "P@10": 0.8,
+      "R@10": 0.04878048780487805,
+      "F1@10": 0.09195402298850576,
+      "MAP@10": 0.6082142857142857,
+      "MRR": 0.5,
+      "nDCG@10": 0.7136540102475307,
+      "ms/query": 13.629599940031767,
+      "top_3": [
+        "COTECi Silicon Sport Band for (All Size)",
+        "RMN Peakform Band for Galaxy Watch Ultra (In Stock)",
+        "Apple Watch Strap Stainless Steel"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "anker power bank",
+      "group": "brand",
+      "P@5": 1.0,
+      "P@10": 0.7,
+      "R@10": 1.0,
+      "F1@10": 0.8235294117647058,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 14.178500045090914,
+      "top_3": [
+        "Anker Power Bank Zalo 30W Cable Built 20k mAh",
+        "Anker Power Bank Zalo 45W Cable Built 20k mAh",
+        "Anker Zalo Power Bank 10k mAh, 22.5W Cable built"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "something to listen to music while running",
+      "group": "natural_language",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.025510204081632654,
+      "F1@10": 0.04975124378109453,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 14.477999997325242,
+      "top_3": [
+        "Sony Extra Bass Bluetooth Headphones, Best Wireless Sports Earbuds with Mic/Microphone, IPX4 Splashproof Stereo Comfort Gym Running Workout up to 8.5 Hour Battery, Black (International Version)",
+        "Bone Conduction Headphones, Ultralight Swimming Headphones IP68 Waterproof Bluetooth 5.0 Open Ear Wireless Sports Headset with MP3 Player & 8G Memory for Swimming Running Cycling Driving Jogging",
+        "Aisizon Air Conduction Headphones H1, Over Ear Sports Wireless Bluetooth Headphones, Open Ear Headphones Wireless Bluetooth for Runing, Gym Workout, Sports"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "portable battery to charge my phone when traveling",
+      "group": "natural_language",
+      "P@5": 0.6,
+      "P@10": 0.5,
+      "R@10": 0.0390625,
+      "F1@10": 0.07246376811594203,
+      "MAP@10": 0.4166666666666667,
+      "MRR": 1.0,
+      "nDCG@10": 0.6110191504983018,
+      "ms/query": 30.747100012376904,
+      "top_3": [
+        "charmast Portable Charger Built-in Cables, 20000mAh Power Bank 6-Output",
+        "ENERGEA MagPac Pro 35s Hybrid Solid State Qi2 10K mAh",
+        "Portable Charger, 65W Power Bank Fast Charging, USB C Battery Pack With Built in Cable, 4 Outputs Powerbank, Travel Essentials Compatible with iPhone 17 16 15 14 13 iPad MacBook Pro Samsung Dell XPS"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "big screen to watch movies in the living room",
+      "group": "natural_language",
+      "P@5": 0.6,
+      "P@10": 0.7,
+      "R@10": 0.024822695035460994,
+      "F1@10": 0.04794520547945206,
+      "MAP@10": 0.4847619047619047,
+      "MRR": 1.0,
+      "nDCG@10": 0.681660451040628,
+      "ms/query": 30.203300062566996,
+      "top_3": [
+        "TCL 32\" Class 3-Series HD 720p LED Smart Roku TV - 32S355, Black",
+        "boAt Xtend Smartwatch with Alexa Built-in, 1.69” HD Display, Multiple Watch Faces, Stress Monitor, Heart & SpO2 Monitoring, 14 Sports Modes, Sleep Monitor, 5 ATM & 7 Days Battery(Charcoal Black)",
+        "boAt Xtend Smartwatch with Alexa Built-in, 1.69” HD Display, Multiple Watch Faces, Stress Monitor, Heart & SpO2 Monitoring, 14 Sports Modes, Sleep Monitor, 5 ATM & 7 Days Battery(Pitch Black)"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "cheap phone with a big battery",
+      "group": "natural_language",
+      "P@5": 1.0,
+      "P@10": 0.8,
+      "R@10": 0.011627906976744186,
+      "F1@10": 0.022922636103151862,
+      "MAP@10": 0.7577777777777778,
+      "MRR": 1.0,
+      "nDCG@10": 0.8572048559638626,
+      "ms/query": 35.63870000652969,
+      "top_3": [
+        "XGODY X14 Unlocked Smartphones, 6.52 Inch Large Screen 4G Dual Sim Mobile Phones, Dual 5MP + 256GB Extended Storage Cheap Cell Phones, Android 9.0 OS, 3000mAh Massive Battery, Face Recognition (Black)",
+        "KXD 6A | Unlocked Cell Phone | 5.5\" Full Screen Display | 8GB ROM | 2500mAh Battery | 8MP Camera | Android Smartphone | US Version | Black",
+        "Easyfone T300 4G Classic Big Button Flip Cell Phone for Seniors | Easy-to-Use | Clear Sound | 1500mAh Battery Long Time Standby | SOS Button w/GPS | Unlocked (T-Mobile&MVNOs) | Charging Dock (Red)"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "computer for office work",
+      "group": "natural_language",
+      "P@5": 0.2,
+      "P@10": 0.1,
+      "R@10": 0.002173913043478261,
+      "F1@10": 0.00425531914893617,
+      "MAP@10": 0.05,
+      "MRR": 0.5,
+      "nDCG@10": 0.13886244387355454,
+      "ms/query": 21.717899944633245,
+      "top_3": [
+        "FXWONTY Wireless Headset, Bluetooth Headset with AI Noise Cancelling Microphone & Charging Base, 50Hrs Bluetooth 5.0 Headphones with USB for PC/Remote Work/Call Center/Online Class/Trucker/Zoom/Skype",
+        "Lenovo Flex 5 Laptop, 15.6\" Touchscreen, Intel Core i7, 8GB Memory, 256GB SSD, Windows 10 Home",
+        "Ergonomic Wireless Keyboard Split Cushioned Wrist Palm Rest Natural Typing Rechargeable Office Keyboard Computer Office"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "fitness tracker that counts steps",
+      "group": "natural_language",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.05813953488372093,
+      "F1@10": 0.10989010989010987,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 16.562300035730004,
+      "top_3": [
+        "PTron Newly Launched Force X10 Bluetooth Calling Smartwatch with 1.7\" Full Touch Color Display, Real Heart Rate Monitor, SpO2, Watch Faces, 5 Days Runtime, Fitness Trackers & IP68 Waterproof (Pink)",
+        "PTron Newly Launched Force X10 Bluetooth Calling Smartwatch with 1.7\" Full Touch Color Display, Real Heart Rate Monitor, SpO2, Watch Faces, 5 Days Runtime, Fitness Trackers & IP68 Waterproof (Blue)",
+        "PTron Newly Launched Force X10 Bluetooth Calling Smartwatch with 1.7\" Full Touch Display, Real Heart Rate Monitor, SpO2, Watch Faces, 5 Days Runtime, Health/Fitness Trackers & IP68 Waterproof (Black)"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "protect my tablet from scratches",
+      "group": "natural_language",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 8.618699968792498,
+      "top_3": [
+        "URAO 8 inch Kids Tablet, Android 10 Learning Tablets, Parental Control, Kidoz Installed, Eye Protection, 2GB+32GB, Quad Core Processor, Wi-Fi, Bluetooth, Tablet for Kids with Protective Case, Pink",
+        "Contixo Kids Tablet V9, 7-inch HD, Ages 3-7, Toddler Tablet with Camera, Parental Control - Android 10, 32GB, WiFi, Learning Tablet for Kids, Green",
+        "Kids Tablet 10.1 Inches, Quad Core Android 2GB+32GB Storage Dual Camera WiFi Bluetooth 1280 x 800 IPS Touch Screen for Kids APP Preinstalled & Parent Control Kids Learning Education, for Age 3-14"
+      ]
+    },
+    {
+      "method": "bm25_hits",
+      "query": "ទូរស័ព្ទដៃ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.015400000847876072,
+      "top_3": []
+    },
+    {
+      "method": "bm25_hits",
+      "query": "កាសស្តាប់ត្រចៀកឥតខ្សែ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.004400033503770828,
+      "top_3": []
+    },
+    {
+      "method": "bm25_hits",
+      "query": "ថ្មសាកបម្រុង",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.003400025889277458,
+      "top_3": []
+    },
+    {
+      "method": "bm25_hits",
+      "query": "កុំព្យូទ័រយួរដៃ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.002900022082030773,
+      "top_3": []
+    },
+    {
+      "method": "bm25_hits",
+      "query": "ទូរទស្សន៍ស្មាត",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.002700020559132099,
+      "top_3": []
+    },
+    {
+      "method": "bm25_hits",
+      "query": "នាឡិកាឆ្លាតវៃ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.002500019036233425,
+      "top_3": []
+    },
+    {
+      "method": "bm25_hits",
+      "query": "ឧបករណ៍បំពងសំឡេងប៊្លូធូស",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.002800021320581436,
+      "top_3": []
+    },
+    {
+      "method": "bm25_hits",
+      "query": "ក្តារចុចកុំព្យូទ័រ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.002500019036233425,
+      "top_3": []
+    },
+    {
+      "method": "bm25_hits",
+      "query": "ម៉ាស៊ីនព្រីន",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 0.002200016751885414,
+      "top_3": []
+    },
+    {
+      "method": "bm25_hits",
+      "query": "laptop សម្រាប់លេងហ្គេម",
+      "group": "khmer",
+      "P@5": 0.8,
+      "P@10": 0.7,
+      "R@10": 0.01364522417153996,
+      "F1@10": 0.026768642447418736,
+      "MAP@10": 0.62,
+      "MRR": 1.0,
+      "nDCG@10": 0.7720617383222417,
+      "ms/query": 19.990199944004416,
+      "top_3": [
+        "Aluminum Laptop|Tablet Adjustable Stand",
+        "RMN Cooling Laptop Stand Aloyminium",
+        "Neepho Desk Laptop Metal Standy"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "bluetooth speaker",
+      "group": "keyword",
+      "P@5": 0.8,
+      "P@10": 0.9,
+      "R@10": 0.08823529411764706,
+      "F1@10": 0.16071428571428573,
+      "MAP@10": 0.7071031746031746,
+      "MRR": 0.5,
+      "nDCG@10": 0.7799082337019198,
+      "ms/query": 2.373300027102232,
+      "top_3": [
+        "Anitech Speaker Wireless Bluetooth V 102 -BL1808 (V102BL1808)",
+        "JBL GO 5 | Ultra-Portable Bluetooth SpeakerJBL",
+        "Zebronics ZEB-COUNTY 3W Wireless Bluetooth Portable Speaker With Supporting Carry Handle, USB, SD Card, AUX, FM & Call Function. (Green)"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "wireless earbuds",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.025510204081632654,
+      "F1@10": 0.04975124378109453,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 178.53909998666495,
+      "top_3": [
+        "Wireless Earbuds, Bluetooth 5.3 Headphones 36Hrs Playtime Clear Call Earbuds with LED Power Display Bluetooth Earphones Built-in Mic Stereo Headset for Workout/Home/Office",
+        "iLive Truly Wire-Free Earbuds with Active Noise Canceling, Charging Case, Includes 3 Set of Ear Tips, Black (IAEBT600B)",
+        "Wireless Earbud, Bluetooth 5.3 Headphones Sport Wireless Bluetooth Earphones in Ear Noise Cancelling Earbud with Mic Deep Bass, Earhooks Ear Buds IP7 Waterproof 48H Headset for Running Gym[2022 New]"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "noise cancelling headphones",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.025510204081632654,
+      "F1@10": 0.04975124378109453,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 75.0527000054717,
+      "top_3": [
+        "Headset with Microphone for PC, Environmental Noise Canceling Over-Ear Computer Headphones for Laptop, USB Headset for PC Work, Comfort Wired Headset with Busy Light, Mute Switch & Volume Control",
+        "Silensys E7 PRO Active Noise Cancelling Headphones Bluetooth Headphones with Microphone Deep Bass Wireless Headphones Over Ear, Comfortable Fit, 30H Playtime for TV/Computer/Cellphone, Black",
+        "Bose QuietComfort 3 Acoustic Noise Cancelling Headphones, Black"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "gaming laptop",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.01949317738791423,
+      "F1@10": 0.03824091778202676,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 10.819100076332688,
+      "top_3": [
+        "Lenovo Flagship Legion Y540 Gaming Laptop 15.6\" FHD IPS 144Hz Display 9th Gen Intel Hexa-Core i7-9750H 16GB RAM 1TB SSD GeForce GTX 1660 Ti 6GB Backlit USB-C Dolby Win10 + HDMI Cable",
+        "HP Pavilion Gaming 16 Laptop PC, NVIDIA GeForce GTX 1650, Intel Core i5-10300H, 8GB DDR4 RAM, 512GB PCIe NVMe SSD, 16.1\" Full HD, Windows 10 Home, Backlit Keyboard (16-a0010nr, Shadow Black)",
+        "MSI 15.6\" GE63 Raider RGB-882 Gaming Laptop with Intel Core i7-9750H Processor, NVIDIA GeForce RTX 2060 Graphics, 32GB Memory, 1TB Hard Drive & Windows 10 Operating System"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "mechanical keyboard",
+      "group": "keyword",
+      "P@5": 0.6,
+      "P@10": 0.6,
+      "R@10": 0.00646551724137931,
+      "F1@10": 0.01279317697228145,
+      "MAP@10": 0.4647619047619047,
+      "MRR": 1.0,
+      "nDCG@10": 0.6621137423456801,
+      "ms/query": 76.77739998325706,
+      "top_3": [
+        "110 Keys Ultra-thin Scissor Silent Qwerty Keyboard Wired Slim Office Computer Silent Keyboard for PC Laptop Keyboard for Mac",
+        "Factory Direct Supply KB08 Wired Arabic Layout Keyboard High Quality Basic PC Office Keyboard New USB Interface Plastic Cheap",
+        "Book Cover Keyboard Slim- AI Key for Tab S9|S8|S7"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "power bank 20000mah",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.078125,
+      "F1@10": 0.14492753623188406,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 26.469199918210506,
+      "top_3": [
+        "30000 Power Bank 22.5W Fast Charging High Capacity Powerbank 20000mah 10000 Mah Power Bank",
+        "Christmas Gifts Custom Printed Power Bank 3000mAh 5000mAh ultra Slim Power Banks 2000mah Powerbanks Mobile Power Supply",
+        "Portable 3000mAh 5000mAh Metal Power Bank with Type-C Input Interface Free Logo 10W Output Charger for Cell Phone"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "4k smart tv",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.03546099290780142,
+      "F1@10": 0.06849315068493152,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 106.54680000152439,
+      "top_3": [
+        "SAMSUNG 55-Inch Class Crystal UHD TU-8000 Series - 4K HDR Smart TV with Alexa Built-in (UN55TU8000FXZA, 2020 Model)",
+        "Sony XBR55X850D 55-Inch 4K Ultra HD Smart TV (2016 model)",
+        "Sony 75 Inch 4K Ultra HD TV X80K Series: LED Smart Google TV with Dolby Vision HDR KD75X80K- Latest Model, Black"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "usb c fast charger",
+      "group": "keyword",
+      "P@5": 0.8,
+      "P@10": 0.8,
+      "R@10": 0.049689440993788817,
+      "F1@10": 0.0935672514619883,
+      "MAP@10": 0.745436507936508,
+      "MRR": 1.0,
+      "nDCG@10": 0.8512360941594272,
+      "ms/query": 10.133799980394542,
+      "top_3": [
+        "Original Sam Sung 45W USB-C Super Fast Charging S25 Ultra USB-C PD Fast Charger with Type-C to Type-C Fast Charging Data Cable",
+        "HWD 65W Fast Charging Universal USB C Charger with Built-in Cable Portable Wall Adapter for Laptop Phone Support PD3.0 UK Plug",
+        "Multi-Functional Desktop Power Strip 2A1C USB C Fast Charger US Plug 4 Outlet Socket with Integrated Extension Cord for Travel"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "iphone case",
+      "group": "keyword",
+      "P@5": 0.0,
+      "P@10": 0.4,
+      "R@10": 0.023952095808383235,
+      "F1@10": 0.04519774011299435,
+      "MAP@10": 0.11261904761904762,
+      "MRR": 0.14285714285714285,
+      "nDCG@10": 0.2726701556894781,
+      "ms/query": 18.072000006213784,
+      "top_3": [
+        "iPhone Duo Case –Sand",
+        "Nillkin Super Frosted Case iPhone Duo Series",
+        "iPhone Duo Case –Navy Blue"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "ipad case",
+      "group": "keyword",
+      "P@5": 0.6,
+      "P@10": 0.7,
+      "R@10": 0.06666666666666667,
+      "F1@10": 0.1217391304347826,
+      "MAP@10": 0.4675396825396826,
+      "MRR": 0.5,
+      "nDCG@10": 0.6214990811334172,
+      "ms/query": 11.250699986703694,
+      "top_3": [
+        "Wholesale Magnetic Detachable Keyboard Case for Apple iPad All Models With Touchpad and Backlit Keys",
+        "iPad Case for Air4",
+        "Flip Case iPad Pro 11″& 12.9″ 2018-2021"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "smartwatch",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 0.9,
+      "R@10": 0.05232558139534884,
+      "F1@10": 0.09890109890109891,
+      "MAP@10": 0.9,
+      "MRR": 1.0,
+      "nDCG@10": 0.9363792118010481,
+      "ms/query": 10.643300018273294,
+      "top_3": [
+        "Noise Pulse Buzz 1.69\" Bluetooth Calling Smart Watch with Call Function, 150 Watch Faces, 60 Sports Modes, Spo2 & Heart Rate Monitoring, Calling Smart Watch for Men & Women - Rose Pink",
+        "Fire-Boltt Ninja 3 Smartwatch Full Touch 1.69 \" & 60 Sports Modes with IP68, Sp02 Tracking, Over 100 Cloud based watch faces ( Silver )",
+        "Noise Pulse Buzz 1.69\" Bluetooth Calling Smart Watch with Call Function, 150 Watch Faces, 60 Sports Modes, Spo2 & Heart Rate Monitoring, Calling Smart Watch for Men & Women - Jet Black"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "printer",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.10638297872340426,
+      "F1@10": 0.1923076923076923,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 10.835499968379736,
+      "top_3": [
+        "Printer HP LaserJet MFP 136A (4ZB85A) 3-in-1 B/W A4 Print+Scan+Copy-USB (Toner: 110A) 1Y",
+        "Printer HP LaserJet MFP 136W (4ZB86A) 3-in-1 B/W A4 Print+Scan+Copy+Wi-fi (Toner: 110A)",
+        "Printer HP LaserJet MFP 139fnw (A0NU1A) 4-in-1 B/W A4 Print+Scan+Copy-Wireless/RJ45/USB (110A)"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "gaming monitor",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 0.7,
+      "R@10": 0.04216867469879518,
+      "F1@10": 0.07954545454545454,
+      "MAP@10": 0.67,
+      "MRR": 1.0,
+      "nDCG@10": 0.7909506325094736,
+      "ms/query": 15.16279997304082,
+      "top_3": [
+        "Gaming LED Monitor Dell 27\" G2722HS FHD (1920 x 1080)",
+        "Gaming LED Monitor Dell 32\" G3223Q 4K (3840 x 2160)",
+        "Curved Gaming LED Monitor Dell 23.6\" S2422HG FHD (1920x1080)"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "android tablet",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.03194888178913738,
+      "F1@10": 0.06191950464396285,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 10.933000012300909,
+      "top_3": [
+        "Tablet 64GB 10 Inch Tablet, Android 11 Tablets, 6000mAh Battery Quad Core HD Touch Screen Tableta Computer, with WiFi BT Google Play Android Tabletas. Black.",
+        "Tablet Android 10.0, 10 inch Tablets with 32GB Storage (128GB Expansion), 1280x800 IPS,Support Wireless Keyboard and Mouse, Wi-Fi, Bluetooth 4.2, GPS-Black, Good Gift for Mother's Day",
+        "Tablet Android 11 Tablets, 8 inch Tablet 2GB RAM, 32GB ROM Support 512GB Expand Computer Tablet PC, Quad-Core Processor, IPS Touch Screen, 2+5MP Dual Camera, 4300mah Battery, Wifi Tableta (Black)"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "mini pc",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.043668122270742356,
+      "F1@10": 0.08368200836820082,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 10.637999977916479,
+      "top_3": [
+        "Minisforum MS-S1 Max",
+        "Minisforum MS-02 Ultra",
+        "GMK NucBox K13"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "graphics card",
+      "group": "keyword",
+      "P@5": 0.6,
+      "P@10": 0.7,
+      "R@10": 0.030042918454935622,
+      "F1@10": 0.05761316872427984,
+      "MAP@10": 0.43476190476190474,
+      "MRR": 0.5,
+      "nDCG@10": 0.6004311286161025,
+      "ms/query": 10.785699938423932,
+      "top_3": [
+        "MSI 15.6\" GE63 Raider RGB-882 Gaming Laptop with Intel Core i7-9750H Processor, NVIDIA GeForce RTX 2060 Graphics, 32GB Memory, 1TB Hard Drive & Windows 10 Operating System",
+        "Intel Core Ultra 7 270K Plus",
+        "MSI GE66 Raider Gaming Laptop: 15.6\" 240Hz Display, Intel Core i7-10750H, NVIDIA GeForce RTX 2070 Super, 32GB RAM, 1TB NVMe SSD, Win10, Black (10SFS-670)"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "samsung galaxy phone",
+      "group": "brand",
+      "P@5": 1.0,
+      "P@10": 0.9,
+      "R@10": 0.0703125,
+      "F1@10": 0.13043478260869565,
+      "MAP@10": 0.89,
+      "MRR": 1.0,
+      "nDCG@10": 0.933745776545611,
+      "ms/query": 9.547699941322207,
+      "top_3": [
+        "Samsung Galaxy A37 5G (2026), Unlocked Android Smartphone, 128GB, AMOLED Display, Triple Camera, IP68, Slim Phone, 5000mAh Battery, US Version, US 1 Yr Warranty, Awesome Charcoal",
+        "SAMSUNG Galaxy A42 5G Cell Phone, Factory Unlocked Android Smartphone, 128GB, Multi Camera System, 6.6” Infinity-U Super AMOLED Display Screen, Long Batter Life, Expandable Storage, US Version, Black",
+        "Samsung Galaxy A57 5G 256GB, 8GB, Dual SIM International Awesome Navy Factory Unlocked for Global"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "lenovo thinkpad",
+      "group": "brand",
+      "P@5": 0.8,
+      "P@10": 0.4,
+      "R@10": 0.23529411764705882,
+      "F1@10": 0.29629629629629634,
+      "MAP@10": 0.38,
+      "MRR": 1.0,
+      "nDCG@10": 0.5541432109622958,
+      "ms/query": 10.882800095714629,
+      "top_3": [
+        "Lenovo ThinkPad P1 Gen 9 21UE000MGE",
+        "Lenovo ThinkPad E495 14\" Full HD Laptop, AMD Ryzen 5 3500U, 8GB Memory, 256GB SSD, Windows 10 Pro",
+        "Lenovo Newest ThinkPad X1 Extreme Gen 3 15.6” FHD IPS Display Business Laptop, Intel Hexa Core i7-10750H, 32GB RAM 1TB SSD, GeForce GTX 1650 Ti, Fingerprint, Windows 10 Pro | 32GB Tela USB Card"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "jbl speaker",
+      "group": "brand",
+      "P@5": 1.0,
+      "P@10": 0.9,
+      "R@10": 0.28125,
+      "F1@10": 0.4285714285714286,
+      "MAP@10": 0.89,
+      "MRR": 1.0,
+      "nDCG@10": 0.933745776545611,
+      "ms/query": 10.175199946388602,
+      "top_3": [
+        "JBL PartyBox Stage 320 | Portable Speaker Wheels (OFF: 20$)",
+        "JBL GO 5 | Ultra-Portable Bluetooth SpeakerJBL",
+        "JBL PartyBox On-the-Go 2"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "apple watch band",
+      "group": "brand",
+      "P@5": 0.8,
+      "P@10": 0.9,
+      "R@10": 0.054878048780487805,
+      "F1@10": 0.10344827586206896,
+      "MAP@10": 0.7071031746031746,
+      "MRR": 0.5,
+      "nDCG@10": 0.7799082337019198,
+      "ms/query": 12.720700004138052,
+      "top_3": [
+        "COTECi Silicon Sport Band for (All Size)",
+        "Apple Watch Series 12 42mm",
+        "Apple Watch Series 12 46mm"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "anker power bank",
+      "group": "brand",
+      "P@5": 0.8,
+      "P@10": 0.7,
+      "R@10": 1.0,
+      "F1@10": 0.8235294117647058,
+      "MAP@10": 0.873639455782313,
+      "MRR": 1.0,
+      "nDCG@10": 0.9492756620369743,
+      "ms/query": 9.49860003311187,
+      "top_3": [
+        "Anker Power Bank Laptop Charger 25K mAh (165W )",
+        "Anker Zalo Power Bank 10k mAh, 22.5W Cable built",
+        "ANKER Prime Power Bank (9.6K, 65W, Fusion)"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "something to listen to music while running",
+      "group": "natural_language",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.025510204081632654,
+      "F1@10": 0.04975124378109453,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 13.891000067815185,
+      "top_3": [
+        "Sony Extra Bass Bluetooth Headphones, Best Wireless Sports Earbuds with Mic/Microphone, IPX4 Splashproof Stereo Comfort Gym Running Workout up to 8.5 Hour Battery, Black (International Version)",
+        "Konnek Stein Wireless Earbuds, Bluetooth Ear Buds in-Ear Headband Headphones, 6 Hrs Playtime V5.0 Wireless Headset Sport Earbuds w/Mic for Gym Running Compatible with iPhone Samsung Android, Black",
+        "Bose SIE2i Sport Headphones - Purple"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "portable battery to charge my phone when traveling",
+      "group": "natural_language",
+      "P@5": 0.6,
+      "P@10": 0.5,
+      "R@10": 0.0390625,
+      "F1@10": 0.07246376811594203,
+      "MAP@10": 0.40714285714285714,
+      "MRR": 1.0,
+      "nDCG@10": 0.6059848036189865,
+      "ms/query": 11.41869998537004,
+      "top_3": [
+        "Portable Charger, 65W Power Bank Fast Charging, USB C Battery Pack With Built in Cable, 4 Outputs Powerbank, Travel Essentials Compatible with iPhone 17 16 15 14 13 iPad MacBook Pro Samsung Dell XPS",
+        "charmast Portable Charger Built-in Cables, 20000mAh Power Bank 6-Output",
+        "Trending Universal 6000mAh Portable Shared Power Bank Mobile Phone Triple USB Fast Charging External Battery for Smartphones"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "big screen to watch movies in the living room",
+      "group": "natural_language",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.03546099290780142,
+      "F1@10": 0.06849315068493152,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 10.94459998421371,
+      "top_3": [
+        "RCA RTU5540 55-inch 4K UHD LED HDTV, 4 HDMI Ports",
+        "Kodak 126 cm (50 inches) Bezel-Less Design Series 4K Ultra HD Smart Android LED TV 50UHDX7XPROBL (Black)",
+        "SAMSUNG M5 Series 27-Inch FHD 1080p Smart Monitor & Streaming TV (Tuner-Free), Netflix, HBO, Prime Video, & More, Apple Airplay, Bluetooth, Built-in Speakers, Remote Included (LS27AM500NNXZA)"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "cheap phone with a big battery",
+      "group": "natural_language",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.014534883720930232,
+      "F1@10": 0.028653295128939826,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 10.076700011268258,
+      "top_3": [
+        "USHINING 4G LTE Unlocked Senior Flip Phone Dual Standby Seniors Cell Phone SOS Big Button Senior Basic Phone for Elderly 2.4 Inch Screen Unlocked Feature Cell Phone with Charging Dock (Blue)",
+        "Sudroid Unlocked Mini Smartphone, 2.5 Inch The World's Smallest Cell Phone 3G Network Premium Child Phone Quad Core Small Phone (Black)",
+        "Huness 18 PM 16+1TB 7000mAh Battery 5G Unlocked Cell Phone (Pink)"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "computer for office work",
+      "group": "natural_language",
+      "P@5": 0.6,
+      "P@10": 0.7,
+      "R@10": 0.015217391304347827,
+      "F1@10": 0.029787234042553193,
+      "MAP@10": 0.5347619047619048,
+      "MRR": 1.0,
+      "nDCG@10": 0.7257345305446318,
+      "ms/query": 10.015000007115304,
+      "top_3": [
+        "Ubuntu 22.04 - 64Bit Linux Operating System - That Powers Millions of PCs and laptops Around The World",
+        "Microsoft Surface Laptop Studio - 14.4\" Touchscreen - Intel® Core™ i7 - 32GB Memory - 2TB SSD - Platinum",
+        "Microsoft Surface Book 2 13.5\" (Intel Core i7, 8GB RAM, 256 GB)"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "fitness tracker that counts steps",
+      "group": "natural_language",
+      "P@5": 0.8,
+      "P@10": 0.9,
+      "R@10": 0.05232558139534884,
+      "F1@10": 0.09890109890109891,
+      "MAP@10": 0.815436507936508,
+      "MRR": 1.0,
+      "nDCG@10": 0.905211635630449,
+      "ms/query": 10.602799942716956,
+      "top_3": [
+        "Fire-Boltt Phoenix Smart Watch with Bluetooth Calling 1.3\",120+ Sports Modes, 240*240 PX High Res with SpO2, Heart Rate Monitoring & IP67 Rating",
+        "10WeRun Id-116 Bluetooth Smartwatch Wireless Fitness Band for Boys, Girls, Men, Women & Kids",
+        "KOSPET Smart Watch ORB"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "protect my tablet from scratches",
+      "group": "natural_language",
+      "P@5": 0.0,
+      "P@10": 0.2,
+      "R@10": 0.01904761904761905,
+      "F1@10": 0.03478260869565218,
+      "MAP@10": 0.0325,
+      "MRR": 0.125,
+      "nDCG@10": 0.13305201013572898,
+      "ms/query": 10.769600048661232,
+      "top_3": [
+        "Contixo Kids Tablet K101A, 10-inch HD, Ages 3-7 Toddler Tablet with Camera, Parental Control, Android 10, 16GB, WiFi, Learning Tablet for Children with Teachers Approved Apps and Kid-Proof Case, Red",
+        "Kids Tablet 10.1 Inches, Quad Core Android 2GB+32GB Storage Dual Camera WiFi Bluetooth 1280 x 800 IPS Touch Screen for Kids APP Preinstalled & Parent Control Kids Learning Education, for Age 3-14",
+        "Azpen 7\" Kids Tablet Android 10 OS Pre-Installed Games apps Dual Cameras Protective Case Parent Control"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "ទូរស័ព្ទដៃ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 11.338400072418153,
+      "top_3": [
+        "JBL BooM Box-3 ធានា១ឆ្នាំ",
+        "JBL BooM Box-2 ធានា១ឆ្នាំ",
+        "JBL Clip5 ធានា១ឆ្នាំ"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "កាសស្តាប់ត្រចៀកឥតខ្សែ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 8.770699962042272,
+      "top_3": [
+        "JBL BooM Box-3 ធានា១ឆ្នាំ",
+        "JBL BooM Box-2 ធានា១ឆ្នាំ",
+        "JBL Clip5 ធានា១ឆ្នាំ"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "ថ្មសាកបម្រុង",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 9.135799948126078,
+      "top_3": [
+        "JBL BooM Box-3 ធានា១ឆ្នាំ",
+        "JBL BooM Box-2 ធានា១ឆ្នាំ",
+        "JBL Clip5 ធានា១ឆ្នាំ"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "កុំព្យូទ័រយួរដៃ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 9.056700044311583,
+      "top_3": [
+        "JBL BooM Box-3 ធានា១ឆ្នាំ",
+        "JBL BooM Box-2 ធានា១ឆ្នាំ",
+        "JBL Clip5 ធានា១ឆ្នាំ"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "ទូរទស្សន៍ស្មាត",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.2,
+      "R@10": 0.0070921985815602835,
+      "F1@10": 0.0136986301369863,
+      "MAP@10": 0.0365079365079365,
+      "MRR": 0.14285714285714285,
+      "nDCG@10": 0.13961814555374907,
+      "ms/query": 11.169000063091516,
+      "top_3": [
+        "JBL BooM Box-3 ធានា១ឆ្នាំ",
+        "JBL BooM Box-2 ធានា១ឆ្នាំ",
+        "JBL Clip5 ធានា១ឆ្នាំ"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "នាឡិកាឆ្លាតវៃ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.1,
+      "R@10": 0.005813953488372093,
+      "F1@10": 0.010989010989010988,
+      "MAP@10": 0.0125,
+      "MRR": 0.125,
+      "nDCG@10": 0.06943122193677727,
+      "ms/query": 10.305700008757412,
+      "top_3": [
+        "JBL BooM Box-3 ធានា១ឆ្នាំ",
+        "JBL BooM Box-2 ធានា១ឆ្នាំ",
+        "JBL Clip5 ធានា១ឆ្នាំ"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "ឧបករណ៍បំពងសំឡេងប៊្លូធូស",
+      "group": "khmer",
+      "P@5": 0.8,
+      "P@10": 0.5,
+      "R@10": 0.049019607843137254,
+      "F1@10": 0.08928571428571427,
+      "MAP@10": 0.4633333333333334,
+      "MRR": 1.0,
+      "nDCG@10": 0.6325414799409711,
+      "ms/query": 10.242999996989965,
+      "top_3": [
+        "JBL BooM Box-3 ធានា១ឆ្នាំ",
+        "JBL BooM Box-2 ធានា១ឆ្នាំ",
+        "JBL Clip5 ធានា១ឆ្នាំ"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "ក្តារចុចកុំព្យូទ័រ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.1,
+      "R@10": 0.010638297872340425,
+      "F1@10": 0.01923076923076923,
+      "MAP@10": 0.01,
+      "MRR": 0.1,
+      "nDCG@10": 0.06362078819895171,
+      "ms/query": 10.834000073373318,
+      "top_3": [
+        "JBL BooM Box-3 ធានា១ឆ្នាំ",
+        "JBL BooM Box-2 ធានា១ឆ្នាំ",
+        "JBL Clip5 ធានា១ឆ្នាំ"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "ម៉ាស៊ីនព្រីន",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 10.270000086165965,
+      "top_3": [
+        "JBL BooM Box-3 ធានា១ឆ្នាំ",
+        "JBL BooM Box-2 ធានា១ឆ្នាំ",
+        "JBL Clip5 ធានា១ឆ្នាំ"
+      ]
+    },
+    {
+      "method": "dense",
+      "query": "laptop សម្រាប់លេងហ្គេម",
+      "group": "khmer",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.01949317738791423,
+      "F1@10": 0.03824091778202676,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 10.914399987086654,
+      "top_3": [
+        "HP 15.6\" Laptop with Intel 4-core CPU, 15.6\" HD LED Display, Intel Quad-core Processor, Bluetooth and Wi-Fi, HDMI, Long Battery Life, Windows 11 Home in S Mode(16GB RAM | 1TB SSD)",
+        "HP P Laptop, 17'' HD+ Anti-Glare Screen, 11th Gen Intel Core i5-1135G7, Iris Xe Graphics, Long Battery Life, Webcam, HDMI, Mics, Windows 11 Home, Silver, Microfiber Cloth (16GB RAM | 512GB SSD)",
+        "Tanoshi Scholar Kids Computer a Kids Laptop for Ages 6-12, 10.1\" HD Touchscreen Display (Purple)"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "bluetooth speaker",
+      "group": "keyword",
+      "P@5": 0.8,
+      "P@10": 0.8,
+      "R@10": 0.0784313725490196,
+      "F1@10": 0.14285714285714285,
+      "MAP@10": 0.5877777777777778,
+      "MRR": 0.5,
+      "nDCG@10": 0.7065443116025597,
+      "ms/query": 5.453199963085353,
+      "top_3": [
+        "Anitech Speaker Wireless Bluetooth V 102 -BL1808 (V102BL1808)",
+        "ANCOON Speakers Bluetooth Wireless: 80W(Peak) Loud Speaker with Bass, 20H Playtime, IPX6 Waterproof, Large Jobsite Speakers for Work, Outdoor, Workshop, Garage, Portable Speaker with TWS (Yellow)",
+        "TCS1020 Wireless Bluetooth Speaker"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "wireless earbuds",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.025510204081632654,
+      "F1@10": 0.04975124378109453,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 12.95639993622899,
+      "top_3": [
+        "Wireless Earbuds, Bluetooth 5.3 Headphones 36Hrs Playtime Clear Call Earbuds with LED Power Display Bluetooth Earphones Built-in Mic Stereo Headset for Workout/Home/Office",
+        "Hntmao True Wireless Earbuds, IPX6 Waterprof Bluetoth Earbuds, 30H Cyclic Playtime Headphones with Charging Case and mic for iPhone Android, in-Ear Stereo Earphones Headset for Sport Green",
+        "BLXBUDS G2 Wireless Earbuds - Wireless Bluetooth Headphones with Charging Case | TWS Dual-Stereo Earphones | Bluetooth Earbuds with Microphone for iPhone and Android | Up to 6 Hours Battery Life"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "noise cancelling headphones",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.025510204081632654,
+      "F1@10": 0.04975124378109453,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 11.03499997407198,
+      "top_3": [
+        "Silensys E7 PRO Active Noise Cancelling Headphones Bluetooth Headphones with Microphone Deep Bass Wireless Headphones Over Ear, Comfortable Fit, 30H Playtime for TV/Computer/Cellphone, Black",
+        "Soundcore Space 2 | ANC Headphones",
+        "Sony WH-1000XM6| Wireless ANC (OFF: $45+15$)"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "gaming laptop",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.01949317738791423,
+      "F1@10": 0.03824091778202676,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 17.21029996406287,
+      "top_3": [
+        "HP Pavilion Gaming 16 Laptop PC, NVIDIA GeForce GTX 1650, Intel Core i5-10300H, 8GB DDR4 RAM, 512GB PCIe NVMe SSD, 16.1\" Full HD, Windows 10 Home, Backlit Keyboard (16-a0010nr, Shadow Black)",
+        "Asus TUF Gaming 16 FX610J",
+        "Acer - Nitro 5 15.6\" Laptop - Intel Core i5 --10300H 8GB Memory - NVIDIA GeForce GTX 1650 - 256GB SSD - Obsidian Black"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "mechanical keyboard",
+      "group": "keyword",
+      "P@5": 0.8,
+      "P@10": 0.8,
+      "R@10": 0.008620689655172414,
+      "F1@10": 0.017057569296375266,
+      "MAP@10": 0.7268253968253968,
+      "MRR": 1.0,
+      "nDCG@10": 0.8454256604216017,
+      "ms/query": 11.536499951034784,
+      "top_3": [
+        "Custom OEM ODM Mechanical Keyboard Factory Sale 75% Layout RGB Backlit Hot-swap Gaming Keyboard with Display&Knob",
+        "New Mechanical ATK RS7 Air Series Esports Hall Effect Keyboard TLK Aluminum Wired RGB Backlit Gaming Keyboard with 81keys",
+        "Fantech MK874V2 Swappable RGB Backlit Red Switch 63 Keys Mechanical Gaming Keyboard 60 Percent Black Mechanical Keyboard"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "power bank 20000mah",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.078125,
+      "F1@10": 0.14492753623188406,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 12.79069995507598,
+      "top_3": [
+        "30000 Power Bank 22.5W Fast Charging High Capacity Powerbank 20000mah 10000 Mah Power Bank",
+        "Tecno 20000mAh 100W Super Fast Charge Power Bank PB05",
+        "Cross-border Wholesale Power Bank Built-in Cable 20000mAh Fast Charging Convenient Large-capacity Mobile Power Source Gift Model"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "4k smart tv",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.03546099290780142,
+      "F1@10": 0.06849315068493152,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 10.951100033707917,
+      "top_3": [
+        "SAMSUNG 55-Inch Class Crystal UHD TU-8000 Series - 4K HDR Smart TV with Alexa Built-in (UN55TU8000FXZA, 2020 Model)",
+        "Sony X85J 50 Inch TV: 4K Ultra HD LED Smart Google TV with Native 120HZ Refresh Rate, Dolby Vision HDR, and Alexa Compatibility KD50X85J- 2021 Model , Black",
+        "SAMSUNG 43\" 4K Smart LED TV, 2018 Model"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "usb c fast charger",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.062111801242236024,
+      "F1@10": 0.11695906432748539,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 13.496500090695918,
+      "top_3": [
+        "Original Sam Sung 45W USB-C Super Fast Charging S25 Ultra USB-C PD Fast Charger with Type-C to Type-C Fast Charging Data Cable",
+        "Original 25W 45W 65W USB-C Fast Charging EU Port with 5A Fast Wall Charger Cable for Samsung Charger S24 S25 S26 Ultra",
+        "SOVA 25W USB C Fast Charger PD PPS Wall Charger Type C Power Adapter 100-240V OEM Wholesale Factory Supplier"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "iphone case",
+      "group": "keyword",
+      "P@5": 0.6,
+      "P@10": 0.8,
+      "R@10": 0.04790419161676647,
+      "F1@10": 0.0903954802259887,
+      "MAP@10": 0.5142063492063492,
+      "MRR": 0.3333333333333333,
+      "nDCG@10": 0.6410457898283652,
+      "ms/query": 10.687700007110834,
+      "top_3": [
+        "iPhone Duo Case –Sand",
+        "iPhone Duo Case –Navy Blue",
+        "Silicon Case iPhone 12 Pro (Original: OFF $30)"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "ipad case",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 0.8,
+      "R@10": 0.0761904761904762,
+      "F1@10": 0.13913043478260873,
+      "MAP@10": 0.7675,
+      "MRR": 1.0,
+      "nDCG@10": 0.8603818544462508,
+      "ms/query": 9.038600022904575,
+      "top_3": [
+        "iPad Case for Air4",
+        "iPad Standy Case for iPad Mini 6",
+        "iPad Standy Case for iPad Pro 11|12.9"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "smartwatch",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.05813953488372093,
+      "F1@10": 0.10989010989010987,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 11.486999923363328,
+      "top_3": [
+        "Noise Pulse Buzz 1.69\" Bluetooth Calling Smart Watch with Call Function, 150 Watch Faces, 60 Sports Modes, Spo2 & Heart Rate Monitoring, Calling Smart Watch for Men & Women - Rose Pink",
+        "Noise Pulse Buzz 1.69\" Bluetooth Calling Smart Watch with Call Function, 150 Watch Faces, 60 Sports Modes, Spo2 & Heart Rate Monitoring, Calling Smart Watch for Men & Women - Jet Black",
+        "Fire-Boltt Ninja 3 Smartwatch Full Touch 1.69 \" & 60 Sports Modes with IP68, Sp02 Tracking, Over 100 Cloud based watch faces ( Silver )"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "printer",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.10638297872340426,
+      "F1@10": 0.1923076923076923,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 10.995800024829805,
+      "top_3": [
+        "Printer HP LaserJet Enterprise M406DN (Print only)(BW)(A4)(3PZ15A)(Toner 76A or 76X) *No USB CB*(1Y)",
+        "Printer HP LaserJet MFP 136A (4ZB85A) 3-in-1 B/W A4 Print+Scan+Copy-USB (Toner: 110A) 1Y",
+        "Printer HP LaserJet 108A-B/W Print Only-A4-USB (4ZB79A) (Toner 110A) (1Y)"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "gaming monitor",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 0.8,
+      "R@10": 0.04819277108433735,
+      "F1@10": 0.09090909090909091,
+      "MAP@10": 0.788888888888889,
+      "MRR": 1.0,
+      "nDCG@10": 0.8669479898642709,
+      "ms/query": 12.334999977611005,
+      "top_3": [
+        "Samsung 24-inch(60.46cm) FHD Monitor, IPS, 75 Hz, Bezel Less Design, AMD FreeSync, Flicker Free, HDMI, D-sub, (LF24T350FHWXXL, Dark Blue Gray)",
+        "Gaming LED Monitor Dell 27\" G2722HS FHD (1920 x 1080)",
+        "Gaming LED Monitor Dell 32\" G3223Q 4K (3840 x 2160)"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "android tablet",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.03194888178913738,
+      "F1@10": 0.06191950464396285,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 9.947900078259408,
+      "top_3": [
+        "Tablet Android 10.0, 10 inch Tablets with 32GB Storage (128GB Expansion), 1280x800 IPS,Support Wireless Keyboard and Mouse, Wi-Fi, Bluetooth 4.2, GPS-Black, Good Gift for Mother's Day",
+        "Tablet Android 11 Tablets, 8 inch Tablet 2GB RAM, 32GB ROM Support 512GB Expand Computer Tablet PC, Quad-Core Processor, IPS Touch Screen, 2+5MP Dual Camera, 4300mah Battery, Wifi Tableta (Black)",
+        "Tablet 64GB 10 Inch Tablet, Android 11 Tablets, 6000mAh Battery Quad Core HD Touch Screen Tableta Computer, with WiFi BT Google Play Android Tabletas. Black."
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "mini pc",
+      "group": "keyword",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.043668122270742356,
+      "F1@10": 0.08368200836820082,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 8.316499995999038,
+      "top_3": [
+        "GMK NucBox M8",
+        "Minisforum Mars Series MC560",
+        "Minisforum MS-02 Ultra"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "graphics card",
+      "group": "keyword",
+      "P@5": 0.6,
+      "P@10": 0.4,
+      "R@10": 0.017167381974248927,
+      "F1@10": 0.03292181069958848,
+      "MAP@10": 0.2583333333333333,
+      "MRR": 0.5,
+      "nDCG@10": 0.4220949603708207,
+      "ms/query": 10.919000022113323,
+      "top_3": [
+        "MSI 15.6\" GE63 Raider RGB-882 Gaming Laptop with Intel Core i7-9750H Processor, NVIDIA GeForce RTX 2060 Graphics, 32GB Memory, 1TB Hard Drive & Windows 10 Operating System",
+        "KFA2 GeForce RTX 5070 Ti HoF Gaming",
+        "PNY GeForce RTX 5060 Ti 8G"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "samsung galaxy phone",
+      "group": "brand",
+      "P@5": 1.0,
+      "P@10": 0.9,
+      "R@10": 0.0703125,
+      "F1@10": 0.13043478260869565,
+      "MAP@10": 0.9,
+      "MRR": 1.0,
+      "nDCG@10": 0.9363792118010481,
+      "ms/query": 9.765799972228706,
+      "top_3": [
+        "SAMSUNG Galaxy A42 5G Cell Phone, Factory Unlocked Android Smartphone, 128GB, Multi Camera System, 6.6” Infinity-U Super AMOLED Display Screen, Long Batter Life, Expandable Storage, US Version, Black",
+        "Samsung Galaxy S26 Ultra, Unlocked Android Smartphone, 512GB, Black",
+        "Samsung Galaxy A51 5G | A516U | 128GB | Single SIM | Android Smartphone | Prism Crush Blue - Verizon Locked - (Renewed)"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "lenovo thinkpad",
+      "group": "brand",
+      "P@5": 1.0,
+      "P@10": 0.9,
+      "R@10": 0.5294117647058824,
+      "F1@10": 0.6666666666666667,
+      "MAP@10": 0.89,
+      "MRR": 1.0,
+      "nDCG@10": 0.933745776545611,
+      "ms/query": 8.751200046390295,
+      "top_3": [
+        "Lenovo ThinkPad P1 Gen 9 21UE000MGE",
+        "Lenovo ThinkPad E495 14\" Full HD Laptop, AMD Ryzen 5 3500U, 8GB Memory, 256GB SSD, Windows 10 Pro",
+        "Lenovo ThinkPad X240 12.5-Inch Laptop (20AL008YUS)"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "jbl speaker",
+      "group": "brand",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.3125,
+      "F1@10": 0.47619047619047616,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 10.965799912810326,
+      "top_3": [
+        "JBL GO 5 | Ultra-Portable Bluetooth SpeakerJBL",
+        "JBL PartyBox On-the-Go 2",
+        "JBL PartyBox Stage 320 | Portable Speaker Wheels (OFF: 20$)"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "apple watch band",
+      "group": "brand",
+      "P@5": 0.8,
+      "P@10": 0.9,
+      "R@10": 0.054878048780487805,
+      "F1@10": 0.10344827586206896,
+      "MAP@10": 0.7071031746031746,
+      "MRR": 0.5,
+      "nDCG@10": 0.7799082337019198,
+      "ms/query": 9.469600045122206,
+      "top_3": [
+        "COTECi Silicon Sport Band for (All Size)",
+        "10WeRun Id-116 Bluetooth Smartwatch Wireless Fitness Band for Boys, Girls, Men, Women & Kids",
+        "Apple Watch 11 Milanese Loop"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "anker power bank",
+      "group": "brand",
+      "P@5": 1.0,
+      "P@10": 0.7,
+      "R@10": 1.0,
+      "F1@10": 0.8235294117647058,
+      "MAP@10": 0.961734693877551,
+      "MRR": 1.0,
+      "nDCG@10": 0.9888009031441519,
+      "ms/query": 12.605699943378568,
+      "top_3": [
+        "Anker Power Bank Zalo 45W Cable Built 20k mAh",
+        "Anker Zalo Power Bank 10k mAh, 22.5W Cable built",
+        "Anker Zalo Power Bank Cable built 20kmAh, 22.5W"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "something to listen to music while running",
+      "group": "natural_language",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.025510204081632654,
+      "F1@10": 0.04975124378109453,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 12.252299929969013,
+      "top_3": [
+        "Sony Extra Bass Bluetooth Headphones, Best Wireless Sports Earbuds with Mic/Microphone, IPX4 Splashproof Stereo Comfort Gym Running Workout up to 8.5 Hour Battery, Black (International Version)",
+        "Bone Conduction Headphones, Ultralight Swimming Headphones IP68 Waterproof Bluetooth 5.0 Open Ear Wireless Sports Headset with MP3 Player & 8G Memory for Swimming Running Cycling Driving Jogging",
+        "Billboard Bluetooth Wireless Folding Headphones With Enhanced Bass, Controls, and Microphone - Black"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "portable battery to charge my phone when traveling",
+      "group": "natural_language",
+      "P@5": 0.8,
+      "P@10": 0.7,
+      "R@10": 0.0546875,
+      "F1@10": 0.10144927536231883,
+      "MAP@10": 0.594047619047619,
+      "MRR": 1.0,
+      "nDCG@10": 0.7542686714597936,
+      "ms/query": 14.375600032508373,
+      "top_3": [
+        "charmast Portable Charger Built-in Cables, 20000mAh Power Bank 6-Output",
+        "Portable Charger, 65W Power Bank Fast Charging, USB C Battery Pack With Built in Cable, 4 Outputs Powerbank, Travel Essentials Compatible with iPhone 17 16 15 14 13 iPad MacBook Pro Samsung Dell XPS",
+        "Samsung Wireless Dous Charger (OFF-$10)"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "big screen to watch movies in the living room",
+      "group": "natural_language",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.03546099290780142,
+      "F1@10": 0.06849315068493152,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 12.612399994395673,
+      "top_3": [
+        "SAMSUNG 75-Inch Class QLED 4K The Frame LS03B Series, Quantum HDR, Art Mode, Anti-Reflection Matte Display, Slim Fit Wall Mount Included, Smart TV w/ Alexa Built-In (QN75LS03BAFXZA, Latest Model)",
+        "TCL 50\" Class 5-Series 4K QLED Dolby Vision HDR Smart Google TV - 50S546, 2022 Model,Black",
+        "SAMSUNG M5 Series 27-Inch FHD 1080p Smart Monitor & Streaming TV (Tuner-Free), Netflix, HBO, Prime Video, & More, Apple Airplay, Bluetooth, Built-in Speakers, Remote Included (LS27AM500NNXZA)"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "cheap phone with a big battery",
+      "group": "natural_language",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.014534883720930232,
+      "F1@10": 0.028653295128939826,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 9.911299915984273,
+      "top_3": [
+        "USHINING 4G LTE Unlocked Senior Flip Phone Dual Standby Seniors Cell Phone SOS Big Button Senior Basic Phone for Elderly 2.4 Inch Screen Unlocked Feature Cell Phone with Charging Dock (Blue)",
+        "XGODY X14 Unlocked Smartphones, 6.52 Inch Large Screen 4G Dual Sim Mobile Phones, Dual 5MP + 256GB Extended Storage Cheap Cell Phones, Android 9.0 OS, 3000mAh Massive Battery, Face Recognition (Black)",
+        "Blackview Unlocked Cell Phone, A55, 4G Dual SIM Unlocked Phones Android 11, 3GB+16GB ROM Storage 128GB Expandable Mobile Phones, 6.5\" HD Display+, 4780mAh Battery, Support AT&T, Cricket, T-Mobile"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "computer for office work",
+      "group": "natural_language",
+      "P@5": 0.4,
+      "P@10": 0.6,
+      "R@10": 0.013043478260869565,
+      "F1@10": 0.025531914893617016,
+      "MAP@10": 0.3084126984126984,
+      "MRR": 0.5,
+      "nDCG@10": 0.5063209639325834,
+      "ms/query": 9.438999928534031,
+      "top_3": [
+        "SAMSUNG M5 Series 27-Inch FHD 1080p Smart Monitor & Streaming TV (Tuner-Free), Netflix, HBO, Prime Video, & More, Apple Airplay, Bluetooth, Built-in Speakers, Remote Included (LS27AM500NNXZA)",
+        "Ubuntu 22.04 - 64Bit Linux Operating System - That Powers Millions of PCs and laptops Around The World",
+        "Computer Keyboard for PC Laptop Desktop Home Office Typing Compact Slim Design Accessories"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "fitness tracker that counts steps",
+      "group": "natural_language",
+      "P@5": 0.8,
+      "P@10": 0.9,
+      "R@10": 0.05232558139534884,
+      "F1@10": 0.09890109890109891,
+      "MAP@10": 0.8354365079365079,
+      "MRR": 1.0,
+      "nDCG@10": 0.914856882358379,
+      "ms/query": 12.38470000680536,
+      "top_3": [
+        "10WeRun Id-116 Bluetooth Smartwatch Wireless Fitness Band for Boys, Girls, Men, Women & Kids",
+        "Nothing CMF Watch 3 Pro",
+        "Fire-Boltt Phoenix Smart Watch with Bluetooth Calling 1.3\",120+ Sports Modes, 240*240 PX High Res with SpO2, Heart Rate Monitoring & IP67 Rating"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "protect my tablet from scratches",
+      "group": "natural_language",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 11.256800033152103,
+      "top_3": [
+        "Contixo Kids Tablet K101A, 10-inch HD, Ages 3-7 Toddler Tablet with Camera, Parental Control, Android 10, 16GB, WiFi, Learning Tablet for Children with Teachers Approved Apps and Kid-Proof Case, Red",
+        "Kids Tablet 10.1 Inches, Quad Core Android 2GB+32GB Storage Dual Camera WiFi Bluetooth 1280 x 800 IPS Touch Screen for Kids APP Preinstalled & Parent Control Kids Learning Education, for Age 3-14",
+        "Contixo Kids Tablet V9, 7-inch HD, Ages 3-7, Toddler Tablet with Camera, Parental Control - Android 10, 32GB, WiFi, Learning Tablet for Kids, Green"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "ទូរស័ព្ទដៃ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 10.114599950611591,
+      "top_3": [
+        "JBL BooM Box-3 ធានា១ឆ្នាំ",
+        "JBL BooM Box-2 ធានា១ឆ្នាំ",
+        "JBL Clip5 ធានា១ឆ្នាំ"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "កាសស្តាប់ត្រចៀកឥតខ្សែ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 7.839299971237779,
+      "top_3": [
+        "JBL BooM Box-3 ធានា១ឆ្នាំ",
+        "JBL BooM Box-2 ធានា១ឆ្នាំ",
+        "JBL Clip5 ធានា១ឆ្នាំ"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "ថ្មសាកបម្រុង",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 8.447299944236875,
+      "top_3": [
+        "JBL BooM Box-3 ធានា១ឆ្នាំ",
+        "JBL BooM Box-2 ធានា១ឆ្នាំ",
+        "JBL Clip5 ធានា១ឆ្នាំ"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "កុំព្យូទ័រយួរដៃ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 9.609199943952262,
+      "top_3": [
+        "JBL BooM Box-3 ធានា១ឆ្នាំ",
+        "JBL BooM Box-2 ធានា១ឆ្នាំ",
+        "JBL Clip5 ធានា១ឆ្នាំ"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "ទូរទស្សន៍ស្មាត",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.2,
+      "R@10": 0.0070921985815602835,
+      "F1@10": 0.0136986301369863,
+      "MAP@10": 0.0365079365079365,
+      "MRR": 0.14285714285714285,
+      "nDCG@10": 0.13961814555374907,
+      "ms/query": 10.426699998788536,
+      "top_3": [
+        "JBL BooM Box-3 ធានា១ឆ្នាំ",
+        "JBL BooM Box-2 ធានា១ឆ្នាំ",
+        "JBL Clip5 ធានា១ឆ្នាំ"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "នាឡិកាឆ្លាតវៃ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.1,
+      "R@10": 0.005813953488372093,
+      "F1@10": 0.010989010989010988,
+      "MAP@10": 0.0125,
+      "MRR": 0.125,
+      "nDCG@10": 0.06943122193677727,
+      "ms/query": 9.810699964873493,
+      "top_3": [
+        "JBL BooM Box-3 ធានា១ឆ្នាំ",
+        "JBL BooM Box-2 ធានា១ឆ្នាំ",
+        "JBL Clip5 ធានា១ឆ្នាំ"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "ឧបករណ៍បំពងសំឡេងប៊្លូធូស",
+      "group": "khmer",
+      "P@5": 0.8,
+      "P@10": 0.5,
+      "R@10": 0.049019607843137254,
+      "F1@10": 0.08928571428571427,
+      "MAP@10": 0.4633333333333334,
+      "MRR": 1.0,
+      "nDCG@10": 0.6325414799409711,
+      "ms/query": 8.481300086714327,
+      "top_3": [
+        "JBL BooM Box-3 ធានា១ឆ្នាំ",
+        "JBL BooM Box-2 ធានា១ឆ្នាំ",
+        "JBL Clip5 ធានា១ឆ្នាំ"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "ក្តារចុចកុំព្យូទ័រ",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.1,
+      "R@10": 0.010638297872340425,
+      "F1@10": 0.01923076923076923,
+      "MAP@10": 0.01,
+      "MRR": 0.1,
+      "nDCG@10": 0.06362078819895171,
+      "ms/query": 10.055400081910193,
+      "top_3": [
+        "JBL BooM Box-3 ធានា១ឆ្នាំ",
+        "JBL BooM Box-2 ធានា១ឆ្នាំ",
+        "JBL Clip5 ធានា១ឆ្នាំ"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "ម៉ាស៊ីនព្រីន",
+      "group": "khmer",
+      "P@5": 0.0,
+      "P@10": 0.0,
+      "R@10": 0.0,
+      "F1@10": 0.0,
+      "MAP@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0,
+      "ms/query": 8.869099896401167,
+      "top_3": [
+        "JBL BooM Box-3 ធានា១ឆ្នាំ",
+        "JBL BooM Box-2 ធានា១ឆ្នាំ",
+        "JBL Clip5 ធានា១ឆ្នាំ"
+      ]
+    },
+    {
+      "method": "hybrid",
+      "query": "laptop សម្រាប់លេងហ្គេម",
+      "group": "khmer",
+      "P@5": 1.0,
+      "P@10": 1.0,
+      "R@10": 0.01949317738791423,
+      "F1@10": 0.03824091778202676,
+      "MAP@10": 1.0,
+      "MRR": 1.0,
+      "nDCG@10": 1.0,
+      "ms/query": 11.741299997083843,
+      "top_3": [
+        "RMN Cooling Laptop Stand Aloyminium",
+        "Lenovo - 300W Gen 3-2-in-1 Educational Computer - Laptop for Students - AMD 3015e Dual-Core Processor - 11.6\" HD Touchscreen Display - 4GB Memory - 64GB Storage - Windows 10 Pro",
+        "Microsoft Surface Laptop 13 2026"
+      ]
+    }
+  ]
+}

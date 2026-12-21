@@ -32,13 +32,40 @@ FIELD_POSITION_GAP = 100       # separate title, brand, description, features an
 
 # --- ranking & retrieval (ranking/) ---
 EMBEDDINGS_FILE = INDEX_DIR / "embeddings.npz"   # dense vectors (gitignored, rebuilt from the DB)
-# Small, fast English model (384-dim vectors); runs fine on a laptop CPU.
-# Changing the model? Rebuild the embeddings (python -m product_search_analysis.ranking.dense).
-DENSE_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
-# Some models expect a prefix, e.g. intfloat/e5-*: "query: " / "passage: ". MiniLM needs none.
-DENSE_QUERY_PREFIX = ""
-DENSE_DOCUMENT_PREFIX = ""
-DENSE_BATCH_SIZE = 64          # products encoded at once while building embeddings
+# Embedding model presets. Pick one in .env with DENSE_MODEL_PROFILE=e5-multilingual (or set
+# DENSE_MODEL_NAME to any sentence-transformers model). Changing the model? Rebuild the
+# embeddings (python -m product_search_analysis.ranking.dense); old ones are refused.
+#   minilm           small, fast, English only: Khmer text becomes 100% [UNK] tokens
+#   e5-multilingual  ~100 languages incl. Khmer; expects "query: " / "passage: " prefixes
+#   bge-m3           strongest multilingual, 8192 tokens, but ~570M parameters (slow on CPU)
+DENSE_MODEL_PROFILES = {
+    "minilm": {"model": "sentence-transformers/all-MiniLM-L6-v2", "query_prefix": "", "document_prefix": ""},
+    "e5-multilingual": {"model": "intfloat/multilingual-e5-small",
+                        "query_prefix": "query: ", "document_prefix": "passage: "},
+    "bge-m3": {"model": "BAAI/bge-m3", "query_prefix": "", "document_prefix": ""},
+}
+DENSE_MODEL_PROFILE = os.getenv("DENSE_MODEL_PROFILE", "minilm").strip().lower()
+if DENSE_MODEL_PROFILE not in DENSE_MODEL_PROFILES:
+    raise ValueError(f"DENSE_MODEL_PROFILE={DENSE_MODEL_PROFILE!r} in .env is not one of "
+                     f"{', '.join(DENSE_MODEL_PROFILES)}")
+DENSE_MODEL_NAME = (os.getenv("DENSE_MODEL_NAME", "").strip()
+                    or DENSE_MODEL_PROFILES[DENSE_MODEL_PROFILE]["model"])
+# A DENSE_MODEL_NAME that is a preset's model gets that preset's prefixes; any other gets none.
+_dense_profile = next((p for p in DENSE_MODEL_PROFILES.values() if p["model"] == DENSE_MODEL_NAME),
+                      {"query_prefix": "", "document_prefix": ""})
+DENSE_QUERY_PREFIX = _dense_profile["query_prefix"]
+DENSE_DOCUMENT_PREFIX = _dense_profile["document_prefix"]
+DENSE_BATCH_SIZE = 64          # passages encoded at once while building embeddings
+# Long products are split into overlapping passages, each embedded separately, because the
+# model only reads its first 256 tokens. A product scores as its best passage (MaxP).
+# Product text is ~1.5 MiniLM tokens per word (model codes, numbers), so 160 words is often
+# too long. Products the model reads in full: 59.7% unsplit, 69.4% at 160/30, 96.1% at 112/20
+# (11,955 passages for 4,207 products).
+DENSE_PASSAGE_MAX_WORDS = 112  # words per passage, title prefix included
+DENSE_PASSAGE_OVERLAP = 20     # words shared by neighbouring passages, so no sentence is cut in two
+# How dense search finds the nearest vectors (ranking/ann.py): "exact" compares the query with
+# every vector (~1 ms here, always correct); "ivf" / "hnsw" are approximate (pip install faiss-cpu).
+DENSE_VECTOR_INDEX = os.getenv("DENSE_VECTOR_INDEX", "exact").strip().lower()
 BM25_K1 = 1.5                  # how quickly repeated words stop adding score (term-frequency saturation)
 BM25_B = 0.75                  # how much long product texts are penalised (0 = not at all, 1 = fully)
 RRF_K = 60                     # Reciprocal Rank Fusion constant (60 is the value from the original paper)
