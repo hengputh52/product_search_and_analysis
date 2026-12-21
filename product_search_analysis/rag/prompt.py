@@ -7,6 +7,8 @@ and it cites them as [1], [2] so the user can check.
 Keeping the prompt short matters for speed: the LLM reads every prompt token before it writes
 the first answer word, so descriptions are cut (config.RAG_MAX_DESCRIPTION_CHARS).
 """
+import re
+
 from product_search_analysis.config import RAG_MAX_DESCRIPTION_CHARS, RAG_MAX_SPECS
 
 SYSTEM_PROMPT = """You are ShopBot, a helpful, clear consumer-electronics shopping advisor.
@@ -33,6 +35,95 @@ Keep the full answer clear, helpful, and concise (at most 280 words). Always ans
 # Specs that repeat the price or say nothing useful to a shopper.
 _SKIPPED_SPECS = {"price (as shown)", "old price"}
 
+_ALNUM_RE = re.compile(r"[a-z0-9]+")
+_ALPHA_RE = re.compile(r"[a-z]+")
+
+_STOPWORDS = frozenset({
+    "a", "an", "the", "is", "are", "of", "to", "for", "with", "in", "on", "at",
+    "and", "or", "what", "which", "that", "this", "me", "my", "has", "have",
+    "can", "do", "does", "best", "good", "find", "show", "need", "want", "cheap",
+    "big", "small", "one", "ones", "about", "from", "under", "over", "below",
+    "above", "between",
+})
+
+# Bidirectional domain keyword groups so queries like "big battery" boost "mAh"/"Wh"
+# and queries like "6000mAh" boost "Battery" specs.
+_SPEC_HINT_GROUPS = (
+    frozenset({"battery", "batteries", "mah", "wh", "power", "standby", "endurance", "life", "runtime"}),
+    frozenset({"camera", "cameras", "mp", "megapixel", "megapixels", "lens", "photo", "video", "selfie", "zoom", "rear", "front"}),
+    frozenset({"screen", "display", "hz", "refresh", "oled", "amoled", "lcd", "ips", "resolution", "inch", "inches", "panel", "brightness", "nits", "4k", "fhd", "qhd"}),
+    frozenset({"ram", "memory", "storage", "rom", "ssd", "hdd", "gb", "tb", "cpu", "processor", "chip", "chipset", "core", "cores", "gpu", "graphics", "drive"}),
+    frozenset({"watt", "watts", "wattage", "charging", "charge", "charger", "pd", "fast", "usb", "usbc", "output", "input", "wireless"}),
+    frozenset({"weight", "lightweight", "heavy", "portable", "compact", "size", "dimensions", "thin", "slim", "grams", "ounces", "kg", "lbs"}),
+    frozenset({"bluetooth", "wifi", "wireless", "nfc", "5g", "4g", "lte", "connectivity", "port", "ports", "hdmi", "jack", "audio", "anc", "noise", "waterproof", "ipx", "ip67", "ip68"}),
+    frozenset({"os", "android", "ios", "windows", "macos", "linux", "operating", "system"}),
+)
+
+
+def _tokenize(text: str) -> set[str]:
+    """Extract lowercase alphanumeric and alpha-only tokens so '6000mAh' yields 'mah'."""
+    lowered = text.lower()
+    return {
+        tok
+        for regex in (_ALNUM_RE, _ALPHA_RE)
+        for tok in regex.findall(lowered)
+        if tok not in _STOPWORDS
+    }
+
+
+def _select_specs(specs: dict, question: str | None) -> list[tuple[str, object]]:
+    """Filter out empty/skipped specs and optionally rank them by relevance to `question`."""
+    items = [
+        (key, value)
+        for key, value in (specs or {}).items()
+        if value not in (None, "") and key.lower() not in _SKIPPED_SPECS
+    ]
+    if not items or not question or not question.strip():
+        return items[:RAG_MAX_SPECS]
+
+    q_tokens = _tokenize(question)
+    if not q_tokens:
+        return items[:RAG_MAX_SPECS]
+
+    expanded_hints: set[str] = set()
+    for group in _SPEC_HINT_GROUPS:
+        if q_tokens & group:
+            expanded_hints.update(group)
+    hint_only = expanded_hints - q_tokens
+
+    def _score(kv: tuple[str, object]) -> int:
+        key_toks = _tokenize(str(kv[0]))
+        val_toks = _tokenize(str(kv[1]))
+        return (
+            3 * len(q_tokens & key_toks)
+            + 2 * len(q_tokens & val_toks)
+            + 2 * len(hint_only & key_toks)
+            + 1 * len(hint_only & val_toks)
+        )
+
+    # Python's sort is stable, so ties preserve original insertion order.
+    return sorted(items, key=lambda kv: -_score(kv))[:RAG_MAX_SPECS]
+
+
+def _strip_passage_prefix(passage: str, product: dict) -> str:
+    """Drop Person A's duplicate '{title} ({brand}): ' or '{title}: ' prefix when a body remains."""
+    normalized = " ".join(passage.split())
+    title = " ".join(str(product.get("title") or "").split())
+    if not title:
+        return passage
+    brand = " ".join(str(product.get("brand") or "").split())
+    candidates = []
+    if brand:
+        candidates.append(f"{title} ({brand}): ")
+    candidates.append(f"{title}: ")
+    lowered = normalized.lower()
+    for prefix in candidates:
+        if lowered.startswith(prefix.lower()):
+            body = normalized[len(prefix):].strip()
+            if body:
+                return body
+    return passage
+
 
 def _shorten(text: str, limit: int) -> str:
     """Cut text to `limit` characters at a word boundary."""
@@ -46,7 +137,7 @@ def _price(value) -> str:
     return f"${value:,.2f}" if isinstance(value, (int, float)) else "not listed"
 
 
-def format_product(number: int, product: dict) -> str:
+def format_product(number: int, product: dict, question: str | None = None) -> str:
     """One product as a few compact lines, e.g.
 
     [1] Anker 310 USBC to Lightning (0.9m)
@@ -60,27 +151,59 @@ def format_product(number: int, product: dict) -> str:
         f"Brand: {product.get('brand') or 'not listed'} | Category: {product.get('category') or 'not listed'}"
         f" | Price: {_price(product.get('price'))} | Rating: {rating if rating is not None else 'not listed'}",
     ]
-    specs = [f"{key}: {_shorten(str(value), 60)}"
-             for key, value in (product.get("specs") or {}).items()
-             if value not in (None, "") and key.lower() not in _SKIPPED_SPECS][:RAG_MAX_SPECS]
+    specs = [
+        f"{key}: {_shorten(str(value), 60)}"
+        for key, value in _select_specs(product.get("specs") or {}, question)
+    ]
     if specs:
         lines.append("Specs: " + "; ".join(specs))
-    # Many sources repeat the features inside the description, so features are only a fallback.
-    description = product.get("description") or "; ".join(product.get("features") or [])
-    if description:
-        lines.append("Description: " + _shorten(description, RAG_MAX_DESCRIPTION_CHARS))
+    matched_passage = (product.get("matched_passage") or "").strip()
+    if matched_passage:
+        body = _strip_passage_prefix(matched_passage, product)
+        lines.append("Matched passage: " + _shorten(body, RAG_MAX_DESCRIPTION_CHARS))
+    else:
+        # Many sources repeat the features inside the description, so features are only a fallback.
+        description = product.get("description") or "; ".join(product.get("features") or [])
+        if description:
+            lines.append("Description: " + _shorten(description, RAG_MAX_DESCRIPTION_CHARS))
     return "\n".join(lines)
 
 
-def format_context(products: list[dict]) -> str:
+def format_context(products: list[dict], question: str | None = None) -> str:
     """All retrieved products, numbered from 1 in ranking order."""
-    return "\n\n".join(format_product(n, p) for n, p in enumerate(products, start=1))
+    notes: list[str] = []
+    seen_notes: set[str] = set()
+    for p in products:
+        note = (p.get("constraint_note") or "").strip()
+        if note and note not in seen_notes:
+            seen_notes.add(note)
+            notes.append(note)
+    context = "\n\n".join(
+        format_product(n, p, question=question) for n, p in enumerate(products, start=1)
+    )
+    if notes:
+        return "Note: " + " ".join(notes) + "\n\n" + context
+    return context
 
 
-def build_messages(question: str, products: list[dict]) -> list[dict]:
+def build_messages(
+    question: str,
+    products: list[dict],
+    history: list[dict] | None = None,
+    max_history_turns: int = 4,
+) -> list[dict]:
     """The chat messages for the LLM (the format Ollama, OpenAI-style and most chat APIs use)."""
-    user = f"Products:\n\n{format_context(products)}\n\nQuestion: {question}"
-    return [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": user},
-    ]
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    if history and max_history_turns > 0:
+        cleaned = []
+        for m in history:
+            if not isinstance(m, dict):
+                continue
+            role = m.get("role")
+            content = str(m.get("content") or "").strip()
+            if role in ("user", "assistant") and content:
+                cleaned.append({"role": role, "content": content})
+        messages.extend(cleaned[-(max_history_turns * 2):])
+    user = f"Products:\n\n{format_context(products, question=question)}\n\nQuestion: {question}"
+    messages.append({"role": "user", "content": user})
+    return messages

@@ -53,6 +53,11 @@ from product_search_analysis.config import (
 )
 from product_search_analysis.rag.bot import NO_RESULTS
 from product_search_analysis.rag.details import load_details
+from product_search_analysis.rag.filters import (
+    apply_constraints,
+    has_hard_constraints,
+    parse_constraints,
+)
 from product_search_analysis.rag.guardrails import (
     ScopeCheck,
     align_products_with_answer,
@@ -61,7 +66,7 @@ from product_search_analysis.rag.guardrails import (
     verify_answer,
 )
 from product_search_analysis.rag.llm import LLMError, create_llm, has_openai_api_key, resolve_provider
-from product_search_analysis.rag.prompt import SYSTEM_PROMPT, format_context
+from product_search_analysis.rag.prompt import build_messages
 from product_search_analysis.ranking.retrieve import Retriever, available_methods as registered_methods
 from product_search_analysis.search.boolean import search_boolean
 from product_search_analysis.search.index import load_index
@@ -72,7 +77,12 @@ _NEEDS_DENSE = {"dense", "hybrid"}
 _NEEDS_LINK_GRAPH = {"bm25_pagerank", "bm25_hits"}
 _SKIPPED_SPECS = {"price (as shown)", "old price"}
 _FOLLOWUP_HINTS = re.compile(
-    r"\b(it|them|those|these|one|ones|first|second|third|cheapest|cheaper|better|best|compare|difference|battery|weight|specs?)\b",
+    r"("
+    r"\b(it|its|them|they|their|those|these|one|ones|first|second|third|cheapest|cheaper|"
+    r"more\s+expensive|better|best\s+one|which\s+one|compare|comparison|difference|versus|vs|"
+    r"another|other\s+options|more\s+options|alternatives?)\b|"
+    r"^\s*(what\s+about|how\s+about|and\s+under|under\s+\$?\d+|with\s+longer|with\s+better)"
+    r")",
     re.IGNORECASE,
 )
 
@@ -127,18 +137,21 @@ def _build_grounded_fallback(query: str, products: list[dict[str, Any]]) -> str:
 
 
 def _expand_followup_query(query: str, history: list[ChatHistoryTurn]) -> str:
-    """Augment short follow-up questions with the latest prior user query for retrieval."""
+    """Augment explicit follow-up questions with the latest prior user query for retrieval.
+
+    Only expands when the current message actually references the prior turn (e.g.
+    "which one is cheapest?", "compare them", "under $100") so switching to a new
+    topic or an off-topic message never inherits unrelated products from history.
+    """
     cleaned = (query or "").strip()
-    if not history:
+    if not history or not _FOLLOWUP_HINTS.search(cleaned):
         return cleaned
-    words = cleaned.split()
-    if len(words) <= 6 or _FOLLOWUP_HINTS.search(cleaned):
-        for turn in reversed(history):
-            if turn.role == "user" and turn.content.strip():
-                prev = turn.content.strip()
-                if prev.lower() != cleaned.lower():
-                    return f"{prev} {cleaned}"
-                break
+    for turn in reversed(history):
+        if turn.role == "user" and turn.content.strip():
+            prev = turn.content.strip()
+            if prev.lower() != cleaned.lower():
+                return f"{prev} {cleaned}"
+            break
     return cleaned
 
 
@@ -147,14 +160,12 @@ def _build_chat_messages(
     products: list[dict[str, Any]],
     history: list[ChatHistoryTurn],
 ) -> list[dict[str, str]]:
-    messages: list[dict[str, str]] = [{"role": "system", "content": SYSTEM_PROMPT}]
-    for turn in history[-4:]:
-        content = " ".join((turn.content or "").split())
-        if content:
-            messages.append({"role": turn.role, "content": content[:500]})
-    user_content = f"Products:\n\n{format_context(products)}\n\nQuestion: {query}"
-    messages.append({"role": "user", "content": user_content})
-    return messages
+    trimmed_history = [
+        {"role": turn.role, "content": " ".join((turn.content or "").split())[:500]}
+        for turn in history[-4:]
+        if (turn.content or "").strip()
+    ]
+    return build_messages(query, products, history=trimmed_history or None)
 
 
 class IREngine:
@@ -648,24 +659,39 @@ def create_app(
         if not intent.allowed:
             return requested_method, [], 0.0, intent
 
-        # 2. Retrieve a wider candidate pool so pruning irrelevant accessories lets genuine hits fill up to top_k
+        # 2. Parse structured price/brand constraints & retrieve a wide candidate pool
         retrieval_query = _expand_followup_query(payload.query, payload.history)
-        candidate_k = min(max(payload.top_k * 3, 15), 25)
+        used_history = retrieval_query != payload.query.strip()
+        constraints = parse_constraints(retrieval_query)
+        has_constraints = has_hard_constraints(constraints)
+        candidate_k = (
+            min(max(payload.top_k * 6, 30), 60)
+            if has_constraints
+            else min(max(payload.top_k * 3, 15), 25)
+        )
         method, products, _, retrieval_ms = eng.search(
             retrieval_query,
             method=requested_method,
             top_k=candidate_k,
         )
 
-        # 3. Post-retrieval IR relevance threshold + per-product category/brand/score-cliff pruning
+        # 3. Post-retrieval IR relevance threshold + per-product category/accessory/score-cliff pruning
         scope, gated_products = filter_and_gate_products(
             retrieval_query,
             products,
             method=method,
             retriever=eng.retriever,
-            has_history=bool(payload.history),
-            max_results=payload.top_k,
+            has_history=used_history,
+            max_results=None if has_constraints else payload.top_k,
         )
+        if not scope.allowed or not gated_products:
+            return method, [], retrieval_ms, scope
+
+        # 4. Apply structured price/brand constraints (tiered, with fallback note if relaxed)
+        if has_constraints:
+            gated_products = apply_constraints(gated_products, constraints)[: payload.top_k]
+            gated_products = [{**p, "rank": idx} for idx, p in enumerate(gated_products, start=1)]
+
         return method, gated_products, retrieval_ms, scope
 
     @application.post("/api/v1/chat", response_model=ChatResponse, tags=["chat"])

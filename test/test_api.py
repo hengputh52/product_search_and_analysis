@@ -427,3 +427,58 @@ def test_chat_stream_aligns_subset_citations_and_cards(api_client):
     conv = client.get(f"/api/v1/conversations/{done_payload['conversation_id']}").json()
     assert len(conv["messages"][-1]["retrieved_products"]) == 1
     assert conv["messages"][-1]["retrieved_products"][0]["product_id"] == "p2"
+
+
+def test_off_topic_after_electronics_history_does_not_leak_products(api_client):
+    client, fake_llm = api_client
+    fake_llm.last_messages = None
+
+    # Even with prior electronics conversation history, an unrelated topic ("avenger doomdays")
+    # must NOT inherit the previous query and must return zero recommended products.
+    res = client.post(
+        "/api/v1/chat",
+        json={
+            "query": "avenger doomdays",
+            "history": [{"role": "user", "content": "best noise cancelling headphones"}],
+            "method": "hybrid",
+            "top_k": 5,
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["verification_status"] == "refused"
+    assert body["retrieved_products"] == []
+    assert fake_llm.last_messages is None
+
+    # Even if the LLM itself refuses on an electronics query, zero cards are shown below.
+    fake_llm.chunks = [
+        "I'm sorry, but I can't help with that. I only assist with consumer electronics shopping questions."
+    ]
+    ref_res = client.post(
+        "/api/v1/chat",
+        json={"query": "wireless headphones", "method": "hybrid", "top_k": 5},
+    )
+    assert ref_res.status_code == 200
+    ref_body = ref_res.json()
+    assert ref_body["verification_status"] == "refused"
+    assert ref_body["retrieved_products"] == []
+
+
+def test_chat_applies_structured_price_constraints_and_query_aware_specs(api_client):
+    client, fake_llm = api_client
+    fake_llm.chunks = [
+        "Based on the ilectronic catalog, pick **[1] Anker Soundcore Q45** ($129.99) with 50 hours battery."
+    ]
+
+    # Sony WH-1000XM5 is $349.99, Anker Soundcore Q45 is $129.99 -> "under $200" filters strictly to Anker
+    res = client.post(
+        "/api/v1/chat",
+        json={"query": "wireless headphones with long battery under $200", "method": "hybrid", "top_k": 5},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["verification_status"] == "verified"
+    assert [p["product_id"] for p in body["retrieved_products"]] == ["p2"]
+    # Verify query-aware spec selection ran and included Battery first in Specs line
+    prompt_text = fake_llm.last_messages[-1]["content"]
+    assert "Specs: Battery: 50 hours" in prompt_text
