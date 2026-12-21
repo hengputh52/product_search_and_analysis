@@ -74,7 +74,11 @@ _NO_MATCH_ANSWER_RE = re.compile(
     r"none\s+of\s+the\s+(provided|listed|available|given)?\s*products\s+(fit|match)|"
     r"no\s+(matching|suitable|relevant)\s+products|"
     r"couldn['’]t\s+find\s+any\s+(matching\s+)?products|"
-    r"do\s+not\s+have\s+any\s+.*\s+in\s+(the|our)\s+catalog"
+    r"do\s+not\s+have\s+any\s+.*\s+in\s+(the|our)\s+catalog|"
+    r"(?:can['’]t|cannot|unable\s+to)\s+(?:help|assist)\s+with\s+that|"
+    r"only\s+(?:assist|help|answer(?:\s+questions)?)\s+(?:with|about)\s+(?:consumer\s+)?electronics|"
+    r"not\s+(?:related\s+to|about)\s+(?:consumer\s+)?electronics|"
+    r"outside\s+(?:my|the)\s+scope"
     r")",
     re.IGNORECASE,
 )
@@ -96,6 +100,7 @@ _ACCESSORY_TITLE_RE = re.compile(
     r"extension\s+cable|usb[- ]?c\s+cable|ethernet\s+cable|adapter\s+cable|"
     r"watch\s+strap|watch\s+band|silicone\s+band|peakform\s+band|replacement\s+band|"
     r"protective\s+case|silicone\s+case|screen\s+protector|carrying\s+case|"
+    r"laptop\s+stand|notebook\s+stand|tablet\s+stand|phone\s+stand|cooling\s+pad|"
     r"case\s+for|cover\s+for|strap\s+for|band\s+for|charger\s+for|cable\s+for"
     r")\b",
     re.IGNORECASE,
@@ -112,7 +117,7 @@ _DEVICE_INTENT_RULES: list[tuple[re.Pattern[str], set[str], bool]] = [
     (re.compile(r"\b(speakers?|soundbars?|subwoofers?)\b", re.I),
      {"speaker", "audio"}, True),
     (re.compile(r"\b(laptops?|notebooks?|ultrabooks?|macbooks?|thinkpads?|chromebooks?)\b", re.I),
-     {"laptop", "computer", "gaming", "apple"}, True),
+     {"laptop", "computer", "apple"}, True),
     (re.compile(r"\b(smartphones?|cell\s*phones?|iphones?|phones?)\b", re.I),
      {"smartphone", "apple"}, True),
     (re.compile(r"\b(tablets?|ipads?)\b", re.I),
@@ -553,7 +558,7 @@ def align_products_with_answer(
         remapped_text = _CITATION_RE.sub(_remap_cite, text)
         return remapped_text, aligned_products, list(range(1, len(aligned_products) + 1))
 
-    # No [n] citations were written: check if the LLM explicitly said nothing matched
+    # No [n] citations were written: check if the LLM refused or said nothing matched
     if _NO_MATCH_ANSWER_RE.search(text):
         return text, [], []
 
@@ -565,6 +570,20 @@ def align_products_with_answer(
             for new_idx, old_idx in enumerate(named_order, start=1)
         ]
         return text, aligned_products, []
+
+    # If the LLM wrote a full sentence with zero citations and zero named products/brands,
+    # do not show unrelated product cards underneath a refusal or non-product reply.
+    if len(text) >= 20:
+        ans_lower = text.lower()
+        mentions_any_brand = any(
+            (b := str(p.get("brand") or "").strip().lower())
+            and len(b) >= 3
+            and b not in _GENERIC_BRAND_WORDS
+            and re.search(rf"\b{re.escape(b)}\b", ans_lower)
+            for p in products
+        )
+        if not mentions_any_brand:
+            return text, [], []
 
     return text, _renumber_products(products), []
 
