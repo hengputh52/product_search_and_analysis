@@ -24,6 +24,25 @@ Files:
 Try it: python run_rag.py
 """
 from product_search_analysis.rag.bot import Answer, ShopBot
+from product_search_analysis.rag.guardrails import (
+    ScopeCheck,
+    VerificationReport,
+    check_query_intent,
+    filter_and_gate_products,
+    verify_answer,
+)
 from product_search_analysis.rag.llm import LLMError, OllamaLLM, OpenAILLM, create_llm
 
-__all__ = ["ShopBot", "Answer", "OllamaLLM", "OpenAILLM", "LLMError", "create_llm"]
+__all__ = [
+    "ShopBot",
+    "Answer",
+    "ScopeCheck",
+    "VerificationReport",
+    "check_query_intent",
+    "filter_and_gate_products",
+    "verify_answer",
+    "OllamaLLM",
+    "OpenAILLM",
+    "LLMError",
+    "create_llm",
+]

@@ -1,9 +1,14 @@
 .venv/
 __pycache__/
 .pytest_cache/
+.vscode/
+.docs/
 .env
 _backup/
 data/raw/
 data/index/
+data/api_store.db*
+frontend/node_modules/
+frontend/dist/
 agent.md
 task.md
