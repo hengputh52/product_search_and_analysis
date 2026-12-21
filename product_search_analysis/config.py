@@ -32,13 +32,40 @@ FIELD_POSITION_GAP = 100       # separate title, brand, description, features an
 
 # --- ranking & retrieval (ranking/) ---
 EMBEDDINGS_FILE = INDEX_DIR / "embeddings.npz"   # dense vectors (gitignored, rebuilt from the DB)
-# Small, fast English model (384-dim vectors); runs fine on a laptop CPU.
-# Changing the model? Rebuild the embeddings (python -m product_search_analysis.ranking.dense).
-DENSE_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
-# Some models expect a prefix, e.g. intfloat/e5-*: "query: " / "passage: ". MiniLM needs none.
-DENSE_QUERY_PREFIX = ""
-DENSE_DOCUMENT_PREFIX = ""
-DENSE_BATCH_SIZE = 64          # products encoded at once while building embeddings
+# Embedding model presets. Pick one in .env with DENSE_MODEL_PROFILE=e5-multilingual (or set
+# DENSE_MODEL_NAME to any sentence-transformers model). Changing the model? Rebuild the
+# embeddings (python -m product_search_analysis.ranking.dense); old ones are refused.
+#   minilm           small, fast, English only: Khmer text becomes 100% [UNK] tokens
+#   e5-multilingual  ~100 languages incl. Khmer; expects "query: " / "passage: " prefixes
+#   bge-m3           strongest multilingual, 8192 tokens, but ~570M parameters (slow on CPU)
+DENSE_MODEL_PROFILES = {
+    "minilm": {"model": "sentence-transformers/all-MiniLM-L6-v2", "query_prefix": "", "document_prefix": ""},
+    "e5-multilingual": {"model": "intfloat/multilingual-e5-small",
+                        "query_prefix": "query: ", "document_prefix": "passage: "},
+    "bge-m3": {"model": "BAAI/bge-m3", "query_prefix": "", "document_prefix": ""},
+}
+DENSE_MODEL_PROFILE = os.getenv("DENSE_MODEL_PROFILE", "minilm").strip().lower()
+if DENSE_MODEL_PROFILE not in DENSE_MODEL_PROFILES:
+    raise ValueError(f"DENSE_MODEL_PROFILE={DENSE_MODEL_PROFILE!r} in .env is not one of "
+                     f"{', '.join(DENSE_MODEL_PROFILES)}")
+DENSE_MODEL_NAME = (os.getenv("DENSE_MODEL_NAME", "").strip()
+                    or DENSE_MODEL_PROFILES[DENSE_MODEL_PROFILE]["model"])
+# A DENSE_MODEL_NAME that is a preset's model gets that preset's prefixes; any other gets none.
+_dense_profile = next((p for p in DENSE_MODEL_PROFILES.values() if p["model"] == DENSE_MODEL_NAME),
+                      {"query_prefix": "", "document_prefix": ""})
+DENSE_QUERY_PREFIX = _dense_profile["query_prefix"]
+DENSE_DOCUMENT_PREFIX = _dense_profile["document_prefix"]
+DENSE_BATCH_SIZE = 64          # passages encoded at once while building embeddings
+# Long products are split into overlapping passages, each embedded separately, because the
+# model only reads its first 256 tokens. A product scores as its best passage (MaxP).
+# Product text is ~1.5 MiniLM tokens per word (model codes, numbers), so 160 words is often
+# too long. Products the model reads in full: 59.7% unsplit, 69.4% at 160/30, 96.1% at 112/20
+# (11,955 passages for 4,207 products).
+DENSE_PASSAGE_MAX_WORDS = 112  # words per passage, title prefix included
+DENSE_PASSAGE_OVERLAP = 20     # words shared by neighbouring passages, so no sentence is cut in two
+# How dense search finds the nearest vectors (ranking/ann.py): "exact" compares the query with
+# every vector (~1 ms here, always correct); "ivf" / "hnsw" are approximate (pip install faiss-cpu).
+DENSE_VECTOR_INDEX = os.getenv("DENSE_VECTOR_INDEX", "exact").strip().lower()
 BM25_K1 = 1.5                  # how quickly repeated words stop adding score (term-frequency saturation)
 BM25_B = 0.75                  # how much long product texts are penalised (0 = not at all, 1 = fully)
 RRF_K = 60                     # Reciprocal Rank Fusion constant (60 is the value from the original paper)
@@ -79,6 +106,8 @@ OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
 RAG_METHOD = "hybrid"          # which ranking method finds the products (see ranking/retrieve.py)
 RAG_TOP_K = 5                  # products given to the LLM; fewer = shorter prompt = faster answer
+RAG_MIN_DENSE_SCORE = 0.36     # minimum cosine similarity to treat a query as electronics-relevant
+RAG_MIN_TFIDF_SCORE = 0.14     # fallback lexical minimum when dense embeddings are unavailable
 RAG_MAX_DESCRIPTION_CHARS = 300  # each product's description is cut to this length in the prompt
 RAG_MAX_SPECS = 8              # at most this many spec lines per product in the prompt
 LLM_MAX_ANSWER_TOKENS = 300    # hard cap on answer length (about 200 words); caps the waiting time
@@ -87,6 +116,19 @@ LLM_CONTEXT_TOKENS = 4096      # prompt + answer must fit; 5 products use about 
 LLM_TEMPERATURE = 0.2          # low = sticks to the given products, less "creative"
 LLM_KEEP_ALIVE = "30m"         # keep the model in GPU memory between questions (reloading takes seconds)
 LLM_TIMEOUT_SECONDS = 120
+
+# --- API server (api/) ---
+API_HOST = os.getenv("API_HOST", "127.0.0.1")
+API_PORT = int(os.getenv("API_PORT", "8000"))
+CORS_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173",
+    ).split(",")
+    if origin.strip()
+]
+API_DB_PATH = Path(os.getenv("API_DB_PATH", str(DATA_DIR / "api_store.db")))
 
 
 AMAZON_BASE_URL = (

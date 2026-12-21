@@ -31,6 +31,7 @@ from product_search_analysis.config import (
     PAGERANK_MAX_ITER,
     PAGERANK_TOL,
 )
+from product_search_analysis.ranking.dense import load_embeddings, product_vectors
 from product_search_analysis.ranking.rankers import Ranker, top_scores
 
 log = logging.getLogger(__name__)
@@ -401,9 +402,9 @@ def main() -> None:
             "python -m product_search_analysis.ranking.dense"
         )
 
-    data = np.load(EMBEDDINGS_FILE)
-    ids = [str(i) for i in data["ids"]]
-    vectors = data["vectors"]
+    # one vector per product, even when the embeddings hold several passages per product
+    data = load_embeddings(EMBEDDINGS_FILE)
+    ids, vectors = product_vectors(data["ids"], data["vectors"])
 
     catalog_graph = build_catalog_graph(ids, vectors)
     catalog_pr = pagerank(catalog_graph)

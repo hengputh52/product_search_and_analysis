@@ -66,6 +66,7 @@ product_search_analysis/
 ├── search/            tokenizer, inverted index, Boolean queries
 ├── ranking/           TF-IDF, BM25, PageRank/HITS link analysis, dense, hybrid + benchmark
 ├── rag/               question → retrieve → prompt → LLM (OpenAI / Ollama) → answer
+├── api/               IR-only FastAPI backend (search, compare, RAG SSE chat, conversation history, analytics)
 └── scraping/
     ├── amazon/        Amazon Reviews 2023 reader (amazon.py) + amazon.com scraper (amazon_scraping.py)
     └── notebookcheck/ crawler (polite, cached) + HTML parser
@@ -78,9 +79,11 @@ notebooks/             step-by-step visualization notebooks (import from product
 └── 04_rag.ipynb                        enrichment, prompt budget, latency & citation grounding
 test/                  pytest tests (cleaning, scrapers, search, ranking)
 app.py                 search web app: every method + RAG in the browser (streamlit run app.py)
+frontend/              React + Vite + Tailwind UI (Chatbot + Recommended Products, History, Analysis)
 run_search.py          try Boolean search (edit the settings, then run it)
 run_ranking.py         try ranked retrieval: tfidf, bm25, bm25_pagerank, bm25_hits, dense, hybrid
 run_rag.py             try the RAG chatbot (OpenAI via .env or local Ollama)
+EVALUATION.md          benchmark results explained: method comparison, weak queries
 ```
 
 ## Notebooks (`notebooks/`)
@@ -93,6 +96,22 @@ Each pipeline stage has a dedicated visualization notebook divided into small, f
 | [02_preprocessing_and_indexing.ipynb](notebooks/02_preprocessing_and_indexing.ipynb) | Preprocessing, indexing & Boolean search | Stemming compression, doc-length distribution, top DF/TF terms, Zipf's Law, Heaps' Law, Boolean selectivity funnel |
 | [03_ranking.ipynb](notebooks/03_ranking.ipynb) | Ranked retrieval & benchmark | BM25 saturation/IDF curves, 2D PCA embedding map, category similarity matrix, RRF fusion breakdown, benchmark quality vs. latency & per-query heatmap |
 | [04_rag.ipynb](notebooks/04_rag.ipynb) | Retrieval-Augmented Generation | Enrichment coverage, prompt token budget scaling, retrieval context overlap, end-to-end latency breakdown, citation grounding matrix |
+
+## Web App & IR API (`product_search_analysis/api/` + `frontend/`)
+
+Full-stack IR-only web interface styled after the minimalist studio UI:
+- **Assistant (`/`)**: Streaming RAG chatbot with ranked recommended products below each reply (inline specs + source links), selectable IR rankers (`Hybrid`, `BM25`, `Dense`, `TF-IDF`, `PageRank`), and persistent conversation history (create, switch, rename, delete).
+- **Retrieval Analysis (`/analysis`)**: Live index & link-graph statistics, offline IR benchmark comparisons (`P@k`, `R@k`, `F1`, `MAP`, `MRR`, `nDCG@k`, query groups, paired significance), live IR query telemetry, and an interactive side-by-side method comparator with overlap matrix.
+
+```bash
+# Terminal 1 — Start the IR-only FastAPI backend (http://127.0.0.1:8000)
+python -m product_search_analysis.api
+
+# Terminal 2 — Start the React frontend (http://localhost:5173)
+cd frontend
+npm install
+npm run dev
+```
 
 ## Search app: `app.py`
 
@@ -203,9 +222,32 @@ Query: bluetooth speaker
 ```bash
 pip install sentence-transformers                   # large: installs PyTorch
 python -m product_search_analysis.ranking.dense     # -> data/index/embeddings.npz; first run downloads the model
+python -m product_search_analysis.ranking.dense --from-jsonl   # same, from data/products_*.jsonl (no database)
 ```
 
 Rebuild the embeddings whenever you rebuild the index, so both cover the same products.
+Then rebuild the link graph too: it is made from the embeddings.
+
+The model reads only the first 256 tokens of a text, and 40% of the products are longer, so
+each product is split into overlapping passages (title, brand, description, features and specs;
+never the category, which the benchmark uses as its answer key). A product scores as its best
+passage (MaxP), and `dense` / `hybrid` results include that passage as `matched_passage`.
+Embeddings built before passages existed still load and work as before.
+
+**Other models (Khmer).** all-MiniLM-L6-v2 reads only English: Khmer text becomes `[UNK]`
+tokens. Pick a multilingual preset in `.env`, then rebuild the embeddings and the link graph:
+
+```bash
+DENSE_MODEL_PROFILE=e5-multilingual   # intfloat/multilingual-e5-small; or bge-m3 (large, slow on CPU)
+```
+
+`dense.check_tokenizer_coverage(model, texts)` shows a model's `[UNK]` rate on any texts, and
+the benchmark's `khmer` query group measures the effect.
+
+**Approximate search (optional).** `DENSE_VECTOR_INDEX=hnsw` or `ivf` in `.env` searches the
+vectors with FAISS (`pip install faiss-cpu`) instead of comparing the query with every vector.
+`ann.benchmark_ann()` reports recall against exact search, build time, query time and memory;
+`dense.dense_index_stats()` reports the index's size and the model's parameter count.
 
 ### Link analysis setup (once)
 
@@ -229,15 +271,18 @@ These graphs power two ranked retrieval methods (no `sentence-transformers` need
 # one query, one method
 python -m product_search_analysis.ranking.retrieve "bluetooth speaker" --method bm25 --top-k 5
 
-# score every method on the 28 test queries in product_search_analysis/ranking/benchmark_queries.json
+# score every method on the 38 test queries in product_search_analysis/ranking/benchmark_queries.json
 python -m product_search_analysis.ranking.benchmark                      # all methods (needs dense)
 python -m product_search_analysis.ranking.benchmark --methods tfidf bm25
 ```
 
-The benchmark prints P@5, P@10, MRR and nDCG@10 per method (0 to 1, higher is better) and saves the report to
+The benchmark prints P@5, P@10, Recall@10, F1@10, MAP@10, MRR and nDCG@10 per method (0 to 1, higher is better)
+and saves the report to
 `data/benchmark/benchmark_<date_time>.md` and `.json`. Relevance is judged automatically from each product's
 category (plus required title words for some queries), so use the numbers to compare methods, not as exact quality.
+Recall@10 is low for every method by design: most categories hold 100+ products, and only 10 fit in the top 10.
 To add a test query, add an entry to `benchmark_queries.json`.
+[EVALUATION.md](EVALUATION.md) discusses the results: TF-IDF vs BM25, the weak queries and why they fail.
 
 ## RAG chatbot: `run_rag.py`
 

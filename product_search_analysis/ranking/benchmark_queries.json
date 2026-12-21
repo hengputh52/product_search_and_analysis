@@ -236,5 +236,92 @@
       "tablet-case"
     ],
     "group": "natural_language"
+  },
+  {
+    "query": "ទូរស័ព្ទដៃ",
+    "categories": [
+      "smartphone"
+    ],
+    "group": "khmer",
+    "note": "mobile phone"
+  },
+  {
+    "query": "កាសស្តាប់ត្រចៀកឥតខ្សែ",
+    "categories": [
+      "earbuds",
+      "earphones",
+      "headphones"
+    ],
+    "group": "khmer",
+    "note": "wireless earphones"
+  },
+  {
+    "query": "ថ្មសាកបម្រុង",
+    "categories": [
+      "powerbank"
+    ],
+    "group": "khmer",
+    "note": "power bank"
+  },
+  {
+    "query": "កុំព្យូទ័រយួរដៃ",
+    "categories": [
+      "laptop",
+      "computer"
+    ],
+    "group": "khmer",
+    "note": "laptop"
+  },
+  {
+    "query": "ទូរទស្សន៍ស្មាត",
+    "categories": [
+      "tv"
+    ],
+    "group": "khmer",
+    "note": "smart TV"
+  },
+  {
+    "query": "នាឡិកាឆ្លាតវៃ",
+    "categories": [
+      "smartwatch",
+      "wearable"
+    ],
+    "group": "khmer",
+    "note": "smartwatch"
+  },
+  {
+    "query": "ឧបករណ៍បំពងសំឡេងប៊្លូធូស",
+    "categories": [
+      "speaker",
+      "audio"
+    ],
+    "group": "khmer",
+    "note": "Bluetooth speaker"
+  },
+  {
+    "query": "ក្តារចុចកុំព្យូទ័រ",
+    "categories": [
+      "keyboard"
+    ],
+    "group": "khmer",
+    "note": "computer keyboard"
+  },
+  {
+    "query": "ម៉ាស៊ីនព្រីន",
+    "categories": [
+      "printer"
+    ],
+    "group": "khmer",
+    "note": "printer"
+  },
+  {
+    "query": "laptop សម្រាប់លេងហ្គេម",
+    "categories": [
+      "laptop",
+      "computer",
+      "gaming"
+    ],
+    "group": "khmer",
+    "note": "cross-lingual: laptop for gaming"
   }
 ]
