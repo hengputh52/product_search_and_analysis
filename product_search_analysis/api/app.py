@@ -10,6 +10,7 @@ Endpoints (all under /api/v1):
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import gc
 import importlib.util
 import json
 import logging
@@ -45,8 +46,10 @@ from product_search_analysis.config import (
     API_DB_PATH,
     BENCHMARK_DIR,
     CORS_ORIGINS,
+    CORS_ORIGIN_REGEX,
     EMBEDDINGS_FILE,
     INDEX_FILE,
+    IR_DENSE,
     LINK_GRAPH_FILE,
     LLM_MODEL,
     OPENAI_MODEL,
@@ -200,12 +203,32 @@ class IREngine:
     @property
     def details(self) -> dict[str, dict[str, Any]]:
         if self._details is None:
-            self._details = load_details()
+            raw = load_details()
+            # Compact details in RAM: avoid duplicating title/brand/price/specs already in index.docs
+            # and clip long descriptions to keep memory well inside 512 MB containers.
+            compact: dict[str, dict[str, Any]] = {}
+            for pid, item in raw.items():
+                entry: dict[str, Any] = {}
+                if item.get("image_url"):
+                    entry["image_url"] = item["image_url"]
+                desc = item.get("description")
+                if isinstance(desc, str) and desc.strip():
+                    clean_desc = " ".join(desc.split())
+                    entry["description"] = clean_desc[:600] + ("…" if len(clean_desc) > 600 else "")
+                feats = item.get("features")
+                if isinstance(feats, list) and feats:
+                    entry["features"] = [str(f)[:160] for f in feats[:8] if f]
+                compact[pid] = entry
+            del raw
+            self._details = compact
+            gc.collect()
         return self._details
 
     def dense_ready(self) -> bool:
         if self._retriever is not None and "dense" in self._retriever._rankers:
             return True
+        if not IR_DENSE:
+            return False
         return (
             self._embeddings_file.exists()
             and importlib.util.find_spec("sentence_transformers") is not None
@@ -255,13 +278,14 @@ class IREngine:
                 log.warning("Could not warm up bm25_pagerank: %s", exc)
         if self._warm_dense_on_startup and self.dense_ready():
             self._start_dense_warmup()
-        elif self._embeddings_file.exists() and importlib.util.find_spec("sentence_transformers") is None:
+        elif IR_DENSE and self._embeddings_file.exists() and importlib.util.find_spec("sentence_transformers") is None:
             log.warning(
                 "Embeddings exist at %s, but 'sentence_transformers' is not installed in this Python interpreter. "
                 "Dense and Hybrid will be disabled. Start the API with your project venv: "
                 ".\\.venv\\Scripts\\python.exe -m product_search_analysis.api",
                 self._embeddings_file,
             )
+        gc.collect()
 
     def _start_dense_warmup(self) -> None:
         with self._dense_lock:
@@ -447,6 +471,7 @@ def create_app(
     application.add_middleware(
         CORSMiddleware,
         allow_origins=CORS_ORIGINS,
+        allow_origin_regex=CORS_ORIGIN_REGEX,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],

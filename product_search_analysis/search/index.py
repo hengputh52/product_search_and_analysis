@@ -16,7 +16,6 @@ import pickle
 from decimal import Decimal
 from pathlib import Path
 
-from product_search_analysis import db
 from product_search_analysis.config import DATA_DIR, FIELD_POSITION_GAP, INDEX_FILE, SEARCH_RESULT_FIELDS
 from product_search_analysis.search.text import tokenize_with_positions
 
@@ -179,6 +178,7 @@ def main() -> None:
     if args.from_jsonl:
         index = index_module.build_index_from_jsonl()
     else:
+        from product_search_analysis import db
         with db.connect() as conn:
             index = index_module.build_index(conn)
     index_module.save_index(index)

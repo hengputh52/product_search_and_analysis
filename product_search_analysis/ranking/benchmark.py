@@ -269,18 +269,43 @@ def paired_comparison(per_query: list[dict], method_a: str, method_b: str,
     mean_delta = sum(diffs) / len(diffs)
     t_p = 1.0
     wilcoxon_p = 1.0
+    non_zero = [delta for delta in diffs if abs(delta) >= 1e-12]
     try:
         from scipy import stats
-        if len(diffs) >= 2 and not all(abs(delta) < 1e-12 for delta in diffs):
+        if len(diffs) >= 2 and non_zero:
             t_p = float(stats.ttest_rel([a[key] for key in common],
                                         [b[key] for key in common]).pvalue)
-        elif len(diffs) == 1:
-            t_p = 1.0
-        if not all(abs(delta) < 1e-12 for delta in diffs):
+        if non_zero:
             wilcoxon_p = float(stats.wilcoxon([a[key] for key in common],
                                               [b[key] for key in common]).pvalue)
     except (ImportError, ValueError, TypeError):
-        pass
+        # Lightweight stdlib fallback when scipy is omitted (e.g. 512 MB production containers)
+        if len(diffs) >= 2 and non_zero:
+            n = len(diffs)
+            var = sum((d - mean_delta) ** 2 for d in diffs) / (n - 1)
+            if var > 0:
+                t_stat = abs(mean_delta) / math.sqrt(var / n)
+                # Normal approximation for two-sided p-value (accurate for n >= 20)
+                t_p = math.erfc(t_stat / math.sqrt(2.0))
+        if len(non_zero) >= 2:
+            ranked = sorted(enumerate(non_zero), key=lambda kv: abs(kv[1]))
+            ranks = [0.0] * len(non_zero)
+            i = 0
+            while i < len(ranked):
+                j = i
+                while j + 1 < len(ranked) and abs(abs(ranked[j + 1][1]) - abs(ranked[i][1])) < 1e-12:
+                    j += 1
+                avg_rank = (i + j + 2) / 2.0
+                for k_idx in range(i, j + 1):
+                    ranks[ranked[k_idx][0]] = avg_rank
+                i = j + 1
+            w_plus = sum(r for d, r in zip(non_zero, ranks) if d > 0)
+            m = len(non_zero)
+            mean_w = m * (m + 1) / 4.0
+            std_w = math.sqrt(m * (m + 1) * (2 * m + 1) / 24.0)
+            if std_w > 0:
+                z = max(0.0, abs(w_plus - mean_w) - 0.5) / std_w
+                wilcoxon_p = math.erfc(z / math.sqrt(2.0))
     result = {
         "mean_delta": mean_delta,
         "delta": mean_delta,

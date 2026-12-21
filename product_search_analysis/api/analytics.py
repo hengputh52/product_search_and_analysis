@@ -48,6 +48,8 @@ class IRAnalyticsService:
         self._embed_cache: tuple[tuple[int, int] | None, dict[str, Any]] = (None, {})
         self._graph_cache: tuple[tuple[int, int] | None, dict[str, Any]] = (None, {})
         self._index_cache: tuple[int, dict[str, Any]] | None = None
+        self._bench_meta_cache: dict[str, tuple[tuple[int, int], dict[str, Any]]] = {}
+        self._bench_payload_cache: dict[tuple[str, int, int], dict[str, Any]] = {}
 
     @staticmethod
     def _file_sig(path: Path) -> tuple[int, int] | None:
@@ -222,10 +224,20 @@ class IRAnalyticsService:
         return result
 
     def _list_benchmark_files(self) -> list[dict[str, Any]]:
+        """Scan benchmark metadata with mtime/size caching without retaining raw JSON in RAM."""
         if not self.benchmark_dir.exists():
             return []
         entries: list[dict[str, Any]] = []
+        active_names: set[str] = set()
         for path in sorted(self.benchmark_dir.glob("benchmark_*.json"), reverse=True):
+            sig = self._file_sig(path)
+            if sig is None:
+                continue
+            active_names.add(path.name)
+            cached = self._bench_meta_cache.get(path.name)
+            if cached is not None and cached[0] == sig:
+                entries.append(cached[1])
+                continue
             try:
                 data = json.loads(path.read_text(encoding="utf-8"))
             except Exception:
@@ -235,17 +247,20 @@ class IRAnalyticsService:
                 continue
             match = _BENCHMARK_STAMP_RE.search(path.name)
             stamp = match.group(1) if match else path.stem
-            entries.append(
-                {
-                    "filename": path.name,
-                    "timestamp": stamp.replace("_", " "),
-                    "top_k": int(data.get("top_k", 10)),
-                    "n_queries": len(data.get("queries") or []),
-                    "methods": list(summary.keys()),
-                    "has_cutoffs": bool(data.get("cutoffs")),
-                    "_data": data,
-                }
-            )
+            meta = {
+                "filename": path.name,
+                "timestamp": stamp.replace("_", " "),
+                "top_k": int(data.get("top_k", 10)),
+                "n_queries": len(data.get("queries") or []),
+                "methods": list(summary.keys()),
+                "has_cutoffs": bool(data.get("cutoffs")),
+            }
+            self._bench_meta_cache[path.name] = (sig, meta)
+            entries.append(meta)
+        # Drop deleted files from cache
+        for stale in list(self._bench_meta_cache):
+            if stale not in active_names:
+                self._bench_meta_cache.pop(stale, None)
         return entries
 
     @staticmethod
@@ -260,10 +275,6 @@ class IRAnalyticsService:
 
     def _benchmark_payload(self, report_name: str | None = None) -> dict[str, Any]:
         reports = self._list_benchmark_files()
-        available = [
-            {k: v for k, v in item.items() if k != "_data"}
-            for item in reports
-        ]
         if not reports:
             return {
                 "available": False,
@@ -293,7 +304,29 @@ class IRAnalyticsService:
                 key=lambda item: (len(item["methods"]), int(item["has_cutoffs"]), item["filename"]),
             )
 
-        raw = chosen["_data"]
+        chosen_path = self.benchmark_dir / chosen["filename"]
+        sig = self._file_sig(chosen_path)
+        cache_key = (chosen["filename"], sig[0], sig[1]) if sig else None
+        if cache_key is not None and cache_key in self._bench_payload_cache:
+            return {**self._bench_payload_cache[cache_key], "available_reports": reports}
+
+        try:
+            raw = json.loads(chosen_path.read_text(encoding="utf-8"))
+        except Exception:
+            return {
+                "available": False,
+                "selected_report": None,
+                "available_reports": reports,
+                "top_k": 10,
+                "n_queries": 0,
+                "methods": [],
+                "best_method": None,
+                "summary": {},
+                "by_group": {},
+                "cutoffs": {},
+                "pairwise_significance": [],
+                "per_query": [],
+            }
         top_k = int(raw.get("top_k", 10))
         ndcg_key = f"nDCG@{top_k}"
         summary_raw: dict[str, dict[str, Any]] = raw.get("summary") or {}
@@ -360,11 +393,11 @@ class IRAnalyticsService:
                 key=lambda m: (summary[m].get(ndcg_key, 0.0), summary[m].get("MRR", 0.0)),
             )
 
-        return {
+        payload = {
             "available": True,
             "selected_report": chosen["filename"],
             "timestamp": chosen["timestamp"],
-            "available_reports": available,
+            "available_reports": reports,
             "top_k": top_k,
             "n_queries": chosen["n_queries"] or len(query_map),
             "methods": list(summary.keys()),
@@ -375,6 +408,12 @@ class IRAnalyticsService:
             "pairwise_significance": significance,
             "per_query": list(query_map.values()),
         }
+        if cache_key is not None:
+            # Keep at most 2 parsed benchmark summaries cached in RAM
+            if len(self._bench_payload_cache) >= 2:
+                self._bench_payload_cache.pop(next(iter(self._bench_payload_cache)))
+            self._bench_payload_cache[cache_key] = payload
+        return payload
 
     def build_analytics(
         self,

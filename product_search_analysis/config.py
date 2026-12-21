@@ -122,15 +122,17 @@ LLM_TIMEOUT_SECONDS = 120
 
 # --- API server (api/) ---
 API_HOST = os.getenv("API_HOST", "127.0.0.1")
-API_PORT = int(os.getenv("API_PORT", "8000"))
+API_PORT = int(os.getenv("PORT") or os.getenv("API_PORT", "8000"))
+IR_DENSE = os.getenv("IR_DENSE", "1").strip().lower() not in ("0", "false", "no")
 CORS_ORIGINS = [
-    origin.strip()
+    origin.strip().rstrip("/")
     for origin in os.getenv(
         "CORS_ORIGINS",
         "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173",
     ).split(",")
     if origin.strip()
 ]
+CORS_ORIGIN_REGEX = os.getenv("CORS_ORIGIN_REGEX", "").strip() or None
 API_DB_PATH = Path(os.getenv("API_DB_PATH", str(DATA_DIR / "api_store.db")))
 
 
