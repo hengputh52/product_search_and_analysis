@@ -253,7 +253,7 @@ These graphs power two ranked retrieval methods (no `sentence-transformers` need
 # one query, one method
 python -m product_search_analysis.ranking.retrieve "bluetooth speaker" --method bm25 --top-k 5
 
-# score every method on the 28 test queries in product_search_analysis/ranking/benchmark_queries.json
+# score every method on the 38 test queries in product_search_analysis/ranking/benchmark_queries.json
 python -m product_search_analysis.ranking.benchmark                      # all methods (needs dense)
 python -m product_search_analysis.ranking.benchmark --methods tfidf bm25
 ```
