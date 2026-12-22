@@ -80,6 +80,8 @@ class ChatRequest(BaseModel):
 
 class ChatResponse(BaseModel):
     query: str
+    corrected_query: str | None = None
+    spelling_corrections: dict[str, str] = Field(default_factory=dict)
     answer: str
     grounded: bool
     verification_status: str = "verified"

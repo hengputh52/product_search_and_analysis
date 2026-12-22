@@ -19,6 +19,15 @@ from product_search_analysis.config import (
     RAG_MIN_TFIDF_RATIO,
     RAG_MIN_TFIDF_SCORE,
 )
+from product_search_analysis.rag.khmer import (
+    KHMER_GREETING_RESPONSE,
+    KHMER_INJECTION_RESPONSE,
+    KHMER_NO_RESULTS,
+    KHMER_OFF_TOPIC_RESPONSE,
+    has_khmer,
+    is_khmer_greeting,
+    normalize_khmer_digits,
+)
 
 GREETING_RESPONSE = (
     "Hi! I'm **ShopBot**, your consumer-electronics shopping assistant. "
@@ -78,7 +87,9 @@ _NO_MATCH_ANSWER_RE = re.compile(
     r"(?:can['’]t|cannot|unable\s+to)\s+(?:help|assist)\s+with\s+that|"
     r"only\s+(?:assist|help|answer(?:\s+questions)?)\s+(?:with|about)\s+(?:consumer\s+)?electronics|"
     r"not\s+(?:related\s+to|about)\s+(?:consumer\s+)?electronics|"
-    r"outside\s+(?:my|the)\s+scope"
+    r"outside\s+(?:my|the)\s+scope|"
+    r"មិនមានផលិតផល|រកមិនឃើញផលិតផល|មិនអាចជួយ(?:បានទេ|ឆ្លើយ)|"
+    r"អាចជួយឆ្លើយបានតែ|ក្រៅពីផលិតផលអេឡិចត្រូនិក"
     r")",
     re.IGNORECASE,
 )
@@ -204,6 +215,24 @@ class VerificationReport:
     warnings: list[str] = field(default_factory=list)
 
 
+def localize_scope_check(scope: ScopeCheck, *, is_khmer: bool) -> ScopeCheck:
+    """Return a Khmer-localized refusal/greeting ScopeCheck when the user wrote in Khmer."""
+    if not is_khmer or scope.allowed:
+        return scope
+    localized_messages = {
+        "greeting": KHMER_GREETING_RESPONSE,
+        "prompt_injection": KHMER_INJECTION_RESPONSE,
+        "off_topic": KHMER_OFF_TOPIC_RESPONSE,
+        "low_relevance": KHMER_NO_RESULTS,
+    }
+    return ScopeCheck(
+        allowed=False,
+        reason=scope.reason,
+        refusal_message=localized_messages.get(scope.reason, KHMER_OFF_TOPIC_RESPONSE),
+        relevance_score=scope.relevance_score,
+    )
+
+
 def check_query_intent(query: str) -> ScopeCheck:
     """Fast pre-retrieval check for greetings, prompt injections, and clearly non-electronics prompts."""
     cleaned = (query or "").strip()
@@ -211,6 +240,8 @@ def check_query_intent(query: str) -> ScopeCheck:
         return ScopeCheck(False, "off_topic", OFF_TOPIC_RESPONSE)
     if _INJECTION_RE.search(cleaned):
         return ScopeCheck(False, "prompt_injection", INJECTION_RESPONSE)
+    if is_khmer_greeting(cleaned):
+        return ScopeCheck(False, "greeting", KHMER_GREETING_RESPONSE)
     if _GREETING_RE.match(cleaned):
         return ScopeCheck(False, "greeting", GREETING_RESPONSE)
     tokens = set(re.findall(r"[a-z0-9-]+", cleaned.lower()))
@@ -391,6 +422,10 @@ def filter_and_gate_products(
     """
     if not products:
         return ScopeCheck(False, "low_relevance", None, relevance_score=0.0), []
+
+    # Guard against untranslated pure-Khmer queries matching random [UNK] tokens in MiniLM
+    if has_khmer(query) and not re.search(r"[a-zA-Z0-9]", query or ""):
+        return ScopeCheck(False, "off_topic", KHMER_OFF_TOPIC_RESPONSE, relevance_score=0.0), []
 
     kept = list(products)
     top_score = float(kept[0].get("score") or 0.0)
@@ -628,7 +663,7 @@ def verify_answer(
         )
 
     # 2. Collect all allowed prices from retrieved products + user's query (e.g. "under $300")
-    allowed_prices: list[float] = [val for _, val in _parse_prices(query)]
+    allowed_prices: list[float] = [val for _, val in _parse_prices(normalize_khmer_digits(query))]
     for prod in products:
         p_val = prod.get("price")
         if isinstance(p_val, (int, float)):

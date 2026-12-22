@@ -146,14 +146,34 @@ def has_dense_backend() -> bool:
 
 
 def load_model(name: str = DENSE_MODEL_NAME):
-    """Load the query/document embedding model (ONNX fastembed when configured or PyTorch is absent)."""
+    """Load the query/document embedding model.
+
+    In default `auto` mode, prefers lightweight ONNX (`fastembed`) when installed
+    and falls back to `sentence_transformers` if the model is unsupported by fastembed.
+    """
     backend = os.getenv("DENSE_BACKEND", "auto").strip().lower()
     threads = max(1, int(os.getenv("ONNX_THREADS", "1")))
     has_fe = importlib.util.find_spec("fastembed") is not None
     has_st = importlib.util.find_spec("sentence_transformers") is not None
 
-    if backend == "fastembed" or (backend == "auto" and not has_st and has_fe):
+    if backend == "fastembed":
         return _FastEmbedModel(name=name, threads=threads)
+
+    if backend in ("sentence_transformers", "st", "torch"):
+        from sentence_transformers import SentenceTransformer
+        return SentenceTransformer(name)
+
+    if has_fe:
+        try:
+            return _FastEmbedModel(name=name, threads=threads)
+        except Exception as exc:
+            if not has_st:
+                raise
+            log.warning(
+                "fastembed could not load %s (%s); falling back to sentence-transformers.",
+                name,
+                exc,
+            )
 
     from sentence_transformers import SentenceTransformer
     return SentenceTransformer(name)

@@ -66,7 +66,13 @@ from product_search_analysis.rag.guardrails import (
     align_products_with_answer,
     check_query_intent,
     filter_and_gate_products,
+    localize_scope_check,
     verify_answer,
+)
+from product_search_analysis.rag.khmer import (
+    KHMER_NO_RESULTS,
+    has_khmer,
+    translate_khmer_query,
 )
 from product_search_analysis.rag.llm import LLMError, create_llm, has_openai_api_key, resolve_provider
 from product_search_analysis.rag.prompt import build_messages
@@ -74,6 +80,11 @@ from product_search_analysis.ranking.dense import has_dense_backend
 from product_search_analysis.ranking.retrieve import Retriever, available_methods as registered_methods
 from product_search_analysis.search.boolean import search_boolean
 from product_search_analysis.search.index import load_index
+from product_search_analysis.search.spelling import (
+    SpellCorrector,
+    correct_query,
+    format_spelling_notice,
+)
 
 log = logging.getLogger(__name__)
 
@@ -113,12 +124,15 @@ def _clean_specs(raw: Any) -> dict[str, Any] | None:
 
 def _build_grounded_fallback(query: str, products: list[dict[str, Any]]) -> str:
     """Deterministic, strictly grounded summary when the external LLM is unavailable."""
+    is_khmer = has_khmer(query)
     if not products:
-        return NO_RESULTS
-    lines = [
-        f'Based on the ilectronic catalog for your question ("{query}"), here are the most relevant options to consider:',
-        "",
-    ]
+        return KHMER_NO_RESULTS if is_khmer else NO_RESULTS
+    opening = (
+        f'ផ្អែកតាមបញ្ជីផលិតផល ilectronic សម្រាប់សំណួររបស់អ្នក ("{query}") ខាងក្រោមនេះជាជម្រើសដែលសមស្របបំផុត៖'
+        if is_khmer
+        else f'Based on the ilectronic catalog for your question ("{query}"), here are the most relevant options to consider:'
+    )
+    lines = [opening, ""]
     for idx, product in enumerate(products[:5], start=1):
         title = product.get("title") or product.get("product_id") or "Untitled product"
         price = product.get("price")
@@ -135,12 +149,19 @@ def _build_grounded_fallback(query: str, products: list[dict[str, Any]]) -> str:
         lines.append(f"- [{idx}] **{title}**{meta} — {price_str}{rating_str}{snippet}")
     lines.append("")
     lines.append(
-        "Compare their specifications, brand, and price to pick the best fit for your needs."
+        "សូមប្រៀបធៀបលក្ខណៈបច្ចេកទេស ម៉ាក និងតម្លៃ ដើម្បីជ្រើសរើសផលិតផលដែលសមស្របបំផុតសម្រាប់អ្នក។"
+        if is_khmer
+        else "Compare their specifications, brand, and price to pick the best fit for your needs."
     )
     return "\n".join(lines)
 
 
-def _expand_followup_query(query: str, history: list[ChatHistoryTurn]) -> str:
+def _expand_followup_query(
+    query: str,
+    history: list[ChatHistoryTurn],
+    *,
+    translate_fn: Callable[[str], str] | None = None,
+) -> str:
     """Augment explicit follow-up questions with the latest prior user query for retrieval.
 
     Only expands when the current message actually references the prior turn (e.g.
@@ -153,6 +174,8 @@ def _expand_followup_query(query: str, history: list[ChatHistoryTurn]) -> str:
     for turn in reversed(history):
         if turn.role == "user" and turn.content.strip():
             prev = turn.content.strip()
+            if translate_fn is not None and has_khmer(prev):
+                prev = translate_fn(prev)
             if prev.lower() != cleaned.lower():
                 return f"{prev} {cleaned}"
             break
@@ -163,13 +186,15 @@ def _build_chat_messages(
     query: str,
     products: list[dict[str, Any]],
     history: list[ChatHistoryTurn],
+    *,
+    spec_query: str | None = None,
 ) -> list[dict[str, str]]:
     trimmed_history = [
         {"role": turn.role, "content": " ".join((turn.content or "").split())[:500]}
         for turn in history[-4:]
         if (turn.content or "").strip()
     ]
-    return build_messages(query, products, history=trimmed_history or None)
+    return build_messages(query, products, history=trimmed_history or None, spec_query=spec_query)
 
 
 class IREngine:
@@ -261,9 +286,10 @@ class IREngine:
         return methods[0] if methods else "bm25"
 
     def startup(self) -> None:
-        # Load index, details, and fast lexical rankers immediately (< 1s).
+        # Load index, details, spell vocabulary, and fast lexical rankers immediately (< 1s).
         ret = self.retriever
         _ = self.details
+        SpellCorrector.from_index(ret.index)
         for method in ("tfidf", "bm25"):
             try:
                 ret.ranker(method)
@@ -669,7 +695,9 @@ def create_app(
     def _prepare_chat_retrieval(
         eng: IREngine,
         payload: ChatRequest,
-    ) -> tuple[str, list[dict[str, Any]], float, ScopeCheck]:
+        *,
+        llm: Any = None,
+    ) -> tuple[str, list[dict[str, Any]], float, ScopeCheck, str, str, dict[str, str]]:
         requested_method = payload.method or eng.default_method()
         if requested_method == "boolean":
             raise HTTPException(
@@ -677,14 +705,51 @@ def create_app(
                 detail="Chatbot recommendations require a ranked retrieval method.",
             )
 
+        is_khmer = has_khmer(payload.query)
+        raw_query = (payload.query or "").strip()
+
         # 1. Pre-retrieval intent & domain check (greetings, prompt injection, obvious off-topic)
-        intent = check_query_intent(payload.query)
+        intent = localize_scope_check(check_query_intent(raw_query), is_khmer=is_khmer)
         if not intent.allowed:
-            return requested_method, [], 0.0, intent
+            return requested_method, [], 0.0, intent, raw_query, raw_query, {}
+
+        # 1b. Translate Khmer (or mixed Khmer-English) queries into English for IR retrieval
+        translate_ms = 0.0
+        search_query = raw_query
+        if is_khmer:
+            t0 = time.perf_counter()
+            search_query = translate_khmer_query(raw_query, llm=llm)
+            translate_ms = (time.perf_counter() - t0) * 1000
+            if search_query != raw_query:
+                translated_intent = localize_scope_check(check_query_intent(search_query), is_khmer=True)
+                if not translated_intent.allowed:
+                    return (
+                        requested_method,
+                        [],
+                        round(translate_ms, 2),
+                        translated_intent,
+                        search_query,
+                        search_query,
+                        {},
+                    )
+
+        # 1c. Lightweight IR spelling correction against catalog vocabulary (e.g. "iphoine" -> "iphone")
+        search_query, raw_spelling_changes = correct_query(search_query, index=eng.retriever.index)
+        # Only report spelling guidance for words the user actually typed (not translated Khmer text)
+        raw_lower = raw_query.lower()
+        spelling_changes = {
+            wrong: right
+            for wrong, right in raw_spelling_changes.items()
+            if wrong.lower() in raw_lower
+        }
 
         # 2. Parse structured price/brand constraints & retrieve a wide candidate pool
-        retrieval_query = _expand_followup_query(payload.query, payload.history)
-        used_history = retrieval_query != payload.query.strip()
+        retrieval_query = _expand_followup_query(
+            search_query,
+            payload.history,
+            translate_fn=(lambda q: translate_khmer_query(q, llm=llm)),
+        )
+        used_history = retrieval_query != search_query
         constraints = parse_constraints(retrieval_query)
         has_constraints = has_hard_constraints(constraints)
         candidate_k = (
@@ -692,11 +757,12 @@ def create_app(
             if has_constraints
             else min(max(payload.top_k * 3, 15), 25)
         )
-        method, products, _, retrieval_ms = eng.search(
+        method, products, _, search_ms = eng.search(
             retrieval_query,
             method=requested_method,
             top_k=candidate_k,
         )
+        retrieval_ms = round(search_ms + translate_ms, 2)
 
         # 3. Post-retrieval IR relevance threshold + per-product category/accessory/score-cliff pruning
         scope, gated_products = filter_and_gate_products(
@@ -708,14 +774,22 @@ def create_app(
             max_results=None if has_constraints else payload.top_k,
         )
         if not scope.allowed or not gated_products:
-            return method, [], retrieval_ms, scope
+            return (
+                method,
+                [],
+                retrieval_ms,
+                localize_scope_check(scope, is_khmer=is_khmer),
+                search_query,
+                retrieval_query,
+                spelling_changes,
+            )
 
         # 4. Apply structured price/brand constraints (tiered, with fallback note if relaxed)
         if has_constraints:
             gated_products = apply_constraints(gated_products, constraints)[: payload.top_k]
             gated_products = [{**p, "rank": idx} for idx, p in enumerate(gated_products, start=1)]
 
-        return method, gated_products, retrieval_ms, scope
+        return method, gated_products, retrieval_ms, scope, search_query, retrieval_query, spelling_changes
 
     @application.post("/api/v1/chat", response_model=ChatResponse, tags=["chat"])
     def chat_sync(
@@ -724,7 +798,27 @@ def create_app(
     ) -> ChatResponse:
         eng: IREngine = request.app.state.engine
         store: APIStore = request.app.state.store
-        method, products, retrieval_ms, scope = _prepare_chat_retrieval(eng, payload)
+        llm = eng.get_llm(payload.provider)
+        llm_provider = getattr(llm, "provider", resolve_provider(payload.provider))
+        llm_model = getattr(llm, "model", OPENAI_MODEL if llm_provider == "openai" else LLM_MODEL)
+        is_khmer = has_khmer(payload.query)
+        no_results_msg = KHMER_NO_RESULTS if is_khmer else NO_RESULTS
+
+        method, products, retrieval_ms, scope, corrected_query, retrieval_query, spelling_changes = _prepare_chat_retrieval(
+            eng, payload, llm=llm
+        )
+        corrected_display = corrected_query if (spelling_changes and not is_khmer) else None
+        spelling_notice = (
+            format_spelling_notice(
+                corrected_display or retrieval_query,
+                spelling_changes,
+                is_khmer=is_khmer,
+            )
+            if spelling_changes
+            else ""
+        )
+        answer_prefix = f"{spelling_notice}\n\n" if spelling_notice else ""
+        llm_question = corrected_display or payload.query
 
         conv_id = _resolve_chat_conversation(store, payload.conversation_id, payload.query, method)
         if conv_id:
@@ -737,9 +831,6 @@ def create_app(
             )
 
         start = time.perf_counter()
-        llm = eng.get_llm(payload.provider)
-        llm_provider = getattr(llm, "provider", resolve_provider(payload.provider))
-        llm_model = getattr(llm, "model", OPENAI_MODEL if llm_provider == "openai" else LLM_MODEL)
 
         used_fallback = False
         fallback_reason: str | None = None
@@ -749,28 +840,36 @@ def create_app(
         cited_indices: list[int] = []
 
         if not scope.allowed or not products:
-            answer = scope.refusal_message or NO_RESULTS
+            base_refusal = scope.refusal_message or no_results_msg
+            answer = f"{answer_prefix}{base_refusal}" if (answer_prefix and scope.reason == "low_relevance") else base_refusal
             grounded = False
             products = []
         else:
-            messages = _build_chat_messages(payload.query, products, payload.history)
+            messages = _build_chat_messages(
+                llm_question,
+                products,
+                payload.history,
+                spec_query=retrieval_query if retrieval_query != llm_question.strip() else None,
+            )
             chunks: list[str] = []
             try:
                 for piece in llm.stream(messages):
                     if not chunks:
                         first_token_ms = round((time.perf_counter() - start) * 1000 + retrieval_ms, 2)
                     chunks.append(piece)
-                answer = "".join(chunks).strip()
-                if not answer:
+                body_answer = "".join(chunks).strip()
+                if not body_answer:
                     used_fallback = True
                     fallback_reason = "Empty response from LLM"
-                    answer = _build_grounded_fallback(payload.query, products)
+                    body_answer = _build_grounded_fallback(llm_question, products)
             except LLMError as exc:
                 used_fallback = True
                 fallback_reason = str(exc)
-                answer = _build_grounded_fallback(payload.query, products)
+                body_answer = _build_grounded_fallback(llm_question, products)
 
-            verification = verify_answer(answer, products, query=payload.query)
+            answer = f"{answer_prefix}{body_answer}" if answer_prefix else body_answer
+            verify_q = f"{payload.query} {retrieval_query}" if (is_khmer or spelling_changes) else payload.query
+            verification = verify_answer(answer, products, query=verify_q)
             aligned_answer, aligned_products, aligned_cited = align_products_with_answer(
                 verification.sanitized_answer, products
             )
@@ -818,6 +917,8 @@ def create_app(
 
         return ChatResponse(
             query=payload.query,
+            corrected_query=corrected_display,
+            spelling_corrections=spelling_changes,
             answer=answer,
             grounded=grounded,
             verification_status=verification_status,
@@ -841,7 +942,27 @@ def create_app(
     ) -> StreamingResponse:
         eng: IREngine = request.app.state.engine
         store: APIStore = request.app.state.store
-        method, products, retrieval_ms, scope = _prepare_chat_retrieval(eng, payload)
+        llm = eng.get_llm(payload.provider)
+        llm_provider = getattr(llm, "provider", resolve_provider(payload.provider))
+        llm_model = getattr(llm, "model", OPENAI_MODEL if llm_provider == "openai" else LLM_MODEL)
+        is_khmer = has_khmer(payload.query)
+        no_results_msg = KHMER_NO_RESULTS if is_khmer else NO_RESULTS
+
+        method, products, retrieval_ms, scope, corrected_query, retrieval_query, spelling_changes = _prepare_chat_retrieval(
+            eng, payload, llm=llm
+        )
+        corrected_display = corrected_query if (spelling_changes and not is_khmer) else None
+        spelling_notice = (
+            format_spelling_notice(
+                corrected_display or retrieval_query,
+                spelling_changes,
+                is_khmer=is_khmer,
+            )
+            if spelling_changes
+            else ""
+        )
+        answer_prefix = f"{spelling_notice}\n\n" if spelling_notice else ""
+        llm_question = corrected_display or payload.query
 
         conv_id = _resolve_chat_conversation(store, payload.conversation_id, payload.query, method)
         if conv_id:
@@ -852,10 +973,6 @@ def create_app(
                 method=method,
                 update_title_if_default=auto_title_from_query(payload.query),
             )
-
-        llm = eng.get_llm(payload.provider)
-        llm_provider = getattr(llm, "provider", resolve_provider(payload.provider))
-        llm_model = getattr(llm, "model", OPENAI_MODEL if llm_provider == "openai" else LLM_MODEL)
 
         def event_stream() -> Iterator[str]:
             final_products = list(products)
@@ -868,6 +985,8 @@ def create_app(
                     "llm_provider": llm_provider,
                     "llm_model": llm_model,
                     "scope_reason": scope.reason,
+                    "corrected_query": corrected_display,
+                    "spelling_corrections": spelling_changes,
                     "retrieved_products": final_products,
                 },
             )
@@ -879,39 +998,50 @@ def create_app(
             verification_status = "refused"
             verification_warnings: list[str] = []
             cited_indices: list[int] = []
-            chunks: list[str] = []
+            llm_chunks: list[str] = []
 
             if not scope.allowed or not final_products:
                 grounded = False
                 final_products = []
-                answer = scope.refusal_message or NO_RESULTS
+                base_refusal = scope.refusal_message or no_results_msg
+                answer = f"{answer_prefix}{base_refusal}" if (answer_prefix and scope.reason == "low_relevance") else base_refusal
                 yield _sse_event("token", {"token": answer})
             else:
-                messages = _build_chat_messages(payload.query, final_products, payload.history)
+                if answer_prefix:
+                    first_token_ms = round((time.perf_counter() - gen_start) * 1000 + retrieval_ms, 2)
+                    yield _sse_event("token", {"token": answer_prefix})
+                messages = _build_chat_messages(
+                    llm_question,
+                    final_products,
+                    payload.history,
+                    spec_query=retrieval_query if retrieval_query != llm_question.strip() else None,
+                )
                 try:
                     for piece in llm.stream(messages):
-                        if not chunks:
+                        if first_token_ms is None:
                             first_token_ms = round((time.perf_counter() - gen_start) * 1000 + retrieval_ms, 2)
-                        chunks.append(piece)
+                        llm_chunks.append(piece)
                         yield _sse_event("token", {"token": piece})
-                    answer = "".join(chunks).strip()
-                    if not answer:
+                    body_answer = "".join(llm_chunks).strip()
+                    if not body_answer:
                         used_fallback = True
                         fallback_reason = "Empty response from LLM"
-                        answer = _build_grounded_fallback(payload.query, final_products)
-                        yield _sse_event("token", {"token": answer})
+                        body_answer = _build_grounded_fallback(llm_question, final_products)
+                        yield _sse_event("token", {"token": body_answer})
                 except LLMError as exc:
                     used_fallback = True
                     fallback_reason = str(exc)
-                    answer = _build_grounded_fallback(payload.query, final_products)
-                    if not chunks:
-                        yield _sse_event("token", {"token": answer})
+                    body_answer = _build_grounded_fallback(llm_question, final_products)
+                    if not llm_chunks:
+                        yield _sse_event("token", {"token": body_answer})
                 except Exception as exc:
                     log.exception("Unexpected error during chat stream")
                     yield _sse_event("error", {"detail": str(exc)})
                     return
 
-                verification = verify_answer(answer, final_products, query=payload.query)
+                answer = f"{answer_prefix}{body_answer}" if answer_prefix else body_answer
+                verify_q = f"{payload.query} {retrieval_query}" if (is_khmer or spelling_changes) else payload.query
+                verification = verify_answer(answer, final_products, query=verify_q)
                 aligned_answer, aligned_products, aligned_cited = align_products_with_answer(
                     verification.sanitized_answer, final_products
                 )
@@ -961,6 +1091,8 @@ def create_app(
                 "done",
                 {
                     "query": payload.query,
+                    "corrected_query": corrected_display,
+                    "spelling_corrections": spelling_changes,
                     "answer": answer,
                     "grounded": grounded,
                     "verification_status": verification_status,

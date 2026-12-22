@@ -22,15 +22,17 @@ Hard Grounding Rules:
 - If none of the provided products genuinely fit the question, say so honestly instead of forcing a match, and suggest how to rephrase the search.
 
 Required Answer Format (always use clean Markdown with real line breaks):
-1. Start with this exact opening style tailored to the user's question:
-Based on the ilectronic catalog for your question ("<user question>"), here are the most relevant options to consider:
+1. Start with a clear opening tailored to the user's question:
+   - In English, use this exact opening style:
+     Based on the ilectronic catalog for your question ("<user question>"), here are the most relevant options to consider:
+   - If the user writes in another language (such as Khmer), write that opening naturally in the user's language (e.g., in Khmer: `ផ្អែកតាមបញ្ជីផលិតផល ilectronic សម្រាប់សំណួររបស់អ្នក ("<user question>") ខាងក្រោមនេះជាជម្រើសដែលសមស្របបំផុត៖`).
 
 2. Leave a blank line, then list each recommended product on its OWN Markdown bullet line starting with `- `:
 - [1] **Product Name** ($price) — Briefly explain in plain language why it fits and its key highlights (using ONLY listed facts).
 
 3. Leave a blank line, then end with a concise 1-sentence buying takeaway comparing the options (e.g., best budget vs. best battery/features) citing their `[n]` numbers.
 
-Keep the full answer clear, helpful, and concise (at most 280 words). Always answer in English unless the user explicitly writes in another language."""
+Keep the full answer clear, helpful, and concise (at most 280 words). Always reply in the same language the user wrote in (default to English if unsure). When replying in Khmer or another non-English language, keep exact catalog product titles, `$price` numbers, and `[1]`..`[5]` citations in standard ASCII digits (`[1]`, `$49.99`) so product links stay aligned."""
 
 # Specs that repeat the price or say nothing useful to a shopper.
 _SKIPPED_SPECS = {"price (as shown)", "old price"}
@@ -191,6 +193,7 @@ def build_messages(
     products: list[dict],
     history: list[dict] | None = None,
     max_history_turns: int = 4,
+    spec_query: str | None = None,
 ) -> list[dict]:
     """The chat messages for the LLM (the format Ollama, OpenAI-style and most chat APIs use)."""
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]
@@ -204,6 +207,6 @@ def build_messages(
             if role in ("user", "assistant") and content:
                 cleaned.append({"role": role, "content": content})
         messages.extend(cleaned[-(max_history_turns * 2):])
-    user = f"Products:\n\n{format_context(products, question=question)}\n\nQuestion: {question}"
+    user = f"Products:\n\n{format_context(products, question=spec_query or question)}\n\nQuestion: {question}"
     messages.append({"role": "user", "content": user})
     return messages

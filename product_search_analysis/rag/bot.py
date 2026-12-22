@@ -31,10 +31,17 @@ from product_search_analysis.rag.guardrails import (
     align_products_with_answer,
     check_query_intent,
     filter_and_gate_products,
+    localize_scope_check,
     verify_answer,
+)
+from product_search_analysis.rag.khmer import (
+    KHMER_NO_RESULTS,
+    has_khmer,
+    translate_khmer_query,
 )
 from product_search_analysis.rag.llm import create_llm
 from product_search_analysis.rag.prompt import build_messages
+from product_search_analysis.search.spelling import correct_query, format_spelling_notice
 
 NO_RESULTS = ("Sorry, I couldn't find any products for that. "
               "Try naming the kind of product, e.g. \"wireless earbuds\" or \"gaming laptop\".")
@@ -176,9 +183,45 @@ class ShopBot:
             return gated
         return hits
 
-    def find_products(self, question: str, history: list[dict] | None = None) -> list[dict]:
+    def _translate_for_search(self, text: str) -> str:
+        if not has_khmer(text):
+            return (text or "").strip()
+        return translate_khmer_query(text, llm=self.llm)
+
+    def _effective_query(self, question: str, history: list[dict] | None = None) -> tuple[str, str, dict[str, str]]:
+        """Return (normalized_question, effective_retrieval_query, spelling_changes)."""
+        raw_lower = (question or "").strip().lower()
+        search_q = self._translate_for_search(question)
+        search_q, raw_changes = correct_query(search_q, index=getattr(self.retriever, "index", None))
+        changes = {w: r for w, r in raw_changes.items() if w.lower() in raw_lower}
+        translated_history = None
+        if history:
+            translated_history = [
+                {
+                    **msg,
+                    "content": correct_query(
+                        self._translate_for_search(str(msg.get("content") or "")),
+                        index=getattr(self.retriever, "index", None),
+                    )[0]
+                    if msg.get("role") == "user"
+                    else msg.get("content", ""),
+                }
+                if isinstance(msg, dict)
+                else msg
+                for msg in history
+            ]
+        return search_q, contextualize_query(search_q, translated_history), changes
+
+    def find_products(
+        self,
+        question: str,
+        history: list[dict] | None = None,
+        *,
+        effective_query: str | None = None,
+    ) -> list[dict]:
         """The top products for the question, each with its full details."""
-        effective_query = contextualize_query(question, history)
+        if effective_query is None:
+            _, effective_query, _ = self._effective_query(question, history)
         constraints = parse_constraints(effective_query)
         fetch_k = self.top_k * 4 if has_hard_constraints(constraints) else self.top_k
         hits = self.retriever.retrieve(effective_query, self.method, fetch_k)
@@ -198,10 +241,13 @@ class ShopBot:
                history: list[dict] | None = None) -> Answer:
         """Answer one question. `on_chunk` gets each piece of text as it arrives (for streaming)."""
         start = time.perf_counter()
+        is_khmer = has_khmer(question)
+        no_results_msg = KHMER_NO_RESULTS if is_khmer else NO_RESULTS
+
         if self.guardrails:
-            intent = check_query_intent(question)
+            intent = localize_scope_check(check_query_intent(question), is_khmer=is_khmer)
             if not intent.allowed:
-                refusal = intent.refusal_message or NO_RESULTS
+                refusal = intent.refusal_message or no_results_msg
                 if on_chunk:
                     on_chunk(refusal)
                 elapsed = time.perf_counter() - start
@@ -210,8 +256,28 @@ class ShopBot:
                 return Answer(question, refusal, [], timings, verification=report,
                               refused=True, scope_reason=intent.reason)
 
-        effective_query = contextualize_query(question, history)
-        products = self.find_products(question, history=history)
+        search_q, effective_query, spelling_changes = self._effective_query(question, history)
+        corrected_display = search_q if (spelling_changes and not is_khmer) else None
+        spelling_notice = (
+            format_spelling_notice(corrected_display or effective_query, spelling_changes, is_khmer=is_khmer)
+            if spelling_changes
+            else ""
+        )
+        answer_prefix = f"{spelling_notice}\n\n" if spelling_notice else ""
+        llm_question = corrected_display or question
+        if self.guardrails and is_khmer and search_q != (question or "").strip():
+            translated_intent = localize_scope_check(check_query_intent(search_q), is_khmer=True)
+            if not translated_intent.allowed:
+                refusal = translated_intent.refusal_message or no_results_msg
+                if on_chunk:
+                    on_chunk(refusal)
+                elapsed = time.perf_counter() - start
+                timings = {"retrieval": 0.0, "first_token": elapsed, "total": elapsed}
+                report = VerificationReport(status="refused", grounded=False, sanitized_answer=refusal)
+                return Answer(question, refusal, [], timings, verification=report,
+                              refused=True, scope_reason=translated_intent.reason)
+
+        products = self.find_products(question, history=history, effective_query=effective_query)
         timings = {"retrieval": time.perf_counter() - start}
 
         skip_dense_regating = self.method == "dense" and any(p.get("dense_score") is not None for p in products)
@@ -222,7 +288,8 @@ class ShopBot:
                 min_dense_score=self.min_score if self.min_score is not None else -1.0,
             )
             if not scope.allowed:
-                refusal = scope.refusal_message or NO_RESULTS
+                scope = localize_scope_check(scope, is_khmer=is_khmer)
+                refusal = scope.refusal_message or no_results_msg
                 if on_chunk:
                     on_chunk(refusal)
                 timings["first_token"] = timings["total"] = time.perf_counter() - start
@@ -231,16 +298,28 @@ class ShopBot:
                               refused=True, scope_reason=scope.reason)
 
         if not products:                     # nothing to talk about: skip the LLM (instant answer)
+            final_no_results = f"{answer_prefix}{no_results_msg}" if answer_prefix else no_results_msg
             if on_chunk:
-                on_chunk(NO_RESULTS)
+                on_chunk(final_no_results)
             timings["first_token"] = timings["total"] = time.perf_counter() - start
-            report = VerificationReport(status="refused", grounded=False, sanitized_answer=NO_RESULTS)
-            return Answer(question, NO_RESULTS, [], timings, verification=report,
+            report = VerificationReport(status="refused", grounded=False, sanitized_answer=final_no_results)
+            return Answer(question, final_no_results, [], timings, verification=report,
                           refused=True, scope_reason="low_relevance")
 
         pieces = []
-        for piece in self.llm.stream(build_messages(question, products, history=history)):
-            if not pieces:
+        if answer_prefix:
+            timings["first_token"] = time.perf_counter() - start
+            pieces.append(answer_prefix)
+            if on_chunk:
+                on_chunk(answer_prefix)
+        messages = build_messages(
+            llm_question,
+            products,
+            history=history,
+            spec_query=effective_query if effective_query != (llm_question or "").strip() else None,
+        )
+        for piece in self.llm.stream(messages):
+            if "first_token" not in timings:
                 timings["first_token"] = time.perf_counter() - start
             pieces.append(piece)
             if on_chunk:
@@ -249,7 +328,8 @@ class ShopBot:
         timings.setdefault("first_token", timings["total"])
         raw_text = "".join(pieces).strip()
         if self.guardrails:
-            report = verify_answer(raw_text, products, query=question)
+            verify_q = f"{question} {effective_query}" if (is_khmer or spelling_changes) else question
+            report = verify_answer(raw_text, products, query=verify_q)
             aligned_text, aligned_products, aligned_cited = align_products_with_answer(
                 report.sanitized_answer, products
             )
@@ -263,13 +343,28 @@ class ShopBot:
 
     def stream(self, question: str, history: list[dict] | None = None) -> Iterator[str]:
         """The answer as a stream of text pieces, e.g. for a web API that streams to the browser."""
+        is_khmer = has_khmer(question)
+        no_results_msg = KHMER_NO_RESULTS if is_khmer else NO_RESULTS
         if self.guardrails:
-            intent = check_query_intent(question)
+            intent = localize_scope_check(check_query_intent(question), is_khmer=is_khmer)
             if not intent.allowed:
-                yield intent.refusal_message or NO_RESULTS
+                yield intent.refusal_message or no_results_msg
                 return
-        effective_query = contextualize_query(question, history)
-        products = self.find_products(question, history=history)
+        search_q, effective_query, spelling_changes = self._effective_query(question, history)
+        corrected_display = search_q if (spelling_changes and not is_khmer) else None
+        spelling_notice = (
+            format_spelling_notice(corrected_display or effective_query, spelling_changes, is_khmer=is_khmer)
+            if spelling_changes
+            else ""
+        )
+        answer_prefix = f"{spelling_notice}\n\n" if spelling_notice else ""
+        llm_question = corrected_display or question
+        if self.guardrails and is_khmer and search_q != (question or "").strip():
+            translated_intent = localize_scope_check(check_query_intent(search_q), is_khmer=True)
+            if not translated_intent.allowed:
+                yield translated_intent.refusal_message or no_results_msg
+                return
+        products = self.find_products(question, history=history, effective_query=effective_query)
         skip_dense_regating = self.method == "dense" and any(p.get("dense_score") is not None for p in products)
         if self.guardrails and products and not skip_dense_regating:
             scope, products = filter_and_gate_products(
@@ -278,12 +373,22 @@ class ShopBot:
                 min_dense_score=self.min_score if self.min_score is not None else -1.0,
             )
             if not scope.allowed:
-                yield scope.refusal_message or NO_RESULTS
+                scope = localize_scope_check(scope, is_khmer=is_khmer)
+                yield scope.refusal_message or no_results_msg
                 return
         if not products:
-            yield NO_RESULTS
+            yield f"{answer_prefix}{no_results_msg}" if answer_prefix else no_results_msg
             return
-        yield from self.llm.stream(build_messages(question, products, history=history))
+        if answer_prefix:
+            yield answer_prefix
+        yield from self.llm.stream(
+            build_messages(
+                llm_question,
+                products,
+                history=history,
+                spec_query=effective_query if effective_query != (llm_question or "").strip() else None,
+            )
+        )
 
     def warm_up(self) -> None:
         """Load the search models and the LLM now, so the first user does not wait for loading."""
