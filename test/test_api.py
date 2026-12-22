@@ -482,3 +482,245 @@ def test_chat_applies_structured_price_constraints_and_query_aware_specs(api_cli
     # Verify query-aware spec selection ran and included Battery first in Specs line
     prompt_text = fake_llm.last_messages[-1]["content"]
     assert "Specs: Battery: 50 hours" in prompt_text
+
+
+def test_khmer_translation_helpers_and_glossary():
+    from product_search_analysis.rag.khmer import (
+        clear_translation_cache,
+        glossary_translate_khmer,
+        has_khmer,
+        is_khmer_greeting,
+        normalize_khmer_digits,
+        translate_khmer_query,
+    )
+
+    clear_translation_cache()
+    assert has_khmer("ទូរស័ព្ទដៃ") is True
+    assert has_khmer("wireless earbuds") is False
+    assert normalize_khmer_digits("ក្រោម ២០០ ដុល្លារ") == "ក្រោម 200 ដុល្លារ"
+
+    # Greetings vs greeting + shopping intent
+    assert is_khmer_greeting("សួស្តី") is True
+    assert is_khmer_greeting("សួស្ដី!") is True
+    assert is_khmer_greeting("ជំរាបសួរ") is True
+    assert is_khmer_greeting("សួស្តី ខ្ញុំចង់ទិញទូរស័ព្ទ") is False
+
+    # Benchmark Khmer queries + price constraints
+    assert "smartphone" in glossary_translate_khmer("ទូរស័ព្ទដៃ")
+    assert "wireless earbuds" in glossary_translate_khmer("កាសស្តាប់ត្រចៀកឥតខ្សែ")
+    assert "power bank" in glossary_translate_khmer("ថ្មសាកបម្រុង")
+    assert "laptop" in glossary_translate_khmer("កុំព្យូទ័រយួរដៃ")
+    assert "bluetooth speaker" in glossary_translate_khmer("ឧបករណ៍បំពងសំឡេងប៊្លូធូស")
+    assert "laptop" in glossary_translate_khmer("laptop សម្រាប់លេងហ្គេម")
+    assert "gaming" in glossary_translate_khmer("laptop សម្រាប់លេងហ្គេម")
+    translated_price = glossary_translate_khmer("កាសប៊្លូធូសក្រោម ២០០ ដុល្លារ")
+    assert "under $200" in translated_price
+    assert "bluetooth" in translated_price
+
+    # Off-topic pure Khmer without electronics terms stays untouched
+    assert glossary_translate_khmer("របៀបធ្វើម្ហូបសម្លកកូរ") == "របៀបធ្វើម្ហូបសម្លកកូរ"
+
+    # LLM translation + cache
+    calls = []
+
+    class TranslatorLLM:
+        def stream(self, messages):
+            calls.append(messages[-1]["content"])
+            yield "wireless headphones under $200"
+
+    llm = TranslatorLLM()
+    assert translate_khmer_query("ខ្ញុំចង់ទិញកាសឥតខ្សែក្រោម $200", llm=llm) == "wireless headphones under $200"
+    assert translate_khmer_query("ខ្ញុំចង់ទិញកាសឥតខ្សែក្រោម $200", llm=llm) == "wireless headphones under $200"
+    assert len(calls) == 1  # second call hit cache
+
+    # Offline LLM falls back cleanly to glossary
+    clear_translation_cache()
+    assert "bluetooth speaker" in translate_khmer_query(
+        "ឧបករណ៍បំពងសំឡេងប៊្លូធូស",
+        llm=FakeLLM(fail=True),
+    )
+
+
+def test_chat_khmer_greeting_product_followup_off_topic_and_fallback(api_client):
+    from product_search_analysis.rag.khmer import clear_translation_cache
+
+    clear_translation_cache()
+    client, fake_llm = api_client
+    fake_llm.last_messages = None
+
+    # 1. Pure Khmer greeting -> Khmer reply, 0 products, no LLM call
+    greet_res = client.post("/api/v1/chat", json={"query": "សួស្តី", "method": "hybrid"})
+    assert greet_res.status_code == 200
+    greet_body = greet_res.json()
+    assert greet_body["scope_reason"] == "greeting"
+    assert greet_body["retrieved_products"] == []
+    assert "ShopBot" in greet_body["answer"]
+    assert "សួស្តី" in greet_body["answer"]
+    assert fake_llm.last_messages is None
+
+    # 2. Khmer product query with price constraint (via smart translator + Khmer answer LLM)
+    def smart_stream(messages):
+        fake_llm.last_messages = messages
+        sys_prompt = messages[0]["content"]
+        user_content = messages[-1]["content"]
+        if "translate Khmer" in sys_prompt:
+            if "ម្ហូប" in user_content:
+                yield "how to cook samlor korko recipe"
+            elif "មួយណាថោកជាងគេ" in user_content:
+                yield "which one is cheapest?"
+            elif "កាស" in user_content and "200" in user_content:
+                yield "bluetooth headphones under $200"
+            elif "កាស" in user_content:
+                yield "wireless headphones"
+            else:
+                yield "gaming laptop"
+            return
+        yield (
+            'ផ្អែកតាមបញ្ជីផលិតផល ilectronic សម្រាប់សំណួររបស់អ្នក ខាងក្រោមនេះជាជម្រើសល្អបំផុត៖\n\n'
+            '- [1] **Anker Soundcore Q45 Bluetooth Headphones** ($129.99) — កាសប៊្លូធូសថ្មកាន់បាន 50 ម៉ោង។'
+        )
+
+    fake_llm.stream = smart_stream
+
+    kh_res = client.post(
+        "/api/v1/chat",
+        json={"query": "ខ្ញុំចង់ទិញកាសប៊្លូធូសក្រោម ២០០ ដុល្លារ", "method": "hybrid", "top_k": 5},
+    )
+    assert kh_res.status_code == 200
+    kh_body = kh_res.json()
+    assert kh_body["scope_reason"] == "ok"
+    assert kh_body["verification_status"] == "verified"
+    assert [p["product_id"] for p in kh_body["retrieved_products"]] == ["p2"]
+    assert "Anker Soundcore Q45" in kh_body["answer"]
+    assert "ផ្អែកតាម" in kh_body["answer"]
+    # Original Khmer question was passed to the answering LLM
+    assert "Question: ខ្ញុំចង់ទិញកាសប៊្លូធូសក្រោម ២០០ ដុល្លារ" in fake_llm.last_messages[-1]["content"]
+
+    # 3. Khmer follow-up referencing prior Khmer turn
+    followup_res = client.post(
+        "/api/v1/chat/stream",
+        json={
+            "query": "មួយណាថោកជាងគេ?",
+            "history": [{"role": "user", "content": "កាសស្តាប់ត្រចៀកឥតខ្សែ"}],
+            "method": "hybrid",
+            "top_k": 5,
+        },
+    )
+    assert followup_res.status_code == 200
+    events = _parse_sse(followup_res.text)
+    done_payload = events[-1][1]
+    assert done_payload["scope_reason"] == "ok"
+    assert len(done_payload["retrieved_products"]) >= 1
+
+    # 4. Khmer off-topic query -> refused in Khmer with 0 product cards
+    off_res = client.post(
+        "/api/v1/chat",
+        json={"query": "របៀបធ្វើម្ហូបសម្លកកូរ", "method": "hybrid", "top_k": 5},
+    )
+    assert off_res.status_code == 200
+    off_body = off_res.json()
+    assert off_body["scope_reason"] == "off_topic"
+    assert off_body["retrieved_products"] == []
+    assert "ផលិតផលអេឡិចត្រូនិក" in off_body["answer"]
+
+    # 5. Offline LLM -> glossary translates Khmer query + returns Khmer grounded fallback
+    clear_translation_cache()
+    offline_llm = FakeLLM(fail=True)
+    fake_llm.stream = offline_llm.stream
+    fb_res = client.post(
+        "/api/v1/chat",
+        json={"query": "ឧបករណ៍បំពងសំឡេងប៊្លូធូស", "method": "bm25", "top_k": 5},
+    )
+    assert fb_res.status_code == 200
+    fb_body = fb_res.json()
+    assert fb_body["used_fallback"] is True
+    assert [p["product_id"] for p in fb_body["retrieved_products"]] == ["p4"]
+    assert "ផ្អែកតាមបញ្ជីផលិតផល" in fb_body["answer"]
+
+
+def test_spelling_corrector_fixes_typos_and_preserves_off_topic_and_models():
+    from product_search_analysis.search.spelling import correct_query, damerau_levenshtein
+
+    assert damerau_levenshtein("ipohne", "iphone") == 1
+    assert damerau_levenshtein("iphoine", "iphone") == 1
+    assert damerau_levenshtein("iphon", "iphone") == 1
+    assert damerau_levenshtein("headphne", "headphone") == 1
+
+    index, _ = _build_fixture_index()
+
+    # Common typos are fixed cleanly
+    for raw, expected_sub in (
+        ("iphoine x", "iphone x"),
+        ("iphon 15", "iphone 15"),
+        ("headphne sony", "headphone sony"),
+        ("wirless earbdus", "wireless earbuds"),
+        ("blutooth speker", "bluetooth speaker"),
+        ("samsng laptp", "samsung laptop"),
+        ("snoy ipda", "sony ipad"),
+    ):
+        fixed, changes = correct_query(raw, index=index)
+        assert fixed == expected_sub, f"{raw!r} -> {fixed!r} (expected {expected_sub!r})"
+        assert changes
+
+    # Model codes, prices, and off-topic words (including 4-letter traps like cake/cook) are never corrupted
+    for clean in (
+        "Sony WH-1000XM5",
+        "usb-c charger under $50",
+        "avenger doomdays",
+        "minecraft",
+        "chocolate cake",
+        "cook rice",
+    ):
+        fixed, changes = correct_query(clean, index=index)
+        assert fixed == clean, f"Unexpected modification: {clean!r} -> {fixed!r} ({changes})"
+        assert changes == {}
+
+
+def test_chat_handles_misspelled_product_queries(api_client):
+    client, fake_llm = api_client
+    fake_llm.chunks = [
+        "Pick **[1] Sony WH-1000XM5 Wireless Noise Cancelling Headphones** ($349.99) "
+        "or **[2] Anker Soundcore Q45 Bluetooth Headphones** ($129.99)."
+    ]
+
+    # Typo in both words ("wirless headphne") still retrieves headphones, guides user, & verifies
+    res = client.post(
+        "/api/v1/chat",
+        json={"query": "wirless headphne", "method": "bm25", "top_k": 5},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["scope_reason"] == "ok"
+    assert body["verification_status"] == "verified"
+    assert body["corrected_query"] == "wireless headphone"
+    assert body["spelling_corrections"] == {"wirless": "wireless", "headphne": "headphone"}
+    assert "Did you mean **wireless headphone**?" in body["answer"]
+    assert "`wirless`" in body["answer"] and "`headphne`" in body["answer"]
+    assert set(p["product_id"] for p in body["retrieved_products"]) == {"p1", "p2"}
+
+    # Streaming endpoint also streams the spelling guidance and emits metadata in sources & done
+    stream_res = client.post(
+        "/api/v1/chat/stream",
+        json={"query": "headphne sony", "method": "bm25", "top_k": 5},
+    )
+    assert stream_res.status_code == 200
+    events = _parse_sse(stream_res.text)
+    sources_payload = events[0][1]
+    done_payload = events[-1][1]
+    assert sources_payload["corrected_query"] == "headphone sony"
+    assert sources_payload["spelling_corrections"] == {"headphne": "headphone"}
+    assert done_payload["corrected_query"] == "headphone sony"
+    assert done_payload["answer"].startswith("Did you mean **headphone sony**? Showing results for **headphone** instead of `headphne`.")
+
+    # Correctly spelled query has NO spelling guidance banner
+    clean_res = client.post(
+        "/api/v1/chat",
+        json={"query": "wireless headphones", "method": "bm25", "top_k": 5},
+    )
+    assert clean_res.status_code == 200
+    clean_body = clean_res.json()
+    assert clean_body["corrected_query"] is None
+    assert clean_body["spelling_corrections"] == {}
+    assert "Did you mean" not in clean_body["answer"]
+
+
